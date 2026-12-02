@@ -1,0 +1,347 @@
+{
+ "_readme": "Sheet hcc3 (dismantling, H.C.C. and the connection items) of the sewer DPR (spec.py). Context: H (the house connection settings), interceptor_pct, sections ([{tag, name, cnt (else the H.C.C. count), area}]), roads ([{label, share: hcc2 cell, cut, cut_in: a yellow input}]). Gives row: count_A / B / C, tot.",
+ "name": "hcc3",
+ "sheet": [
+  "SEWER HOUSE CONNECTION",
+  9
+ ],
+ "widths": {
+  "A": 6,
+  "B": 46,
+  "C": 12,
+  "D": 6,
+  "E": 8,
+  "F": 10,
+  "G": 12,
+  "H": 10,
+  "I": 16
+ },
+ "header": [
+  3,
+  [
+   "S. No.",
+   "Name of Work",
+   "Nos.",
+   "",
+   "Unit",
+   "Qty. for each",
+   "Total Qty.",
+   "Rate",
+   "Amount in Rs."
+  ]
+ ],
+ "flow": {
+  "row": 4,
+  "items": [
+   {
+    "cells": [
+     [
+      "A",
+      1
+     ],
+     [
+      "B",
+      "Dismantling of different type of road surfaces:-"
+     ]
+    ]
+   },
+   {
+    "mark": "first_amt"
+   },
+   {
+    "each": "sections",
+    "as": "sec",
+    "items": [
+     {
+      "mark": "top"
+     },
+     {
+      "key": "count_{sec[tag]}",
+      "cells": [
+       [
+        "A",
+        "{sec[tag]}"
+       ],
+       [
+        "B",
+        "{sec[name]}"
+       ],
+       [
+        "C",
+        "{sec[cnt]}",
+        {
+         "fmt": "#,##0",
+         "when": "sec[cnt]"
+        }
+       ],
+       [
+        "C",
+        "=C{row[count_B]}",
+        {
+         "fmt": "#,##0",
+         "when": "!sec[cnt]"
+        }
+       ],
+       [
+        "D",
+        "Nos."
+       ]
+      ]
+     },
+     {
+      "each": "roads",
+      "as": "road",
+      "cells": [
+       [
+        "B",
+        "{road[label]}"
+       ],
+       [
+        "C",
+        "=$C${row[top]}*{road[share]}",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "D",
+        "Nos."
+       ],
+       [
+        "E",
+        "sqm"
+       ],
+       [
+        "F",
+        "{sec[area]}",
+        {
+         "fill": "yellow"
+        }
+       ],
+       [
+        "G",
+        "=F{r}*C{r}",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "H",
+        "{road[cut]}",
+        {
+         "fill": "yellow",
+         "when": "road[cut_in]"
+        }
+       ],
+       [
+        "H",
+        "{road[cut]}",
+        {
+         "when": "!road[cut_in]"
+        }
+       ],
+       [
+        "I",
+        "=H{r}*G{r}",
+        {
+         "fmt": "#,##0.00"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      2
+     ],
+     [
+      "B",
+      "Construction of house connecting chambers for {H[connections_per_hcc]} connections of size 0.6 x 0.6 x 0.75 m",
+      {
+       "align": "wrap"
+      }
+     ],
+     [
+      "E",
+      "No."
+     ],
+     [
+      "G",
+      "=C{row[count_B]}",
+      {
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "H",
+      "{H[hcc_rate]}",
+      {
+       "fill": "yellow"
+      }
+     ],
+     [
+      "I",
+      "=G{r}*H{r}",
+      {
+       "fmt": "#,##0.00"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      3
+     ],
+     [
+      "B",
+      "Making domestic sewer connection using 110 mm HDPE pipe PN-6, PE-100",
+      {
+       "align": "wrap"
+      }
+     ],
+     [
+      "E",
+      "No."
+     ],
+     [
+      "G",
+      "=C{row[count_A]}",
+      {
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "H",
+      "{H[domestic_connection_rate]}",
+      {
+       "fill": "yellow"
+      }
+     ],
+     [
+      "I",
+      "=G{r}*H{r}",
+      {
+       "fmt": "#,##0.00"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      4
+     ],
+     [
+      "B",
+      "Laying of sewer line from house connecting chambers to M.H. using 160 mm HDPE pipe PN-6, PE-100",
+      {
+       "align": "wrap"
+      }
+     ],
+     [
+      "E",
+      "No."
+     ],
+     [
+      "G",
+      "=C{row[count_B]}",
+      {
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "H",
+      "{H[line_160_rate]}",
+      {
+       "fill": "yellow"
+      }
+     ],
+     [
+      "I",
+      "=G{r}*H{r}",
+      {
+       "fmt": "#,##0.00"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      5
+     ],
+     [
+      "B",
+      "Sewer inter connecting chamber to intercept the waste water from toilet, kitchen and bathroom 0.3 x 0.3 x 0.45 m ({interceptor_pct:g} % of the connections)",
+      {
+       "align": "wrap"
+      }
+     ],
+     [
+      "E",
+      "No."
+     ],
+     [
+      "G",
+      "=C{row[count_A]}*{H[interceptor_share]}",
+      {
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "H",
+      "{H[interceptor_rate]}",
+      {
+       "fill": "yellow"
+      }
+     ],
+     [
+      "I",
+      "=G{r}*H{r}",
+      {
+       "fmt": "#,##0.00"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "tot",
+    "advance": 2,
+    "cells": [
+     [
+      "B",
+      "Total",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "I",
+      "=SUM(I{row[first_amt]}:I{p})",
+      {
+       "fmt": "#,##0.00"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "B",
+      "Yellow: Riverside DPR values (hcc3 unit rates, areas, road shares; B.O.E rate) - not in sewer_sor_rates.json, to be confirmed. Other rates: sheet BOQ.",
+      {
+       "font": "italic"
+      }
+     ]
+    ]
+   }
+  ]
+ }
+}

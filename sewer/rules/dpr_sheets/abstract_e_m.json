@@ -1,0 +1,224 @@
+{
+ "_readme": "Sheet Abstract E&M <station> of the sewer DPR (spec.py): rows 4-10 the parts, 11 the sub total (A), 13 the power connection (B). Context: tag, outfall, cost (EM Est's totals by part), power.",
+ "name": "Abstract E&M {tag}",
+ "sheet": [
+  "ABSTRACT OF COST (E/M) - {tag} at {outfall}",
+  4
+ ],
+ "widths": {
+  "A": 7,
+  "B": 60,
+  "C": 16,
+  "D": 12
+ },
+ "header": [
+  3,
+  [
+   "Sl. No.",
+   "Description",
+   "Amount (Rs)",
+   "Rs. lakh"
+  ]
+ ],
+ "cells": [
+  [
+   "A4",
+   1
+  ],
+  [
+   "B4",
+   "Pumping plants, main piping, valves and accessories"
+  ],
+  [
+   "C4",
+   "={cost[0]}",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "D4",
+   "=C4/100000",
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "A5",
+   2
+  ],
+  [
+   "B5",
+   "Bar screens and sluice gates"
+  ],
+  [
+   "C5",
+   "={cost[1]}",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "D5",
+   "=C5/100000",
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "A6",
+   3
+  ],
+  [
+   "B6",
+   "D.G. sets"
+  ],
+  [
+   "C6",
+   "={cost[2]}",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "D6",
+   "=C6/100000",
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "A7",
+   4
+  ],
+  [
+   "B7",
+   "Automation"
+  ],
+  [
+   "C7",
+   "={cost[3]}",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "D7",
+   "=C7/100000",
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "A8",
+   5
+  ],
+  [
+   "B8",
+   "L.T. panel and cable"
+  ],
+  [
+   "C8",
+   "={cost[4]}",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "D8",
+   "=C8/100000",
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "A9",
+   6
+  ],
+  [
+   "B9",
+   "H.T. panel, cable and sub-station"
+  ],
+  [
+   "C9",
+   "={cost[5]}",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "D9",
+   "=C9/100000",
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "A10",
+   7
+  ],
+  [
+   "B10",
+   "Trial run for three months"
+  ],
+  [
+   "C10",
+   "={cost[6]}",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "D10",
+   "=C10/100000",
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "B11",
+   "Sub Total (A) - E&M works",
+   {
+    "font": "bold"
+   }
+  ],
+  [
+   "C11",
+   "=SUM(C4:C10)",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "D11",
+   "=C11/100000",
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "B13",
+   "(B) New 11 kV power connection",
+   {
+    "font": "bold"
+   }
+  ],
+  [
+   "C13",
+   "={power}",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "D13",
+   "=C13/100000",
+   {
+    "fmt": "#,##0.00"
+   }
+  ]
+ ],
+ "box": [
+  "A3:D13"
+ ]
+}

@@ -1,0 +1,926 @@
+{
+ "_readme": "Sheet Tech (technical statement) of the sewer DPR (spec.py). Context: PR (Project's cells); census ([{src: its Project row, d / e: an increase / incremental increase is there}]); trend (2+ census years), incr (3+), trend_only (2); zones ([{outfall, role, pop [base, middle, design], avg, peak}]); dias ([{name, len: cell}]); len_total, mh_formula, n_ps. Gives row: adopted, hh, tot ...",
+ "name": "Tech",
+ "sheet": [
+  "TECHNICAL STATEMENT",
+  9
+ ],
+ "widths": {
+  "A": 6,
+  "B": 30,
+  "C": 14,
+  "D": 14,
+  "E": 14,
+  "F": 14,
+  "G": 14,
+  "H": 14,
+  "I": 40
+ },
+ "cells": [
+  [
+   "A3",
+   "=IF({PR[under]}=\"\",\"\",\"UNDER: \"&{PR[under]})&IF({PR[district]}=\"\",\"\",\"   DISTRICT- \"&{PR[district]})"
+  ]
+ ],
+ "flow": {
+  "row": 5,
+  "items": [
+   {
+    "cells": [
+     [
+      "A",
+      "1.",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "B",
+      "DESIGN PERIOD",
+      {
+       "font": "bold"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "B",
+      "=\"Based on the prevalent norms (CPHEEO Manual, Table 2.1, p2-9) the design period has been adopted as 30 years: the initial year is \"&{PR[base_year]}&\", the prospective (middle) year \"&{PR[mid_year]}&\" and the ultimate year \"&{PR[design_year]}&\".\"",
+      {
+       "align": "wrap"
+      }
+     ]
+    ],
+    "merge": [
+     "B",
+     "I"
+    ],
+    "height": 30,
+    "advance": 2
+   },
+   {
+    "cells": [
+     [
+      "A",
+      "2.",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "B",
+      "POPULATION PROJECTION",
+      {
+       "font": "bold"
+      }
+     ]
+    ]
+   },
+   {
+    "header": [
+     "S.N.",
+     "Census year",
+     "Population",
+     "Increase per decade",
+     "Incremental increase",
+     "Decadal growth rate"
+    ]
+   },
+   {
+    "each": "census",
+    "key": "cen",
+    "min": 1,
+    "cells": [
+     [
+      "A",
+      "{n}"
+     ],
+     [
+      "B",
+      "=Project!B{item[src]}"
+     ],
+     [
+      "C",
+      "=Project!C{item[src]}",
+      {
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "D",
+      "=(C{r}-C{p})/((B{r}-B{p})/10)",
+      {
+       "fmt": "#,##0",
+       "when": "item[d]"
+      }
+     ],
+     [
+      "F",
+      "=(C{r}/C{p})^(1/((B{r}-B{p})/10))-1",
+      {
+       "fmt": "0.00%",
+       "when": "item[d]"
+      }
+     ],
+     [
+      "E",
+      "=D{r}-D{p}",
+      {
+       "fmt": "#,##0",
+       "when": "item[e]"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "avg",
+    "advance": 2,
+    "cells": [
+     [
+      "B",
+      "Average",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "D",
+      "=AVERAGE(D{row[cen_first]+1}:D{row[cen_last]})",
+      {
+       "fmt": "#,##0.00",
+       "when": "trend"
+      }
+     ],
+     [
+      "E",
+      "=IFERROR(AVERAGE(E{row[cen_first]+2}:E{row[cen_last]}),0)",
+      {
+       "fmt": "#,##0.00",
+       "when": "incr"
+      }
+     ],
+     [
+      "E",
+      0,
+      {
+       "fmt": "#,##0.00",
+       "when": "trend_only"
+      }
+     ],
+     [
+      "F",
+      "=IF(MIN(F{row[cen_first]+1}:F{row[cen_last]})>0,PRODUCT(F{row[cen_first]+1}:F{row[cen_last]})^(1/COUNT(F{row[cen_first]+1}:F{row[cen_last]})),AVERAGE(F{row[cen_first]+1}:F{row[cen_last]}))",
+      {
+       "fmt": "0.00%",
+       "when": "trend"
+      }
+     ],
+     [
+      "I",
+      "X = average increase per decade, Y = average incremental increase, r = geometric mean of the decadal rates (Riverside 'T' L54, P54, U54)",
+      {
+       "when": "trend"
+      }
+     ],
+     [
+      "D",
+      "-",
+      {
+       "when": "!trend"
+      }
+     ],
+     [
+      "E",
+      0,
+      {
+       "when": "!trend"
+      }
+     ],
+     [
+      "F",
+      "={PR[default_rate]}",
+      {
+       "fmt": "0.00%",
+       "when": "!trend"
+      }
+     ],
+     [
+      "I",
+      "no census: default decadal rate (Project)",
+      {
+       "when": "!trend"
+      }
+     ]
+    ]
+   },
+   {
+    "header": [
+     "",
+     "Method",
+     "",
+     "Base year",
+     "Middle year",
+     "Design year",
+     "",
+     "",
+     "Formula"
+    ],
+    "cells": [
+     [
+      "D",
+      "={PR[base_year]}"
+     ],
+     [
+      "E",
+      "={PR[mid_year]}"
+     ],
+     [
+      "F",
+      "={PR[design_year]}"
+     ]
+    ]
+   },
+   {
+    "key": "arithmetical",
+    "cells": [
+     [
+      "A",
+      "arithmetical"
+     ],
+     [
+      "B",
+      "Arithmetical increase"
+     ],
+     [
+      "D",
+      "={PR[base_pop]}",
+      {
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "E",
+      "=CEILING({PR[base_pop]}+(({PR[mid_year]}-{PR[base_year]})/10)*$D${row[avg]},5)",
+      {
+       "fmt": "#,##0",
+       "when": "trend"
+      }
+     ],
+     [
+      "E",
+      "-",
+      {
+       "fmt": "#,##0",
+       "when": "!trend"
+      }
+     ],
+     [
+      "F",
+      "=CEILING({PR[base_pop]}+(({PR[design_year]}-{PR[base_year]})/10)*$D${row[avg]},5)",
+      {
+       "fmt": "#,##0",
+       "when": "trend"
+      }
+     ],
+     [
+      "F",
+      "-",
+      {
+       "fmt": "#,##0",
+       "when": "!trend"
+      }
+     ],
+     [
+      "I",
+      "P0 + n X; n = decades after the base year"
+     ]
+    ]
+   },
+   {
+    "key": "incremental",
+    "cells": [
+     [
+      "A",
+      "incremental"
+     ],
+     [
+      "B",
+      "Incremental increase"
+     ],
+     [
+      "D",
+      "={PR[base_pop]}",
+      {
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "E",
+      "=CEILING({PR[base_pop]}+(({PR[mid_year]}-{PR[base_year]})/10)*$D${row[avg]}+(({PR[mid_year]}-{PR[base_year]})/10)*((({PR[mid_year]}-{PR[base_year]})/10)+1)*0.5*$E${row[avg]},5)",
+      {
+       "fmt": "#,##0",
+       "when": "trend"
+      }
+     ],
+     [
+      "E",
+      "-",
+      {
+       "fmt": "#,##0",
+       "when": "!trend"
+      }
+     ],
+     [
+      "F",
+      "=CEILING({PR[base_pop]}+(({PR[design_year]}-{PR[base_year]})/10)*$D${row[avg]}+(({PR[design_year]}-{PR[base_year]})/10)*((({PR[design_year]}-{PR[base_year]})/10)+1)*0.5*$E${row[avg]},5)",
+      {
+       "fmt": "#,##0",
+       "when": "trend"
+      }
+     ],
+     [
+      "F",
+      "-",
+      {
+       "fmt": "#,##0",
+       "when": "!trend"
+      }
+     ],
+     [
+      "I",
+      "P0 + n X + n (n+1) / 2 Y; n = decades after the base year"
+     ]
+    ]
+   },
+   {
+    "key": "geometrical",
+    "cells": [
+     [
+      "A",
+      "geometrical"
+     ],
+     [
+      "B",
+      "Geometrical increase"
+     ],
+     [
+      "D",
+      "={PR[base_pop]}",
+      {
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "E",
+      "=CEILING({PR[base_pop]}*(1+$F${row[avg]})^(({PR[mid_year]}-{PR[base_year]})/10),5)",
+      {
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "F",
+      "=CEILING({PR[base_pop]}*(1+$F${row[avg]})^(({PR[design_year]}-{PR[base_year]})/10),5)",
+      {
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "I",
+      "P0 (1 + r)^n; n = decades after the base year"
+     ]
+    ]
+   },
+   {
+    "key": "adopted",
+    "advance": 2,
+    "cells": [
+     [
+      "B",
+      "Adopted",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "C",
+      "={PR[method]}"
+     ],
+     [
+      "D",
+      "=INDEX(D{row[arithmetical]}:D{p},MATCH({PR[method]},$A${row[arithmetical]}:$A${p},0))",
+      {
+       "fmt": "#,##0",
+       "font": "bold"
+      }
+     ],
+     [
+      "E",
+      "=INDEX(E{row[arithmetical]}:E{p},MATCH({PR[method]},$A${row[arithmetical]}:$A${p},0))",
+      {
+       "fmt": "#,##0",
+       "font": "bold"
+      }
+     ],
+     [
+      "F",
+      "=INDEX(F{row[arithmetical]}:F{p},MATCH({PR[method]},$A${row[arithmetical]}:$A${p},0))",
+      {
+       "fmt": "#,##0",
+       "font": "bold"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      "3.",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "B",
+      "FLOATING POPULATION AND SEWAGE",
+      {
+       "font": "bold"
+      }
+     ]
+    ]
+   },
+   {
+    "header": [
+     "S.N.",
+     "Description",
+     "",
+     "Base year",
+     "Middle year",
+     "Design year"
+    ],
+    "cells": [
+     [
+      "D",
+      "={PR[base_year]}"
+     ],
+     [
+      "E",
+      "={PR[mid_year]}"
+     ],
+     [
+      "F",
+      "={PR[design_year]}"
+     ]
+    ]
+   },
+   {
+    "key": "p",
+    "cells": [
+     [
+      "A",
+      1
+     ],
+     [
+      "B",
+      "Population (adopted)"
+     ],
+     [
+      "D",
+      "=D{row[adopted]}",
+      {
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "E",
+      "=E{row[adopted]}",
+      {
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "F",
+      "=F{row[adopted]}",
+      {
+       "fmt": "#,##0"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "fl",
+    "cells": [
+     [
+      "A",
+      2
+     ],
+     [
+      "B",
+      "Floating and institutional population"
+     ],
+     [
+      "D",
+      "=ROUND(D{row[p]}*{PR[floating]},0)",
+      {
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "E",
+      "=ROUND(E{row[p]}*{PR[floating]},0)",
+      {
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "F",
+      "=ROUND(F{row[p]}*{PR[floating]},0)",
+      {
+       "fmt": "#,##0"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "eq",
+    "cells": [
+     [
+      "A",
+      3
+     ],
+     [
+      "B",
+      "Equivalent floating population (x floating lpcd / water supply lpcd)"
+     ],
+     [
+      "D",
+      "=ROUND(D{row[fl]}*{PR[floating_lpcd]}/{PR[water_lpcd]},0)",
+      {
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "E",
+      "=ROUND(E{row[fl]}*{PR[floating_lpcd]}/{PR[water_lpcd]},0)",
+      {
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "F",
+      "=ROUND(F{row[fl]}*{PR[floating_lpcd]}/{PR[water_lpcd]},0)",
+      {
+       "fmt": "#,##0"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "tot",
+    "cells": [
+     [
+      "A",
+      4
+     ],
+     [
+      "B",
+      "Total population for sewage (design)"
+     ],
+     [
+      "D",
+      "=D{row[p]}+D{row[eq]}",
+      {
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "E",
+      "=E{row[p]}+E{row[eq]}",
+      {
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "F",
+      "=F{row[p]}+F{row[eq]}",
+      {
+       "fmt": "#,##0"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "lpcd",
+    "cells": [
+     [
+      "A",
+      5
+     ],
+     [
+      "B",
+      "Sewage (lpcd)"
+     ],
+     [
+      "D",
+      "={PR[sewage_lpcd]}",
+      {
+       "fmt": "0"
+      }
+     ],
+     [
+      "E",
+      "={PR[sewage_lpcd]}",
+      {
+       "fmt": "0"
+      }
+     ],
+     [
+      "F",
+      "={PR[sewage_lpcd]}",
+      {
+       "fmt": "0"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "mld",
+    "cells": [
+     [
+      "A",
+      6
+     ],
+     [
+      "B",
+      "Average sewage (MLD)"
+     ],
+     [
+      "D",
+      "=ROUND(D{row[tot]}*D{row[lpcd]}/1000000,2)",
+      {
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "E",
+      "=ROUND(E{row[tot]}*E{row[lpcd]}/1000000,2)",
+      {
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "F",
+      "=ROUND(F{row[tot]}*F{row[lpcd]}/1000000,2)",
+      {
+       "fmt": "0.00"
+      }
+     ]
+    ]
+   },
+   {
+    "advance": 2,
+    "cells": [
+     [
+      "B",
+      "The design (sizes, flows) ran on these totals as computed by the app (population.py, same rules)."
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      "4.",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "B",
+      "HOUSEHOLDS AND HOUSE CONNECTIONS",
+      {
+       "font": "bold"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "hh",
+    "cells": [
+     [
+      "B",
+      "Households = population / persons per household"
+     ],
+     [
+      "D",
+      "=ROUND(D{row[p]}/{PR[hh_size]},0)",
+      {
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "E",
+      "=ROUND(E{row[p]}/{PR[hh_size]},0)",
+      {
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "F",
+      "=ROUND(F{row[p]}/{PR[hh_size]},0)",
+      {
+       "fmt": "#,##0"
+      }
+     ]
+    ]
+   },
+   {
+    "advance": 2,
+    "cells": [
+     [
+      "B",
+      "=\"Hence, sewer house connections = \"&TEXT(D{row[hh]},\"#,##0\")&\" Nos (households of the base year)\""
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      "5.",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "B",
+      "ZONES (OUTFALLS) - FLOWS OF THE DESIGN",
+      {
+       "font": "bold"
+      }
+     ]
+    ]
+   },
+   {
+    "header": [
+     "S.N.",
+     "Outfall",
+     "Role",
+     "Pop. base",
+     "Pop. middle",
+     "Pop. design",
+     "Avg (MLD) design",
+     "Peak (L/s) design",
+     "Note"
+    ]
+   },
+   {
+    "each": "zones",
+    "cells": [
+     [
+      "A",
+      "{n}"
+     ],
+     [
+      "B",
+      "{item[outfall]}"
+     ],
+     [
+      "C",
+      "{item[role]}"
+     ],
+     [
+      "D",
+      "{item[pop][0]}",
+      {
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "E",
+      "{item[pop][1]}",
+      {
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "F",
+      "{item[pop][2]}",
+      {
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "G",
+      "{item[avg]}",
+      {
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "H",
+      "{item[peak]}",
+      {
+       "fmt": "0.00"
+      }
+     ]
+    ]
+   },
+   {
+    "skip": 1
+   },
+   {
+    "cells": [
+     [
+      "A",
+      "6.",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "B",
+      "SEWER NETWORK",
+      {
+       "font": "bold"
+      }
+     ]
+    ]
+   },
+   {
+    "header": [
+     "S.N.",
+     "Diameter",
+     "Length (m)"
+    ]
+   },
+   {
+    "each": "dias",
+    "cells": [
+     [
+      "A",
+      "{n}"
+     ],
+     [
+      "B",
+      "{item[name]}"
+     ],
+     [
+      "C",
+      "={item[len]}",
+      {
+       "fmt": "#,##0.0"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "B",
+      "Total",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "C",
+      "={len_total}",
+      {
+       "fmt": "#,##0.0"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "B",
+      "Manholes (Nos)"
+     ],
+     [
+      "C",
+      "{mh_formula}",
+      {
+       "fmt": "#,##0"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "B",
+      "Pumping stations (Nos)"
+     ],
+     [
+      "C",
+      "{n_ps}"
+     ]
+    ]
+   }
+  ]
+ }
+}

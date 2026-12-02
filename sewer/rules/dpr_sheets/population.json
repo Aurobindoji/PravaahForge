@@ -1,0 +1,186 @@
+{
+ "_readme": "Sheet Population of the sewer DPR (spec.py). Context: PR (Project's cells), T (Tech's: pop, hh).",
+ "name": "Population",
+ "sheet": [
+  "POPULATION AND HOUSEHOLDS (stages: CPHEEO Table 2.1, p2-9)",
+  6
+ ],
+ "widths": {
+  "A": 6,
+  "B": 48,
+  "C": 15,
+  "D": 15,
+  "E": 15,
+  "F": 60
+ },
+ "header": [
+  4,
+  [
+   "S.No.",
+   "Description",
+   "Base year",
+   "Middle year (+15)",
+   "Design year (+30)",
+   "Note"
+  ]
+ ],
+ "cells": [
+  [
+   "A5",
+   1
+  ],
+  [
+   "B5",
+   "Year"
+  ],
+  [
+   "C5",
+   "={PR[base_year]}",
+   {
+    "fmt": "0"
+   }
+  ],
+  [
+   "D5",
+   "={PR[mid_year]}",
+   {
+    "fmt": "0"
+   }
+  ],
+  [
+   "E5",
+   "={PR[design_year]}",
+   {
+    "fmt": "0"
+   }
+  ],
+  [
+   "F5",
+   "sheet Project"
+  ],
+  [
+   "A6",
+   2
+  ],
+  [
+   "B6",
+   "Population (adopted, without floating)"
+  ],
+  [
+   "C6",
+   "={T[pop][0]}",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "D6",
+   "={T[pop][1]}",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "E6",
+   "={T[pop][2]}",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "F6",
+   "sheet Tech"
+  ],
+  [
+   "A7",
+   3
+  ],
+  [
+   "B7",
+   "Persons per household"
+  ],
+  [
+   "C7",
+   "={PR[hh_size]}",
+   {
+    "fmt": "0.00"
+   }
+  ],
+  [
+   "D7",
+   "={PR[hh_size]}",
+   {
+    "fmt": "0.00"
+   }
+  ],
+  [
+   "E7",
+   "={PR[hh_size]}",
+   {
+    "fmt": "0.00"
+   }
+  ],
+  [
+   "F7",
+   "sheet Project"
+  ],
+  [
+   "A8",
+   4
+  ],
+  [
+   "B8",
+   "Households"
+  ],
+  [
+   "C8",
+   "={T[hh][0]}",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "D8",
+   "={T[hh][1]}",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "E8",
+   "={T[hh][2]}",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "F8",
+   "sheet Tech"
+  ],
+  [
+   "A9",
+   5
+  ],
+  [
+   "B9",
+   "Sewer house connections (households of the base year)",
+   {
+    "font": "bold"
+   }
+  ],
+  [
+   "C9",
+   "=C8",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "F9",
+   "as Riverside 'Tech ' L126 -> hcc2"
+  ]
+ ],
+ "box": [
+  "A4:F9"
+ ]
+}

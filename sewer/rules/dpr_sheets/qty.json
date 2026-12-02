@@ -1,0 +1,862 @@
+{
+ "_readme": "Sheet Qty <k> (earth work, road cutting, timbering, bedding of a zone) of the sewer DPR (spec.py). Context: k, zone, h (its HY DESIGN sheet), rows (one per sewer), last (the last sewer's row), has_rows, dias, tr / tb / bd (trench, timbering, bedding rules), sb (the slices' tops: 0, 1.5 ...), road_type. Gives row: tot, lay_first, bed.",
+ "name": "Qty {k}",
+ "sheet": [
+  "QUANTITIES OF EARTH WORK, ROAD CUTTING, TIMBERING AND BEDDING - Zone {k} (outfall {zone})",
+  28
+ ],
+ "widths": {
+  "A": 10,
+  "B": 10,
+  "C": 10,
+  "D": 9,
+  "E": 9,
+  "F": 9,
+  "G": 9,
+  "H": 7,
+  "I": 10,
+  "J": 10,
+  "K": 10,
+  "L": 10,
+  "M": 10,
+  "N": 10,
+  "O": 10,
+  "P": 10,
+  "Q": 9,
+  "R": 12,
+  "S": 10,
+  "T": 10,
+  "U": 10,
+  "V": 10,
+  "W": 10,
+  "X": 10,
+  "Y": 8,
+  "Z": 10,
+  "AA": 8,
+  "AB": 9
+ },
+ "header": [
+  5,
+  [
+   "Label",
+   "From",
+   "To",
+   "Length in m",
+   "Dia of sewer in mm",
+   "Total depth (m)",
+   "Gradient 1 in",
+   "Slices (nos)",
+   "0-1.5 M",
+   "1.5-3.0 M",
+   "3.0-4.5 M",
+   "4.5-6.0 M",
+   "6.0-7.5 M",
+   "7.5-9.0 M",
+   "9.0-10.5 M",
+   "10.5-12.0 M",
+   "Top width of trench (m)",
+   "Type of road (1 Bitumen, 2 CC, 3 Interlocking)",
+   "Bitumen",
+   "CC",
+   "Interlocking",
+   "Open 0-{tb[open_upto_m]:g} M",
+   "Close 3.0-6.0 M",
+   "Close 6.0 M and deeper",
+   "Width (m)",
+   "Quantity (cum)",
+   "Depth band (1-8)",
+   "Pipe volume (cum)"
+  ]
+ ],
+ "cells": [
+  [
+   "I3",
+   "Quantity of earth work below G.L. (cum), by 1.5 m slice",
+   {
+    "font": "bold"
+   }
+  ],
+  [
+   "S3",
+   "Road cutting (sqm)",
+   {
+    "font": "bold"
+   }
+  ],
+  [
+   "V3",
+   "Timbering (sqm)",
+   {
+    "font": "bold"
+   }
+  ],
+  [
+   "Y3",
+   "Bedding",
+   {
+    "font": "bold"
+   }
+  ]
+ ],
+ "flow": {
+  "row": 6,
+  "items": [
+   {
+    "each": "rows",
+    "cells": [
+     [
+      "A",
+      "='{h}'!A{r}",
+      {
+       "border": "box",
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "B",
+      "='{h}'!B{r}",
+      {
+       "border": "box",
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "C",
+      "='{h}'!C{r}",
+      {
+       "border": "box",
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "D",
+      "='{h}'!I{r}",
+      {
+       "border": "box",
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "E",
+      "='{h}'!K{r}",
+      {
+       "border": "box",
+       "fmt": "0"
+      }
+     ],
+     [
+      "F",
+      "='{h}'!W{r}",
+      {
+       "border": "box",
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "G",
+      "='{h}'!N{r}",
+      {
+       "border": "box",
+       "fmt": "0"
+      }
+     ],
+     [
+      "H",
+      "=MAX(1,ROUNDUP(F{r}/{tr[slice_m]},0))",
+      {
+       "border": "box",
+       "fmt": "0"
+      }
+     ],
+     [
+      "I",
+      "=IF(F{r}>{sb[0]},(E{r}/1000+{tr[bottom_add_m]}+{tr[step_m]}*(H{r}-1-0))*MIN({tr[slice_m]},F{r}-{sb[0]})*D{r},0)",
+      {
+       "border": "box",
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "J",
+      "=IF(F{r}>{sb[1]},(E{r}/1000+{tr[bottom_add_m]}+{tr[step_m]}*(H{r}-1-1))*MIN({tr[slice_m]},F{r}-{sb[1]})*D{r},0)",
+      {
+       "border": "box",
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "K",
+      "=IF(F{r}>{sb[2]},(E{r}/1000+{tr[bottom_add_m]}+{tr[step_m]}*(H{r}-1-2))*MIN({tr[slice_m]},F{r}-{sb[2]})*D{r},0)",
+      {
+       "border": "box",
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "L",
+      "=IF(F{r}>{sb[3]},(E{r}/1000+{tr[bottom_add_m]}+{tr[step_m]}*(H{r}-1-3))*MIN({tr[slice_m]},F{r}-{sb[3]})*D{r},0)",
+      {
+       "border": "box",
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "M",
+      "=IF(F{r}>{sb[4]},(E{r}/1000+{tr[bottom_add_m]}+{tr[step_m]}*(H{r}-1-4))*MIN({tr[slice_m]},F{r}-{sb[4]})*D{r},0)",
+      {
+       "border": "box",
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "N",
+      "=IF(F{r}>{sb[5]},(E{r}/1000+{tr[bottom_add_m]}+{tr[step_m]}*(H{r}-1-5))*MIN({tr[slice_m]},F{r}-{sb[5]})*D{r},0)",
+      {
+       "border": "box",
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "O",
+      "=IF(F{r}>{sb[6]},(E{r}/1000+{tr[bottom_add_m]}+{tr[step_m]}*(H{r}-1-6))*MIN({tr[slice_m]},F{r}-{sb[6]})*D{r},0)",
+      {
+       "border": "box",
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "P",
+      "=IF(F{r}>{sb[7]},(E{r}/1000+{tr[bottom_add_m]}+{tr[step_m]}*(H{r}-1-7))*F{r}-{sb[7]}*D{r},0)",
+      {
+       "border": "box",
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "Q",
+      "=E{r}/1000+{tr[bottom_add_m]}+{tr[step_m]}*(H{r}-1)",
+      {
+       "border": "box",
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "R",
+      "{road_type}",
+      {
+       "border": "box",
+       "fmt": "0",
+       "fill": "yellow"
+      }
+     ],
+     [
+      "S",
+      "=IF(R{r}=1,Q{r}*D{r},0)",
+      {
+       "border": "box",
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "T",
+      "=IF(R{r}=2,Q{r}*D{r},0)",
+      {
+       "border": "box",
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "U",
+      "=IF(R{r}=3,Q{r}*D{r},0)",
+      {
+       "border": "box",
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "V",
+      "=IF(F{r}>{tb[min_depth_m]},MIN(F{r},{tb[open_upto_m]})*D{r},0)",
+      {
+       "border": "box",
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "W",
+      "=IF(F{r}>{tb[min_depth_m]},MAX(0,MIN(F{r},6)-3)*D{r},0)",
+      {
+       "border": "box",
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "X",
+      "=IF(F{r}>{tb[min_depth_m]},MAX(0,F{r}-6)*D{r},0)",
+      {
+       "border": "box",
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "Y",
+      "=IF(E{r}<{bd[large_from_mm]},E{r}/1000+{bd[width_small_add_m]},{bd[width_large_factor]}*E{r}/1000)",
+      {
+       "border": "box",
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "Z",
+      "=Y{r}*({bd[thick_factor]}*E{r}+{bd[thick_add_mm]})/1000*D{r}",
+      {
+       "border": "box",
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "AA",
+      "=MIN(8,H{r})",
+      {
+       "border": "box",
+       "fmt": "0"
+      }
+     ],
+     [
+      "AB",
+      "=PI()*(E{r}/1000)^2/4*D{r}",
+      {
+       "border": "box",
+       "fmt": "0.00"
+      }
+     ]
+    ]
+   },
+   {
+    "skip": 1
+   },
+   {
+    "key": "tot",
+    "cells": [
+     [
+      "A",
+      "Total",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "D",
+      "=SUM(D6:D{last})",
+      {
+       "font": "bold",
+       "fmt": "0.00",
+       "when": "has_rows"
+      }
+     ],
+     [
+      "D",
+      0,
+      {
+       "font": "bold",
+       "fmt": "0.00",
+       "when": "!has_rows"
+      }
+     ],
+     [
+      "I",
+      "=SUM(I6:I{last})",
+      {
+       "font": "bold",
+       "fmt": "0.00",
+       "when": "has_rows"
+      }
+     ],
+     [
+      "I",
+      0,
+      {
+       "font": "bold",
+       "fmt": "0.00",
+       "when": "!has_rows"
+      }
+     ],
+     [
+      "J",
+      "=SUM(J6:J{last})",
+      {
+       "font": "bold",
+       "fmt": "0.00",
+       "when": "has_rows"
+      }
+     ],
+     [
+      "J",
+      0,
+      {
+       "font": "bold",
+       "fmt": "0.00",
+       "when": "!has_rows"
+      }
+     ],
+     [
+      "K",
+      "=SUM(K6:K{last})",
+      {
+       "font": "bold",
+       "fmt": "0.00",
+       "when": "has_rows"
+      }
+     ],
+     [
+      "K",
+      0,
+      {
+       "font": "bold",
+       "fmt": "0.00",
+       "when": "!has_rows"
+      }
+     ],
+     [
+      "L",
+      "=SUM(L6:L{last})",
+      {
+       "font": "bold",
+       "fmt": "0.00",
+       "when": "has_rows"
+      }
+     ],
+     [
+      "L",
+      0,
+      {
+       "font": "bold",
+       "fmt": "0.00",
+       "when": "!has_rows"
+      }
+     ],
+     [
+      "M",
+      "=SUM(M6:M{last})",
+      {
+       "font": "bold",
+       "fmt": "0.00",
+       "when": "has_rows"
+      }
+     ],
+     [
+      "M",
+      0,
+      {
+       "font": "bold",
+       "fmt": "0.00",
+       "when": "!has_rows"
+      }
+     ],
+     [
+      "N",
+      "=SUM(N6:N{last})",
+      {
+       "font": "bold",
+       "fmt": "0.00",
+       "when": "has_rows"
+      }
+     ],
+     [
+      "N",
+      0,
+      {
+       "font": "bold",
+       "fmt": "0.00",
+       "when": "!has_rows"
+      }
+     ],
+     [
+      "O",
+      "=SUM(O6:O{last})",
+      {
+       "font": "bold",
+       "fmt": "0.00",
+       "when": "has_rows"
+      }
+     ],
+     [
+      "O",
+      0,
+      {
+       "font": "bold",
+       "fmt": "0.00",
+       "when": "!has_rows"
+      }
+     ],
+     [
+      "P",
+      "=SUM(P6:P{last})",
+      {
+       "font": "bold",
+       "fmt": "0.00",
+       "when": "has_rows"
+      }
+     ],
+     [
+      "P",
+      0,
+      {
+       "font": "bold",
+       "fmt": "0.00",
+       "when": "!has_rows"
+      }
+     ],
+     [
+      "S",
+      "=SUM(S6:S{last})",
+      {
+       "font": "bold",
+       "fmt": "0.00",
+       "when": "has_rows"
+      }
+     ],
+     [
+      "S",
+      0,
+      {
+       "font": "bold",
+       "fmt": "0.00",
+       "when": "!has_rows"
+      }
+     ],
+     [
+      "T",
+      "=SUM(T6:T{last})",
+      {
+       "font": "bold",
+       "fmt": "0.00",
+       "when": "has_rows"
+      }
+     ],
+     [
+      "T",
+      0,
+      {
+       "font": "bold",
+       "fmt": "0.00",
+       "when": "!has_rows"
+      }
+     ],
+     [
+      "U",
+      "=SUM(U6:U{last})",
+      {
+       "font": "bold",
+       "fmt": "0.00",
+       "when": "has_rows"
+      }
+     ],
+     [
+      "U",
+      0,
+      {
+       "font": "bold",
+       "fmt": "0.00",
+       "when": "!has_rows"
+      }
+     ],
+     [
+      "V",
+      "=SUM(V6:V{last})",
+      {
+       "font": "bold",
+       "fmt": "0.00",
+       "when": "has_rows"
+      }
+     ],
+     [
+      "V",
+      0,
+      {
+       "font": "bold",
+       "fmt": "0.00",
+       "when": "!has_rows"
+      }
+     ],
+     [
+      "W",
+      "=SUM(W6:W{last})",
+      {
+       "font": "bold",
+       "fmt": "0.00",
+       "when": "has_rows"
+      }
+     ],
+     [
+      "W",
+      0,
+      {
+       "font": "bold",
+       "fmt": "0.00",
+       "when": "!has_rows"
+      }
+     ],
+     [
+      "X",
+      "=SUM(X6:X{last})",
+      {
+       "font": "bold",
+       "fmt": "0.00",
+       "when": "has_rows"
+      }
+     ],
+     [
+      "X",
+      0,
+      {
+       "font": "bold",
+       "fmt": "0.00",
+       "when": "!has_rows"
+      }
+     ],
+     [
+      "Z",
+      "=SUM(Z6:Z{last})",
+      {
+       "font": "bold",
+       "fmt": "0.00",
+       "when": "has_rows"
+      }
+     ],
+     [
+      "Z",
+      0,
+      {
+       "font": "bold",
+       "fmt": "0.00",
+       "when": "!has_rows"
+      }
+     ],
+     [
+      "AB",
+      "=SUM(AB6:AB{last})",
+      {
+       "font": "bold",
+       "fmt": "0.00",
+       "when": "has_rows"
+      }
+     ],
+     [
+      "AB",
+      0,
+      {
+       "font": "bold",
+       "fmt": "0.00",
+       "when": "!has_rows"
+      }
+     ]
+    ]
+   },
+   {
+    "skip": 1
+   },
+   {
+    "cells": [
+     [
+      "A",
+      "Depth wise pipe laying details (m)",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "I",
+      "0-1.5 M",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "J",
+      "1.5-3.0 M",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "K",
+      "3.0-4.5 M",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "L",
+      "4.5-6.0 M",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "M",
+      "6.0-7.5 M",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "N",
+      "7.5-9.0 M",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "O",
+      "9.0-10.5 M",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "P",
+      "10.5-12.0 M",
+      {
+       "font": "bold"
+      }
+     ]
+    ]
+   },
+   {
+    "each": "dias",
+    "key": "lay",
+    "cells": [
+     [
+      "A",
+      "{item} mm"
+     ],
+     [
+      "I",
+      "=SUMIFS($D$6:$D${last},$E$6:$E${last},{item},$AA$6:$AA${last},1)",
+      {
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "J",
+      "=SUMIFS($D$6:$D${last},$E$6:$E${last},{item},$AA$6:$AA${last},2)",
+      {
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "K",
+      "=SUMIFS($D$6:$D${last},$E$6:$E${last},{item},$AA$6:$AA${last},3)",
+      {
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "L",
+      "=SUMIFS($D$6:$D${last},$E$6:$E${last},{item},$AA$6:$AA${last},4)",
+      {
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "M",
+      "=SUMIFS($D$6:$D${last},$E$6:$E${last},{item},$AA$6:$AA${last},5)",
+      {
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "N",
+      "=SUMIFS($D$6:$D${last},$E$6:$E${last},{item},$AA$6:$AA${last},6)",
+      {
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "O",
+      "=SUMIFS($D$6:$D${last},$E$6:$E${last},{item},$AA$6:$AA${last},7)",
+      {
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "P",
+      "=SUMIFS($D$6:$D${last},$E$6:$E${last},{item},$AA$6:$AA${last},8)",
+      {
+       "fmt": "0.00"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "bed",
+    "cells": [
+     [
+      "A",
+      "Bedding by depth band (cum)",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "I",
+      "=SUMIFS($Z$6:$Z${last},$AA$6:$AA${last},1)",
+      {
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "J",
+      "=SUMIFS($Z$6:$Z${last},$AA$6:$AA${last},2)",
+      {
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "K",
+      "=SUMIFS($Z$6:$Z${last},$AA$6:$AA${last},3)",
+      {
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "L",
+      "=SUMIFS($Z$6:$Z${last},$AA$6:$AA${last},4)",
+      {
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "M",
+      "=SUMIFS($Z$6:$Z${last},$AA$6:$AA${last},5)",
+      {
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "N",
+      "=SUMIFS($Z$6:$Z${last},$AA$6:$AA${last},6)",
+      {
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "O",
+      "=SUMIFS($Z$6:$Z${last},$AA$6:$AA${last},7)",
+      {
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "P",
+      "=SUMIFS($Z$6:$Z${last},$AA$6:$AA${last},8)",
+      {
+       "fmt": "0.00"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ "freeze": "D6"
+}

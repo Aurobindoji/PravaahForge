@@ -1,0 +1,357 @@
+{
+ "_readme": "Sheet Form j civil (Form J of the civil works) of the sewer DPR (spec.py); the signatures below from signatures.json. Context: PR, title, fj (the Form J settings), shares ([{col, v}]), sc, last, head, slabs, cent_col (the centage on the State share), omr. Gives row: cent, tot8, om, grand.",
+ "name": "Form j civil",
+ "widths": {
+  "A": 7,
+  "B": 40,
+  "C": 14,
+  "D": 8,
+  "E": 14,
+  "F": 14,
+  "G": 14,
+  "H": 14
+ },
+ "header": [
+  5,
+  "{head}"
+ ],
+ "cells": [
+  [
+   "A1",
+   "=\"\"&{PR[office]}",
+   {
+    "font": "bold",
+    "align": "hcenter"
+   }
+  ],
+  [
+   "A2",
+   "{title}",
+   {
+    "font": "big",
+    "align": "hcenter"
+   }
+  ],
+  [
+   "A3",
+   "FORM - 'J' (Civil)",
+   {
+    "font": "bold",
+    "align": "hcenter"
+   }
+  ],
+  [
+   "G4",
+   "Rs. (in lakh)"
+  ],
+  [
+   "{c[col]}6",
+   "{c[v]}",
+   {
+    "cols": "shares",
+    "fill": "yellow",
+    "fmt": "0%"
+   }
+  ],
+  [
+   "A7",
+   1
+  ],
+  [
+   "B7",
+   "Total cost of work"
+  ],
+  [
+   "C7",
+   "='ABS civil'!D9"
+  ],
+  [
+   "E7",
+   "=C7"
+  ],
+  [
+   "A8",
+   2
+  ],
+  [
+   "B8",
+   "Contingency"
+  ],
+  [
+   "E8",
+   "{fj[contingency_lakh]}",
+   {
+    "fill": "yellow"
+   }
+  ],
+  [
+   "B9",
+   "Sub Total (1+2)"
+  ],
+  [
+   "E9",
+   "=E7+E8"
+  ],
+  [
+   "A10",
+   3
+  ],
+  [
+   "B10",
+   "Less due to efficiency"
+  ],
+  [
+   "C10",
+   "=E9"
+  ],
+  [
+   "D10",
+   "{fj[efficiency_less]}",
+   {
+    "fill": "yellow"
+   }
+  ],
+  [
+   "E10",
+   "=C10*D10"
+  ],
+  [
+   "A11",
+   4
+  ],
+  [
+   "B11",
+   "Sub Total (2-3)"
+  ],
+  [
+   "E11",
+   "=E9-E10"
+  ],
+  [
+   "{c}11",
+   "=$E$11*{c}$6",
+   {
+    "cols": "sc",
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "A12",
+   5
+  ],
+  [
+   "B12",
+   "Labour Cess on \"(4)\""
+  ],
+  [
+   "C12",
+   "=E11"
+  ],
+  [
+   "D12",
+   "{fj[labour_cess]}",
+   {
+    "fill": "yellow"
+   }
+  ],
+  [
+   "E12",
+   "=C12*D12"
+  ],
+  [
+   "{c}12",
+   "=$E$12*{c}$6",
+   {
+    "cols": "sc",
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "A13",
+   6
+  ],
+  [
+   "B13",
+   "GST"
+  ],
+  [
+   "C13",
+   "=C12"
+  ],
+  [
+   "D13",
+   "{fj[gst]}",
+   {
+    "fill": "yellow"
+   }
+  ],
+  [
+   "E13",
+   "=C13*D13"
+  ],
+  [
+   "{c}13",
+   "=$E$13*{c}$6",
+   {
+    "cols": "sc",
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "A14",
+   7
+  ],
+  [
+   "B14",
+   "Centage (on '(4)', by slab)"
+  ]
+ ],
+ "flow": {
+  "row": 15,
+  "items": [
+   {
+    "each": "slabs",
+    "cells": [
+     [
+      "B",
+      "{item[label]}"
+     ],
+     [
+      "C",
+      "=MAX(0,MIN($E$11,{item[upto]})-{item[lo]})",
+      {
+       "when": "item[upto]"
+      }
+     ],
+     [
+      "C",
+      "=MAX(0,$E$11-{item[lo]})",
+      {
+       "when": "!item[upto]"
+      }
+     ],
+     [
+      "D",
+      "{item[pct]}",
+      {
+       "fill": "yellow"
+      }
+     ],
+     [
+      "E",
+      "=C{r}*D{r}"
+     ]
+    ]
+   },
+   {
+    "key": "cent",
+    "cells": [
+     [
+      "B",
+      "Total Centage"
+     ],
+     [
+      "E",
+      "=SUM(E15:E{p})"
+     ],
+     [
+      "{cent_col}",
+      "=E{r}"
+     ]
+    ]
+   },
+   {
+    "key": "tot8",
+    "cells": [
+     [
+      "A",
+      8
+     ],
+     [
+      "B",
+      "Total (4+5+6+7)"
+     ],
+     [
+      "E",
+      "=E11+E12+E13+E{row[cent]}"
+     ],
+     [
+      "{c}",
+      "={c}11+{c}12+{c}13+{c}{row[cent]}",
+      {
+       "cols": "sc"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "om",
+    "cells": [
+     [
+      "A",
+      9
+     ],
+     [
+      "B",
+      "Operation & maintenance of the civil works for 5 years with GST (sheet ABS (O&M))"
+     ],
+     [
+      "E",
+      "={omr[civil_om]}"
+     ],
+     [
+      "{last}",
+      "=E{r}"
+     ]
+    ]
+   },
+   {
+    "key": "grand",
+    "cells": [
+     [
+      "A",
+      10
+     ],
+     [
+      "B",
+      "Total Project Cost"
+     ],
+     [
+      "E",
+      "=E{row[tot8]}+E{row[om]}"
+     ],
+     [
+      "{c}",
+      "=SUM({c}{row[tot8]},{c}{row[om]})",
+      {
+       "cols": "sc"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ "fmt_ranges": [
+  [
+   "C7:C{row[grand]}",
+   "#,##0.00"
+  ],
+  [
+   "E7:{last}{row[grand]}",
+   "#,##0.00"
+  ],
+  [
+   "D7:D{row[grand]}",
+   "0.00%",
+   "used"
+  ]
+ ],
+ "box": [
+  "A5:{last}{row[grand]}"
+ ],
+ "merge": [
+  "A1:H1",
+  "A2:H2",
+  "A3:H3"
+ ]
+}

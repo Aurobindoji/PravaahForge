@@ -1,0 +1,102 @@
+{
+ "_readme": "Sheet E&M SPS (all pumping stations' E&M, Rs lakh) of the sewer DPR (spec.py). Context: ncols, widths, head, parts, st ([{col, abs: its Abstract E&M, power: its row}]), all (the stations' columns and the total's), tc (the total's column), lastc (the last station's). Gives row: total, power.",
+ "name": "E&M SPS",
+ "sheet": [
+  "E&M WORKS OF THE PUMPING STATIONS (Rs. lakh) - R2 format, sheets Abstract E&M",
+  "{ncols}"
+ ],
+ "widths": "{widths}",
+ "header": [
+  3,
+  "{head}"
+ ],
+ "flow": {
+  "row": 4,
+  "items": [
+   {
+    "each": "parts",
+    "cells": [
+     [
+      "A",
+      "{n}"
+     ],
+     [
+      "B",
+      "{item}"
+     ],
+     [
+      "{c[col]}",
+      "={c[abs]}!D{r}",
+      {
+       "cols": "st",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "{tc}",
+      "=SUM(C{r}:{lastc}{r})",
+      {
+       "fmt": "#,##0.00"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "total",
+    "cells": [
+     [
+      "B",
+      "Total E&M",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "{c}",
+      "=SUM({c}4:{c}{p})",
+      {
+       "cols": "all",
+       "fmt": "#,##0.00"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "power",
+    "advance": 2,
+    "cells": [
+     [
+      "B",
+      "Power connection charges"
+     ],
+     [
+      "{c[col]}",
+      "={c[abs]}!D{c[power]}",
+      {
+       "cols": "st",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "{tc}",
+      "=SUM(C{r}:{lastc}{r})",
+      {
+       "fmt": "#,##0.00"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "B",
+      "Each station's E&M from its technical statement (sheets EM TS) and estimate (EM Est) in the format of the U.P. Jal Nigam E&M estimate R2 (District Elmwood zone, Springfield); rates in sheet EM rates - yellow, to be confirmed.",
+      {
+       "font": "italic"
+      }
+     ]
+    ]
+   }
+  ]
+ }
+}

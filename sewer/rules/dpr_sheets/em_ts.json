@@ -1,0 +1,2498 @@
+{
+ "_readme": "Sheet EM TS <station> (the technical statement of a pumping station's E&M) of the sewer DPR (spec.py). Context: tag, outfall, qa / qp (+15 years flows, L/s), qa_note, given, rm / rm_q (its RM sheet), Z (the sizing settings), L (EM rates' lists). Gives row: every key (qa, hpb, load ...).",
+ "name": "EM TS {tag}",
+ "sheet": [
+  "TECHNICAL STATEMENT (E/M WORKS) - {tag} at {outfall}",
+  5
+ ],
+ "widths": {
+  "A": 7,
+  "B": 62,
+  "C": 14,
+  "D": 10,
+  "E": 80
+ },
+ "header": [
+  3,
+  [
+   "S.No.",
+   "Description",
+   "Value",
+   "Unit",
+   "Note"
+  ]
+ ],
+ "flow": {
+  "row": 4,
+  "items": [
+   {
+    "key": "qa",
+    "cells": [
+     [
+      "A",
+      1,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Average flow, +15 years (L/s)",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "{qa}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00",
+       "fill": "yellow",
+       "when": "!given"
+      }
+     ],
+     [
+      "C",
+      "{qa}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00",
+       "when": "given"
+      }
+     ],
+     [
+      "D",
+      "L/s",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "{qa_note}",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "qp",
+    "cells": [
+     [
+      "A",
+      2,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Peak flow, +15 years (L/s)",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "{qp}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00",
+       "fill": "yellow",
+       "when": "!given"
+      }
+     ],
+     [
+      "C",
+      "{qp}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00",
+       "when": "given"
+      }
+     ],
+     [
+      "D",
+      "L/s",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "design: CPHEEO peak factor by population",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "npf",
+    "cells": [
+     [
+      "A",
+      3,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Non-peak flow / average",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "{Z[np_share]}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00",
+       "fill": "yellow"
+      }
+     ],
+     [
+      "D",
+      "",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "R2 'Revise c' H10",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "qn",
+    "cells": [
+     [
+      "A",
+      4,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Non-peak flow (L/s)",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=C{row[qa]}*C{row[npf]}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "L/s",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "hc",
+    "cells": [
+     [
+      "A",
+      5,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Civil head: static lift + rising main + fittings at the +15 years peak (m)",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "={rm_q}!I27",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "m",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "sheet {rm} I27",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "he",
+    "cells": [
+     [
+      "A",
+      6,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "E/M head: entry, pump, column pipe losses (m)",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "{Z[em_head_m]}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00",
+       "fill": "yellow"
+      }
+     ],
+     [
+      "D",
+      "m",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "R2 'Revise c' H26 (27 + 3 m)",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "h",
+    "cells": [
+     [
+      "A",
+      7,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Total head (m)",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=ROUNDUP(C{row[hc]}+C{row[he]},0)",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "m",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "sg",
+    "cells": [
+     [
+      "A",
+      8,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Specific gravity of sewage",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "{Z[specific_gravity]}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00",
+       "fill": "yellow"
+      }
+     ],
+     [
+      "D",
+      "",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "R2",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "par",
+    "cells": [
+     [
+      "A",
+      9,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Discharge in parallel operation (share of rated)",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "{Z[parallel]}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00",
+       "fill": "yellow"
+      }
+     ],
+     [
+      "D",
+      "",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "R2: 95 %",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "nb",
+    "cells": [
+     [
+      "A",
+      10,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Big pumps working",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "{Z[big_working]}",
+      {
+       "border": "box",
+       "fmt": "0",
+       "fill": "yellow"
+      }
+     ],
+     [
+      "D",
+      "Nos",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "R2: 2 working + 2 standby for (peak - non-peak)",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "nbs",
+    "cells": [
+     [
+      "A",
+      11,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Big pumps standby",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "{Z[big_standby]}",
+      {
+       "border": "box",
+       "fmt": "0",
+       "fill": "yellow"
+      }
+     ],
+     [
+      "D",
+      "Nos",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "ns",
+    "cells": [
+     [
+      "A",
+      12,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Small pumps working",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "{Z[small_working]}",
+      {
+       "border": "box",
+       "fmt": "0",
+       "fill": "yellow"
+      }
+     ],
+     [
+      "D",
+      "Nos",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "R2: 1 working + 1 standby for the non-peak flow",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "nss",
+    "cells": [
+     [
+      "A",
+      13,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Small pumps standby",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "{Z[small_standby]}",
+      {
+       "border": "box",
+       "fmt": "0",
+       "fill": "yellow"
+      }
+     ],
+     [
+      "D",
+      "Nos",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "qb",
+    "cells": [
+     [
+      "A",
+      14,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Rated discharge of a big pump (L/s)",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=CEILING((C{row[qp]}-C{row[qn]})/C{row[nb]}/C{row[par]},1)",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "L/s",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "R2 'Revise c' H22 / H24",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "lb",
+    "cells": [
+     [
+      "A",
+      15,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Discharge of a big pump (LPM)",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=C{row[qb]}*60",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "LPM",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "wb",
+    "cells": [
+     [
+      "A",
+      16,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "W.H.P. = LPM x H x SG / 4500 (big)",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=C{row[lb]}*C{row[h]}*C{row[sg]}/4500",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "HP",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "eb",
+    "cells": [
+     [
+      "A",
+      17,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Efficiency of the big pump",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=LOOKUP(C{row[lb]},{L[Discharge (LPM) from]},{L[Pump efficiency]})",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "R2 'Revise c' K53:N57 by LPM",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "ib",
+    "cells": [
+     [
+      "A",
+      18,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "B.H.P. input to the big pump",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=C{row[wb]}/C{row[eb]}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "HP",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "kb",
+    "cells": [
+     [
+      "A",
+      19,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "B.kW to the big pump",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=C{row[ib]}*0.746",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "kW",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "mb",
+    "cells": [
+     [
+      "A",
+      20,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Margin on the big motor",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=LOOKUP(C{row[kb]},{L[Motor kW from]},{L[Margin]})",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "R2 'Revise c' K46:N51 by kW",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "rb",
+    "cells": [
+     [
+      "A",
+      21,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Required motor (big)",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=C{row[ib]}*(1+C{row[mb]})",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "HP",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "hpb",
+    "cells": [
+     [
+      "A",
+      22,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Motor provided (big) - next commercial rating",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=IFERROR(INDEX({L[Motor (HP)]},MIN(MATCH(C{row[rb]},{L[Motor (HP)]},1)+(INDEX({L[Motor (HP)]},MATCH(C{row[rb]},{L[Motor (HP)]},1))<C{row[rb]}),COUNT({L[Motor (HP)]}))),INDEX({L[Motor (HP)]},1))",
+      {
+       "border": "box",
+       "fmt": "0.0",
+       "font": "bold"
+      }
+     ],
+     [
+      "D",
+      "HP",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "okb",
+    "cells": [
+     [
+      "A",
+      23,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Check (big motor)",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=IF(C{row[rb]}>MAX({L[Motor (HP)]}),\"ABOVE THE LARGEST RATING - more pumps working (yellow above)\",\"OK\")",
+      {
+       "border": "box",
+       "fmt": "General",
+       "font": "red"
+      }
+     ],
+     [
+      "D",
+      "",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "qs",
+    "cells": [
+     [
+      "A",
+      24,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Rated discharge of a small pump (L/s)",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=CEILING(C{row[qn]}/C{row[ns]}/C{row[par]},1)",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "L/s",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "R2 'Revise c' H22 / H24",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "ls",
+    "cells": [
+     [
+      "A",
+      25,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Discharge of a small pump (LPM)",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=C{row[qs]}*60",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "LPM",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "ws",
+    "cells": [
+     [
+      "A",
+      26,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "W.H.P. = LPM x H x SG / 4500 (small)",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=C{row[ls]}*C{row[h]}*C{row[sg]}/4500",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "HP",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "es",
+    "cells": [
+     [
+      "A",
+      27,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Efficiency of the small pump",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=LOOKUP(C{row[ls]},{L[Discharge (LPM) from]},{L[Pump efficiency]})",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "R2 'Revise c' K53:N57 by LPM",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "is",
+    "cells": [
+     [
+      "A",
+      28,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "B.H.P. input to the small pump",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=C{row[ws]}/C{row[es]}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "HP",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "ks",
+    "cells": [
+     [
+      "A",
+      29,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "B.kW to the small pump",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=C{row[is]}*0.746",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "kW",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "ms",
+    "cells": [
+     [
+      "A",
+      30,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Margin on the small motor",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=LOOKUP(C{row[ks]},{L[Motor kW from]},{L[Margin]})",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "R2 'Revise c' K46:N51 by kW",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "rs",
+    "cells": [
+     [
+      "A",
+      31,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Required motor (small)",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=C{row[is]}*(1+C{row[ms]})",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "HP",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "hps",
+    "cells": [
+     [
+      "A",
+      32,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Motor provided (small) - next commercial rating",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=IFERROR(INDEX({L[Motor (HP)]},MIN(MATCH(C{row[rs]},{L[Motor (HP)]},1)+(INDEX({L[Motor (HP)]},MATCH(C{row[rs]},{L[Motor (HP)]},1))<C{row[rs]}),COUNT({L[Motor (HP)]}))),INDEX({L[Motor (HP)]},1))",
+      {
+       "border": "box",
+       "fmt": "0.0",
+       "font": "bold"
+      }
+     ],
+     [
+      "D",
+      "HP",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "oks",
+    "cells": [
+     [
+      "A",
+      33,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Check (small motor)",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=IF(C{row[rs]}>MAX({L[Motor (HP)]}),\"ABOVE THE LARGEST RATING - more pumps working (yellow above)\",\"OK\")",
+      {
+       "border": "box",
+       "fmt": "General",
+       "font": "red"
+      }
+     ],
+     [
+      "D",
+      "",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "misc",
+    "cells": [
+     [
+      "A",
+      34,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Miscellaneous load (kVA)",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "{Z[misc_kva]}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00",
+       "fill": "yellow"
+      }
+     ],
+     [
+      "D",
+      "kVA",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "R2 'Revise c' H71",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "pf",
+    "cells": [
+     [
+      "A",
+      35,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Power factor",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "{Z[pf]}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00",
+       "fill": "yellow"
+      }
+     ],
+     [
+      "D",
+      "",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "v",
+    "cells": [
+     [
+      "A",
+      36,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Voltage (kV)",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "{Z[volt_kv]}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00",
+       "fill": "yellow"
+      }
+     ],
+     [
+      "D",
+      "kV",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "load",
+    "cells": [
+     [
+      "A",
+      37,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Total load at peak (kVA) = working motors x 0.746 / pf + miscellaneous",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=(C{row[nb]}*C{row[hpb]}+C{row[ns]}*C{row[hps]})*0.746/C{row[pf]}+C{row[misc]}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00",
+       "font": "bold"
+      }
+     ],
+     [
+      "D",
+      "kVA",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "R2 'Revise c' H72",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "ab",
+    "cells": [
+     [
+      "A",
+      38,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Full load current of a big motor (A)",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=C{row[hpb]}*0.746/(C{row[v]}*1.7321*C{row[pf]}*0.95)",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "A",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "R2 H85",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "as",
+    "cells": [
+     [
+      "A",
+      39,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Full load current of a small motor (A)",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=C{row[hps]}*0.746/(C{row[v]}*1.7321*C{row[pf]}*0.95)",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "A",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "R2 H84",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "start",
+    "cells": [
+     [
+      "A",
+      40,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Load when the 2nd big pump starts on soft starter (kVA)",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=1.7321*C{row[v]}*(C{row[misc]}/(1.7321*C{row[v]})+2*1.5*C{row[ab]})",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "kVA",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "R2 H90-H93",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "mg",
+    "cells": [
+     [
+      "A",
+      41,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Margin on load (DG, transformer)",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "{Z[load_margin]}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00",
+       "fill": "yellow"
+      }
+     ],
+     [
+      "D",
+      "",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "R2: 20 % margin",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "ndg",
+    "cells": [
+     [
+      "A",
+      42,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "DG sets (nos)",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "{Z[dg_sets]}",
+      {
+       "border": "box",
+       "fmt": "0",
+       "fill": "yellow"
+      }
+     ],
+     [
+      "D",
+      "Nos",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "dg",
+    "cells": [
+     [
+      "A",
+      43,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "DG set capacity - next commercial rating of max(load x margin, starting) / sets",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=IFERROR(INDEX({L[DG set (kVA)]},MIN(MATCH(MAX(C{row[load]}*C{row[mg]},C{row[start]})/C{row[ndg]},{L[DG set (kVA)]},1)+(INDEX({L[DG set (kVA)]},MATCH(MAX(C{row[load]}*C{row[mg]},C{row[start]})/C{row[ndg]},{L[DG set (kVA)]},1))<MAX(C{row[load]}*C{row[mg]},C{row[start]})/C{row[ndg]}),COUNT({L[DG set (kVA)]}))),INDEX({L[DG set (kVA)]},1))",
+      {
+       "border": "box",
+       "fmt": "#,##0.00",
+       "font": "bold"
+      }
+     ],
+     [
+      "D",
+      "kVA",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "R2 'Revise c' (I)",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "okdg",
+    "cells": [
+     [
+      "A",
+      44,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Check (DG set)",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=IF(MAX(C{row[load]}*C{row[mg]},C{row[start]})/C{row[ndg]}>MAX({L[DG set (kVA)]}),\"ABOVE THE LARGEST RATING - more DG sets (yellow above)\",\"OK\")",
+      {
+       "border": "box",
+       "fmt": "General",
+       "font": "red"
+      }
+     ],
+     [
+      "D",
+      "",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "ntr",
+    "cells": [
+     [
+      "A",
+      45,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Transformers (1 working + 1 standby)",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "{Z[transformers]}",
+      {
+       "border": "box",
+       "fmt": "0",
+       "fill": "yellow"
+      }
+     ],
+     [
+      "D",
+      "Nos",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "R2 Sub Station B8",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "tr",
+    "cells": [
+     [
+      "A",
+      46,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Transformer capacity - next commercial rating of load x margin",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=IFERROR(INDEX({L[Transformer (kVA)]},MIN(MATCH(C{row[load]}*C{row[mg]},{L[Transformer (kVA)]},1)+(INDEX({L[Transformer (kVA)]},MATCH(C{row[load]}*C{row[mg]},{L[Transformer (kVA)]},1))<C{row[load]}*C{row[mg]}),COUNT({L[Transformer (kVA)]}))),INDEX({L[Transformer (kVA)]},1))",
+      {
+       "border": "box",
+       "fmt": "#,##0.00",
+       "font": "bold"
+      }
+     ],
+     [
+      "D",
+      "kVA",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "R2 'Revise c' (J)",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "oktr",
+    "cells": [
+     [
+      "A",
+      47,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Check (transformer)",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=IF(C{row[load]}*C{row[mg]}>MAX({L[Transformer (kVA)]}),\"ABOVE THE LARGEST RATING - an HT supply of more transformers / higher voltage\",\"OK\")",
+      {
+       "border": "box",
+       "fmt": "General",
+       "font": "red"
+      }
+     ],
+     [
+      "D",
+      "",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "vc",
+    "cells": [
+     [
+      "A",
+      48,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Velocity in the column pipes (m/s)",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "{Z[col_velocity]}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00",
+       "fill": "yellow"
+      }
+     ],
+     [
+      "D",
+      "m/s",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "R2 (K)",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "vh",
+    "cells": [
+     [
+      "A",
+      49,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Velocity in the common header (m/s)",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "{Z[header_velocity]}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00",
+       "fill": "yellow"
+      }
+     ],
+     [
+      "D",
+      "m/s",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "R2 (L)",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "db",
+    "cells": [
+     [
+      "A",
+      50,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Column pipe of a big pump (mm)",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=IFERROR(INDEX({L[Pipe / valve (mm)]},MIN(MATCH(SQRT(C{row[qb]}/1000*4/(PI()*C{row[vc]}))*1000,{L[Pipe / valve (mm)]},1)+(INDEX({L[Pipe / valve (mm)]},MATCH(SQRT(C{row[qb]}/1000*4/(PI()*C{row[vc]}))*1000,{L[Pipe / valve (mm)]},1))<SQRT(C{row[qb]}/1000*4/(PI()*C{row[vc]}))*1000),COUNT({L[Pipe / valve (mm)]}))),INDEX({L[Pipe / valve (mm)]},1))",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "mm",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "ds",
+    "cells": [
+     [
+      "A",
+      51,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Column pipe of a small pump (mm)",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=IFERROR(INDEX({L[Pipe / valve (mm)]},MIN(MATCH(SQRT(C{row[qs]}/1000*4/(PI()*C{row[vc]}))*1000,{L[Pipe / valve (mm)]},1)+(INDEX({L[Pipe / valve (mm)]},MATCH(SQRT(C{row[qs]}/1000*4/(PI()*C{row[vc]}))*1000,{L[Pipe / valve (mm)]},1))<SQRT(C{row[qs]}/1000*4/(PI()*C{row[vc]}))*1000),COUNT({L[Pipe / valve (mm)]}))),INDEX({L[Pipe / valve (mm)]},1))",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "mm",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "dh",
+    "cells": [
+     [
+      "A",
+      52,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Common header (mm) for all working pumps",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=IFERROR(INDEX({L[Pipe / valve (mm)]},MIN(MATCH(SQRT((C{row[nb]}*C{row[qb]}+C{row[ns]}*C{row[qs]})/1000*4/(PI()*C{row[vh]}))*1000,{L[Pipe / valve (mm)]},1)+(INDEX({L[Pipe / valve (mm)]},MATCH(SQRT((C{row[nb]}*C{row[qb]}+C{row[ns]}*C{row[qs]})/1000*4/(PI()*C{row[vh]}))*1000,{L[Pipe / valve (mm)]},1))<SQRT((C{row[nb]}*C{row[qb]}+C{row[ns]}*C{row[qs]})/1000*4/(PI()*C{row[vh]}))*1000),COUNT({L[Pipe / valve (mm)]}))),INDEX({L[Pipe / valve (mm)]},1))",
+      {
+       "border": "box",
+       "fmt": "#,##0.00",
+       "font": "bold"
+      }
+     ],
+     [
+      "D",
+      "mm",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "cf",
+    "cells": [
+     [
+      "A",
+      53,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Cable: current / derating x this (voltage drop on long submersible cables)",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "{Z[cable_factor]}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00",
+       "fill": "yellow"
+      }
+     ],
+     [
+      "D",
+      "",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "gives R2's 6 and 16 sq mm for 10 and 20 HP",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "cb",
+    "cells": [
+     [
+      "A",
+      54,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Cable of a big pump (sq mm)",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=INDEX({L[Cable (sq mm)]},MATCH(IFERROR(INDEX({L[Current rating (A)]},MIN(MATCH(C{row[ab]}/{Z[derating]}*C{row[cf]},{L[Current rating (A)]},1)+(INDEX({L[Current rating (A)]},MATCH(C{row[ab]}/{Z[derating]}*C{row[cf]},{L[Current rating (A)]},1))<C{row[ab]}/{Z[derating]}*C{row[cf]}),COUNT({L[Current rating (A)]}))),INDEX({L[Current rating (A)]},1)),{L[Current rating (A)]},0))",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "sq mm",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "derating {Z[derating]}",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "cs",
+    "cells": [
+     [
+      "A",
+      55,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Cable of a small pump (sq mm)",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=INDEX({L[Cable (sq mm)]},MATCH(IFERROR(INDEX({L[Current rating (A)]},MIN(MATCH(C{row[as]}/{Z[derating]}*C{row[cf]},{L[Current rating (A)]},1)+(INDEX({L[Current rating (A)]},MATCH(C{row[as]}/{Z[derating]}*C{row[cf]},{L[Current rating (A)]},1))<C{row[as]}/{Z[derating]}*C{row[cf]}),COUNT({L[Current rating (A)]}))),INDEX({L[Current rating (A)]},1)),{L[Current rating (A)]},0))",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "sq mm",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "derating {Z[derating]}",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "lt",
+    "cells": [
+     [
+      "A",
+      56,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "L.T. incomer current = transformer kVA / (1.7321 x 0.415) (A)",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=C{row[tr]}/(1.7321*0.415)",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "A",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "R2 (N)",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "kwp",
+    "cells": [
+     [
+      "A",
+      57,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Power at the peak (kW) = load x pf",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=C{row[load]}*C{row[pf]}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "kW",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "trial run, energy",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "kwa",
+    "cells": [
+     [
+      "A",
+      58,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Power at the average flow (kW)",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=C{row[qa]}*C{row[h]}*C{row[sg]}/(102*C{row[eb]})+C{row[misc]}*C{row[pf]}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "kW",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "kwn",
+    "cells": [
+     [
+      "A",
+      59,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Power at the non-peak flow (kW)",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=C{row[qn]}*C{row[h]}*C{row[sg]}/(102*C{row[es]})+C{row[misc]}*C{row[pf]}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "kW",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   }
+  ]
+ }
+}

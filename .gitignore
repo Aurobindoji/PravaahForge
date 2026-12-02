@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+/home/
+# handover notes stay on this PC, not in git (as in the old app)
+HANDOVER_*.md
+installer/redist/

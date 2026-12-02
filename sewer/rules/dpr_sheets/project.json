@@ -1,0 +1,726 @@
+{
+ "_readme": "Sheet Project of the sewer DPR (spec.py): the texts and inputs every sheet takes by formula. Context: v (the values: texts typed in an earlier DPR, else the defaults; the design's years / population / rates), title_note (only when an earlier DPR's name differs), census ([[year, population]]). Gives refs: every key's cell, census = (first row, last row).",
+ "name": "Project",
+ "widths": {
+  "A": 6,
+  "B": 52,
+  "C": 46,
+  "D": 70
+ },
+ "cells": [
+  [
+   "A1",
+   "PROJECT - the texts and inputs used on every sheet of this DPR",
+   {
+    "font": "big"
+   }
+  ],
+  [
+   "A2",
+   "Fill / change here (yellow): every sheet takes these by formula. Texts typed here are kept when the DPR is made again from the app.",
+   {
+    "font": "italic"
+   }
+  ]
+ ],
+ "flow": {
+  "row": 4,
+  "ref_sheet": "Project",
+  "items": [
+   {
+    "key": "title",
+    "ref": "C",
+    "cells": [
+     [
+      "B",
+      "Name of the scheme"
+     ],
+     [
+      "C",
+      "{v[title]}",
+      {
+       "fill": "yellow",
+       "font": "bold"
+      }
+     ],
+     [
+      "D",
+      "{title_note}"
+     ]
+    ]
+   },
+   {
+    "key": "ulb",
+    "ref": "C",
+    "cells": [
+     [
+      "B",
+      "Name of the ULB / town"
+     ],
+     [
+      "C",
+      "{v[ulb]}",
+      {
+       "fill": "yellow"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "district",
+    "ref": "C",
+    "cells": [
+     [
+      "B",
+      "District"
+     ],
+     [
+      "C",
+      "{v[district]}",
+      {
+       "fill": "yellow"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "under",
+    "ref": "C",
+    "cells": [
+     [
+      "B",
+      "Programme (UNDER ...)"
+     ],
+     [
+      "C",
+      "{v[under]}",
+      {
+       "fill": "yellow"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "office",
+    "ref": "C",
+    "cells": [
+     [
+      "B",
+      "Office (division)"
+     ],
+     [
+      "C",
+      "{v[office]}",
+      {
+       "fill": "yellow"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "circle",
+    "ref": "C",
+    "cells": [
+     [
+      "B",
+      "Circle"
+     ],
+     [
+      "C",
+      "{v[circle]}",
+      {
+       "fill": "yellow"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "zone",
+    "ref": "C",
+    "cells": [
+     [
+      "B",
+      "Zone (Chief Engineer's office)"
+     ],
+     [
+      "C",
+      "{v[zone]}",
+      {
+       "fill": "yellow"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "ae",
+    "ref": "C",
+    "cells": [
+     [
+      "B",
+      "Assistant Engineer (Civil) - name"
+     ],
+     [
+      "C",
+      "{v[ae]}",
+      {
+       "fill": "yellow"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "ee",
+    "ref": "C",
+    "cells": [
+     [
+      "B",
+      "Executive Engineer (Civil) - name"
+     ],
+     [
+      "C",
+      "{v[ee]}",
+      {
+       "fill": "yellow"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "se",
+    "ref": "C",
+    "cells": [
+     [
+      "B",
+      "Superintending Engineer (Civil) - name"
+     ],
+     [
+      "C",
+      "{v[se]}",
+      {
+       "fill": "yellow"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "ce",
+    "ref": "C",
+    "cells": [
+     [
+      "B",
+      "Chief Engineer - name"
+     ],
+     [
+      "C",
+      "{v[ce]}",
+      {
+       "fill": "yellow"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "ae_em",
+    "ref": "C",
+    "cells": [
+     [
+      "B",
+      "Assistant Engineer (E&M) - name"
+     ],
+     [
+      "C",
+      "{v[ae_em]}",
+      {
+       "fill": "yellow"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "ee_em",
+    "ref": "C",
+    "cells": [
+     [
+      "B",
+      "Executive Engineer (E&M) - name"
+     ],
+     [
+      "C",
+      "{v[ee_em]}",
+      {
+       "fill": "yellow"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "se_em",
+    "ref": "C",
+    "cells": [
+     [
+      "B",
+      "Superintending Engineer (E&M) - name"
+     ],
+     [
+      "C",
+      "{v[se_em]}",
+      {
+       "fill": "yellow"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "computer",
+    "ref": "C",
+    "cells": [
+     [
+      "B",
+      "Computer / checked by - name"
+     ],
+     [
+      "C",
+      "{v[computer]}",
+      {
+       "fill": "yellow"
+      }
+     ]
+    ]
+   },
+   {
+    "skip": 1
+   },
+   {
+    "cells": [
+     [
+      "B",
+      "Years and population (from the app's design)",
+      {
+       "font": "bold"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "base_year",
+    "ref": "C",
+    "cells": [
+     [
+      "B",
+      "Base year"
+     ],
+     [
+      "C",
+      "{v[base_year]}",
+      {
+       "fill": "yellow"
+      }
+     ],
+     [
+      "D",
+      "page: आधार वर्ष"
+     ]
+    ]
+   },
+   {
+    "key": "mid_year",
+    "ref": "C",
+    "cells": [
+     [
+      "B",
+      "Middle year (+15)"
+     ],
+     [
+      "C",
+      "=C{row[base_year]}+15"
+     ],
+     [
+      "D",
+      "CPHEEO Table 2.1 (p2-9)"
+     ]
+    ]
+   },
+   {
+    "key": "design_year",
+    "ref": "C",
+    "cells": [
+     [
+      "B",
+      "Design year (+30)"
+     ],
+     [
+      "C",
+      "=C{row[base_year]}+30"
+     ],
+     [
+      "D",
+      "sewers: 30 years"
+     ]
+    ]
+   },
+   {
+    "key": "base_pop",
+    "ref": "C",
+    "cells": [
+     [
+      "B",
+      "Population in the base year (without floating)"
+     ],
+     [
+      "C",
+      "{v[base_pop]}",
+      {
+       "fill": "yellow",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "D",
+      "page: आधार वर्ष की आबादी"
+     ]
+    ]
+   },
+   {
+    "key": "method",
+    "ref": "C",
+    "cells": [
+     [
+      "B",
+      "Population forecast: method adopted"
+     ],
+     [
+      "C",
+      "{v[method]}",
+      {
+       "fill": "yellow"
+      }
+     ],
+     [
+      "D",
+      "arithmetical / incremental / geometrical (Riverside: geometrical)"
+     ]
+    ]
+   },
+   {
+    "key": "default_rate",
+    "ref": "C",
+    "cells": [
+     [
+      "B",
+      "Decadal growth rate when no census is given"
+     ],
+     [
+      "C",
+      "{v[default_rate]}",
+      {
+       "fill": "yellow",
+       "fmt": "0.00%"
+      }
+     ],
+     [
+      "D",
+      "Riverside 'T' U55 (Springfield City Council)"
+     ]
+    ]
+   },
+   {
+    "key": "floating",
+    "ref": "C",
+    "cells": [
+     [
+      "B",
+      "Floating and institutional population (share)"
+     ],
+     [
+      "C",
+      "{v[floating]}",
+      {
+       "fill": "yellow",
+       "fmt": "0.00%"
+      }
+     ],
+     [
+      "D",
+      "page (default 10 %: Riverside 'Tech ' row 132; CPHEEO Annex 2.8: 1-3 % without figures)"
+     ]
+    ]
+   },
+   {
+    "key": "floating_lpcd",
+    "ref": "C",
+    "cells": [
+     [
+      "B",
+      "Floating population: water supply (lpcd)"
+     ],
+     [
+      "C",
+      "{v[floating_lpcd]}",
+      {
+       "fill": "yellow"
+      }
+     ],
+     [
+      "D",
+      "Riverside 'Tech ' row 133 (45 / 150)"
+     ]
+    ]
+   },
+   {
+    "key": "sewage_lpcd",
+    "ref": "C",
+    "cells": [
+     [
+      "B",
+      "Sewage (lpcd) - design"
+     ],
+     [
+      "C",
+      "{v[sewage_lpcd]}",
+      {
+       "fill": "yellow"
+      }
+     ],
+     [
+      "D",
+      "page"
+     ]
+    ]
+   },
+   {
+    "key": "return_factor",
+    "ref": "C",
+    "cells": [
+     [
+      "B",
+      "Return factor (sewage / water supply)"
+     ],
+     [
+      "C",
+      "{v[return_factor]}",
+      {
+       "fill": "yellow",
+       "fmt": "0.00%"
+      }
+     ],
+     [
+      "D",
+      "Riverside 'Tech ' row 137"
+     ]
+    ]
+   },
+   {
+    "key": "water_lpcd",
+    "ref": "C",
+    "cells": [
+     [
+      "B",
+      "Water supply (lpcd) = sewage / return factor"
+     ],
+     [
+      "C",
+      "={at[sewage_lpcd]}/{at[return_factor]}"
+     ],
+     [
+      "D",
+      ""
+     ]
+    ]
+   },
+   {
+    "key": "hh_size",
+    "ref": "C",
+    "cells": [
+     [
+      "B",
+      "Persons per household"
+     ],
+     [
+      "C",
+      "{v[hh_size]}",
+      {
+       "fill": "yellow"
+      }
+     ],
+     [
+      "D",
+      "Riverside 'Tech ' X108"
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "D",
+      "The design ran on the population of the app (page): a change in the yellow population cells changes the Technical statement and the economics here, not the design - make the design again from the app for that.",
+      {
+       "font": "red"
+      }
+     ]
+    ],
+    "advance": 2
+   },
+   {
+    "cells": [
+     [
+      "B",
+      "Census population of the town (page)",
+      {
+       "font": "bold"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "B",
+      "Year"
+     ],
+     [
+      "C",
+      "Population"
+     ]
+    ]
+   },
+   {
+    "each": "census",
+    "key": "census",
+    "cells": [
+     [
+      "B",
+      "{item[0]}",
+      {
+       "fill": "yellow"
+      }
+     ],
+     [
+      "C",
+      "{item[1]}",
+      {
+       "fill": "yellow",
+       "fmt": "#,##0"
+      }
+     ]
+    ]
+   },
+   {
+    "when": "!census",
+    "cells": [
+     [
+      "B",
+      "no census given on the page - the default decadal rate is used"
+     ]
+    ]
+   },
+   {
+    "skip": 1
+   },
+   {
+    "cells": [
+     [
+      "B",
+      "Coverage of the city (sheet Coverage)",
+      {
+       "font": "bold"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "hh_census",
+    "ref": "C",
+    "cells": [
+     [
+      "B",
+      "Households of the city as per the last census"
+     ],
+     [
+      "C",
+      "{v[hh_census]}",
+      {
+       "fill": "yellow",
+       "fmt": "#,##0"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "hh_base",
+    "ref": "C",
+    "cells": [
+     [
+      "B",
+      "Households of the city in the base year"
+     ],
+     [
+      "C",
+      "{v[hh_base]}",
+      {
+       "fill": "yellow",
+       "fmt": "#,##0"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "hh_before",
+    "ref": "C",
+    "cells": [
+     [
+      "B",
+      "Households with sewer connections before AMRUT 1.0"
+     ],
+     [
+      "C",
+      "{v[hh_before]}",
+      {
+       "fill": "yellow",
+       "fmt": "#,##0"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "hh_amrut1",
+    "ref": "C",
+    "cells": [
+     [
+      "B",
+      "Households connected under AMRUT 1.0"
+     ],
+     [
+      "C",
+      "{v[hh_amrut1]}",
+      {
+       "fill": "yellow",
+       "fmt": "#,##0"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "hh_amrut2",
+    "ref": "C",
+    "cells": [
+     [
+      "B",
+      "Households with connections already sanctioned under AMRUT 2.0"
+     ],
+     [
+      "C",
+      "{v[hh_amrut2]}",
+      {
+       "fill": "yellow",
+       "fmt": "#,##0"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ "box_used": [
+  4,
+  3
+ ]
+}

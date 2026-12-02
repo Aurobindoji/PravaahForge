@@ -1,0 +1,24 @@
+{
+ "_readme": "Sheet Certificate of the sewer DPR (spec.py). Context: PR (the Project sheet's cells: title, district, under, ae, ee, office, se, circle, ce, zone).",
+ "name": "Certificate",
+ "widths": {"A": 46, "C": 46},
+ "cells": [
+  ["A1", "={PR[title]}", {"font": "big"}],
+  ["A3", "=IF({PR[district]}=\"\",\"\",\"DISTRICT- \"&{PR[district]})"],
+  ["A5", "Certificate", {"font": "big"}],
+  ["A7", "=\"          This is to certify that the provisions / works included under this detailed project report of \"&{PR[title]}&IF({PR[under]}=\"\",\"\",\" UNDER \"&{PR[under]})&\" have neither been incorporated in any other DPR of the programme and have not been executed in part or in full under any other DPR / programme.\"", {"align": "wrap"}],
+  ["A10", "=IF({PR[ae]}=\"\",\"\",\"(Er. \"&{PR[ae]}&\")\")"],
+  ["C10", "=IF({PR[ee]}=\"\",\"\",\"(Er. \"&{PR[ee]}&\")\")"],
+  ["A11", "Assistant Engineer"], ["C11", "Executive Engineer"],
+  ["A12", "=\"\"&{PR[office]}"],
+  ["A16", "=IF({PR[se]}=\"\",\"\",\"(Er. \"&{PR[se]}&\")\")"],
+  ["A17", "Superintending Engineer"],
+  ["A18", "=\"\"&{PR[circle]}"],
+  ["A21", "Countersigned"],
+  ["A25", "=IF({PR[ce]}=\"\",\"\",\"(Er. \"&{PR[ce]}&\")\")"],
+  ["A26", "Chief Engineer"],
+  ["A27", "=\"\"&{PR[zone]}"]
+ ],
+ "merge": ["A7:C8"],
+ "heights": {"7": 45}
+}

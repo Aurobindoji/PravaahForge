@@ -1,0 +1,2762 @@
+{
+ "_readme": "Sheet EM Est <station> (the cost estimate of a pumping station's E&M, R2 sections) of the sewer DPR (spec.py). Context: tag, outfall, T (EM TS cells), rr (EM rates' rows by key), nb / ns (pumps of a size), sf (the specials' factor), E (settings), F (fixed items), pumping ([{text, qty, unit, rate, qty_in}]), staff ([{text, n, rate}]), t (trial run), hours, days, sur_pct, duty_pct, sur_duty, P (power connection). Gives row: tot0 ... tot6, power.",
+ "name": "EM Est {tag}",
+ "sheet": [
+  "COST ESTIMATE (E/M WORKS) - {tag} at {outfall}",
+  7
+ ],
+ "widths": {
+  "A": 6,
+  "B": 66,
+  "C": 10,
+  "D": 9,
+  "E": 14,
+  "F": 15,
+  "G": 60
+ },
+ "header": [
+  3,
+  [
+   "Sl.",
+   "Description of work",
+   "Qty.",
+   "Unit",
+   "Rate (Rs)",
+   "Amount (Rs)",
+   "Rate from"
+  ]
+ ],
+ "flow": {
+  "row": 4,
+  "items": [
+   {
+    "cells": [
+     [
+      "B",
+      "1. PUMPING PLANTS, MAIN PIPING, VALVES AND ACCESSORIES (R2 'Pumping Plants')",
+      {
+       "font": "bold"
+      }
+     ]
+    ]
+   },
+   {
+    "mark": "first"
+   },
+   {
+    "cells": [
+     [
+      "A",
+      null,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "=\"Soft starter for \"&{T[hpb]}&\" HP pump set (fitted in the L.T. panel)\"",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "={nb}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "Nos",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "='EM rates'!$E${rr[soft]}*(({T[hpb]})/'EM rates'!$C${rr[soft]})^'EM rates'!$F${rr[soft]}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "F",
+      "=C{r}*E{r}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "G",
+      "sheet EM rates",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      null,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "=\"Submersible sewage non-clog pump set, \"&{T[qb]}&\" LPS, \"&{T[h]}&\" m head, \"&{T[hpb]}&\" HP, with guide rail / auto-coupling system\"",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "={nb}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "Nos",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "='EM rates'!$E${rr[pump]}*(({T[hpb]})/'EM rates'!$C${rr[pump]})^'EM rates'!$F${rr[pump]}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "F",
+      "=C{r}*E{r}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "G",
+      "sheet EM rates",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      null,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "=\"Soft starter for \"&{T[hps]}&\" HP pump set (fitted in the L.T. panel)\"",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "={ns}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "Nos",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "='EM rates'!$E${rr[soft]}*(({T[hps]})/'EM rates'!$C${rr[soft]})^'EM rates'!$F${rr[soft]}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "F",
+      "=C{r}*E{r}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "G",
+      "sheet EM rates",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      null,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "=\"Submersible sewage non-clog pump set, \"&{T[qs]}&\" LPS, \"&{T[h]}&\" m head, \"&{T[hps]}&\" HP, with guide rail / auto-coupling system\"",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "={ns}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "Nos",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "='EM rates'!$E${rr[pump]}*(({T[hps]})/'EM rates'!$C${rr[pump]})^'EM rates'!$F${rr[pump]}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "F",
+      "=C{r}*E{r}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "G",
+      "sheet EM rates",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      null,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Shunt type power factor improvement capacitor",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      1,
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "Job",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "='EM rates'!$E${rr[capacitor]}*(({T[load]})/'EM rates'!$C${rr[capacitor]})^'EM rates'!$F${rr[capacitor]}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "F",
+      "=C{r}*E{r}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "G",
+      "sheet EM rates",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      null,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "=\"Motor operated sluice valve with actuator, CIDF \"&{T[db]}&\" mm\"",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "={nb}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "No",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "='EM rates'!$E${rr[mov]}*(({T[db]})/'EM rates'!$C${rr[mov]})^'EM rates'!$F${rr[mov]}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "F",
+      "=C{r}*E{r}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "G",
+      "sheet EM rates",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      null,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "=\"Motor operated sluice valve with actuator, CIDF \"&{T[ds]}&\" mm\"",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "={ns}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "No",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "='EM rates'!$E${rr[mov]}*(({T[ds]})/'EM rates'!$C${rr[mov]})^'EM rates'!$F${rr[mov]}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "F",
+      "=C{r}*E{r}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "G",
+      "sheet EM rates",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      null,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "=\"Motor operated sluice valve with actuator, CIDF \"&{T[dh]}&\" mm\"",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=2",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "No",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "='EM rates'!$E${rr[mov]}*(({T[dh]})/'EM rates'!$C${rr[mov]})^'EM rates'!$F${rr[mov]}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "F",
+      "=C{r}*E{r}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "G",
+      "sheet EM rates",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      null,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "=\"Reflux valve, DIDF \"&{T[db]}&\" mm\"",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "={nb}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "No",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "='EM rates'!$E${rr[reflux]}*(({T[db]})/'EM rates'!$C${rr[reflux]})^'EM rates'!$F${rr[reflux]}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "F",
+      "=C{r}*E{r}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "G",
+      "sheet EM rates",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      null,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "=\"Reflux valve, DIDF \"&{T[ds]}&\" mm\"",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "={ns}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "No",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "='EM rates'!$E${rr[reflux]}*(({T[ds]})/'EM rates'!$C${rr[reflux]})^'EM rates'!$F${rr[reflux]}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "F",
+      "=C{r}*E{r}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "G",
+      "sheet EM rates",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      null,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "=\"Reflux valve, DIDF \"&{T[dh]}&\" mm\"",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=2",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "No",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "='EM rates'!$E${rr[reflux]}*(({T[dh]})/'EM rates'!$C${rr[reflux]})^'EM rates'!$F${rr[reflux]}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "F",
+      "=C{r}*E{r}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "G",
+      "sheet EM rates",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      null,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "=\"Dismantling joint \"&{T[db]}&\" mm\"",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "={nb}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "No",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "='EM rates'!$E${rr[dj]}*(({T[db]})/'EM rates'!$C${rr[dj]})^'EM rates'!$F${rr[dj]}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "F",
+      "=C{r}*E{r}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "G",
+      "sheet EM rates",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      null,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "=\"Dismantling joint \"&{T[ds]}&\" mm\"",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "={ns}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "No",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "='EM rates'!$E${rr[dj]}*(({T[ds]})/'EM rates'!$C${rr[dj]})^'EM rates'!$F${rr[dj]}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "F",
+      "=C{r}*E{r}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "G",
+      "sheet EM rates",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      null,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "=\"Dismantling joint \"&{T[dh]}&\" mm\"",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=2",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "No",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "='EM rates'!$E${rr[dj]}*(({T[dh]})/'EM rates'!$C${rr[dj]})^'EM rates'!$F${rr[dj]}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "F",
+      "=C{r}*E{r}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "G",
+      "sheet EM rates",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      null,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "=\"DIDF pipe \"&{T[db]}&\" mm x 3 m\"",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=4*{nb}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "No",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "='EM rates'!$E${rr[pipe3m]}*(({T[db]})/'EM rates'!$C${rr[pipe3m]})^'EM rates'!$F${rr[pipe3m]}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "F",
+      "=C{r}*E{r}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "G",
+      "sheet EM rates (R2: 4 a pump, 12 header)",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      null,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "=\"DIDF pipe \"&{T[ds]}&\" mm x 3 m\"",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=4*{ns}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "No",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "='EM rates'!$E${rr[pipe3m]}*(({T[ds]})/'EM rates'!$C${rr[pipe3m]})^'EM rates'!$F${rr[pipe3m]}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "F",
+      "=C{r}*E{r}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "G",
+      "sheet EM rates (R2: 4 a pump, 12 header)",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      null,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "=\"DIDF pipe \"&{T[dh]}&\" mm x 3 m\"",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=12",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "No",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "='EM rates'!$E${rr[pipe3m]}*(({T[dh]})/'EM rates'!$C${rr[pipe3m]})^'EM rates'!$F${rr[pipe3m]}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "F",
+      "=C{r}*E{r}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "G",
+      "sheet EM rates (R2: 4 a pump, 12 header)",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      null,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "CIDF specials (tees, bends, duck-foot bends, reducers, blind flanges)",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=ROUND(5400*{sf},0)",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "Kg",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "='EM rates'!$E${rr[specials]}*((1)/'EM rates'!$C${rr[specials]})^'EM rates'!$F${rr[specials]}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "F",
+      "=C{r}*E{r}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "G",
+      "R2: 5400 kg for 6 pumps and a 250 mm header, by pumps and header^1.5",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      null,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Nuts and bolts with washer (SS)",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=ROUND(900*{sf},0)",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "Kg",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "='EM rates'!$E${rr[bolts]}*((1)/'EM rates'!$C${rr[bolts]})^'EM rates'!$F${rr[bolts]}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "F",
+      "=C{r}*E{r}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "G",
+      "R2: 900 kg, as above",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      null,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "=\"Electromagnetic flow meter \"&{T[dh]}&\" mm with CVT and control cables\"",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      1,
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "No",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "='EM rates'!$E${rr[flowmeter]}*(({T[dh]})/'EM rates'!$C${rr[flowmeter]})^'EM rates'!$F${rr[flowmeter]}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "F",
+      "=C{r}*E{r}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "G",
+      "sheet EM rates",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      null,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "=\"Copper XLPE submersible cable \"&{T[cb]}&\" sq mm\"",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "={nb}*{E[sizing][pump_cable_m]}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "m",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "='EM rates'!$E${rr[pumpcable]}*(({T[cb]})/'EM rates'!$C${rr[pumpcable]})^'EM rates'!$F${rr[pumpcable]}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "F",
+      "=C{r}*E{r}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "G",
+      "sheet EM rates ({E[sizing][pump_cable_m]} m a pump)",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      null,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "=\"Copper XLPE submersible cable \"&{T[cs]}&\" sq mm\"",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "={ns}*{E[sizing][pump_cable_m]}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "m",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "='EM rates'!$E${rr[pumpcable]}*(({T[cs]})/'EM rates'!$C${rr[pumpcable]})^'EM rates'!$F${rr[pumpcable]}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "F",
+      "=C{r}*E{r}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "G",
+      "sheet EM rates ({E[sizing][pump_cable_m]} m a pump)",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "each": "pumping",
+    "cells": [
+     [
+      "A",
+      null,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "{item[text]}",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "{item[qty]}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00",
+       "fill": "yellow",
+       "when": "item[qty_in]"
+      }
+     ],
+     [
+      "C",
+      "{item[qty]}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00",
+       "when": "!item[qty_in]"
+      }
+     ],
+     [
+      "D",
+      "{item[unit]}",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "{item[rate]}",
+      {
+       "border": "box",
+       "fmt": "#,##0",
+       "fill": "yellow"
+      }
+     ],
+     [
+      "F",
+      "=C{r}*E{r}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "G",
+      "R2 'Pumping Plants'",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "tot0",
+    "advance": 2,
+    "cells": [
+     [
+      "B",
+      "Total - Pumping plants, main piping, valves and accessories",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "F",
+      "=SUM(F{row[first]}:F{p})",
+      {
+       "fmt": "#,##0",
+       "font": "bold"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "B",
+      "2. MECHANICAL / MANUAL BAR SCREENS AND SLUICE GATES (R2 'Screens')",
+      {
+       "font": "bold"
+      }
+     ]
+    ]
+   },
+   {
+    "mark": "first"
+   },
+   {
+    "each": "F[screens]",
+    "cells": [
+     [
+      "A",
+      null,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "{item[0]}",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "{item[2]}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00",
+       "fill": "yellow"
+      }
+     ],
+     [
+      "D",
+      "{item[1]}",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "{item[3]}",
+      {
+       "border": "box",
+       "fmt": "#,##0",
+       "fill": "yellow"
+      }
+     ],
+     [
+      "F",
+      "=C{r}*E{r}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "G",
+      "R2 'Screens'",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "tot1",
+    "advance": 2,
+    "cells": [
+     [
+      "B",
+      "Total - Bar screens and sluice gates",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "F",
+      "=SUM(F{row[first]}:F{p})",
+      {
+       "fmt": "#,##0",
+       "font": "bold"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "B",
+      "3. D.G. SETS AND APPURTENANT WORKS (R2 'DG')",
+      {
+       "font": "bold"
+      }
+     ]
+    ]
+   },
+   {
+    "mark": "first"
+   },
+   {
+    "cells": [
+     [
+      "A",
+      null,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "=\"DG set \"&{T[dg]}&\" kVA, 1500 RPM, acoustic enclosure, AMF panel\"",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "={T[ndg]}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "Nos",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "='EM rates'!$E${rr[dg]}*(({T[dg]})/'EM rates'!$C${rr[dg]})^'EM rates'!$F${rr[dg]}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "F",
+      "=C{r}*E{r}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "G",
+      "sheet EM rates",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      null,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Power cable 1.1 kV, DG to panel",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "{F[dg_cable_m]}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00",
+       "fill": "yellow"
+      }
+     ],
+     [
+      "D",
+      "m",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "='EM rates'!$E${rr[dgcable]}*(({T[dg]})/'EM rates'!$C${rr[dgcable]})^'EM rates'!$F${rr[dgcable]}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "F",
+      "=C{r}*E{r}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "G",
+      "sheet EM rates",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "each": "F[dg_other]",
+    "cells": [
+     [
+      "A",
+      null,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "{item[0]}",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      1,
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "Job",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "{item[1]}",
+      {
+       "border": "box",
+       "fmt": "#,##0",
+       "fill": "yellow"
+      }
+     ],
+     [
+      "F",
+      "=C{r}*E{r}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "G",
+      "R2 'DG'",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "tot2",
+    "advance": 2,
+    "cells": [
+     [
+      "B",
+      "Total - D.G. sets",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "F",
+      "=SUM(F{row[first]}:F{p})",
+      {
+       "fmt": "#,##0",
+       "font": "bold"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "B",
+      "4. AUTOMATION (R2 'Automation')",
+      {
+       "font": "bold"
+      }
+     ]
+    ]
+   },
+   {
+    "mark": "first"
+   },
+   {
+    "each": "F[automation]",
+    "cells": [
+     [
+      "A",
+      null,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "{item[0]}",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      1,
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "Job",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "{item[1]}",
+      {
+       "border": "box",
+       "fmt": "#,##0",
+       "fill": "yellow"
+      }
+     ],
+     [
+      "F",
+      "=C{r}*E{r}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "G",
+      "R2 'Automation'",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "tot3",
+    "advance": 2,
+    "cells": [
+     [
+      "B",
+      "Total - Automation",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "F",
+      "=SUM(F{row[first]}:F{p})",
+      {
+       "fmt": "#,##0",
+       "font": "bold"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "B",
+      "5. L.T. PANEL AND CABLE (R2 'Panel')",
+      {
+       "font": "bold"
+      }
+     ]
+    ]
+   },
+   {
+    "mark": "first"
+   },
+   {
+    "cells": [
+     [
+      "A",
+      null,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "=\"L.T. panel for \"&ROUND({T[load]},0)&\" kVA load, incomer / outgoing MCCBs, bus coupler\"",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      1,
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "Set",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "='EM rates'!$E${rr[ltpanel]}*(({T[load]})/'EM rates'!$C${rr[ltpanel]})^'EM rates'!$F${rr[ltpanel]}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "F",
+      "=C{r}*E{r}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "G",
+      "sheet EM rates",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      null,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "=\"Power cable 1.1 kV, transformer to L.T. panel (\"&ROUND({T[lt]},0)&\" A)\"",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "{F[lt_cable_m]}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00",
+       "fill": "yellow"
+      }
+     ],
+     [
+      "D",
+      "m",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "='EM rates'!$E${rr[ltcable]}*(({T[lt]})/'EM rates'!$C${rr[ltcable]})^'EM rates'!$F${rr[ltcable]}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "F",
+      "=C{r}*E{r}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "G",
+      "sheet EM rates",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "each": "F[lt_other]",
+    "cells": [
+     [
+      "A",
+      null,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "{item[0]}",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      1,
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "Job",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "{item[1]}",
+      {
+       "border": "box",
+       "fmt": "#,##0",
+       "fill": "yellow"
+      }
+     ],
+     [
+      "F",
+      "=C{r}*E{r}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "G",
+      "R2 'Panel'",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "tot4",
+    "advance": 2,
+    "cells": [
+     [
+      "B",
+      "Total - L.T. panel and cable",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "F",
+      "=SUM(F{row[first]}:F{p})",
+      {
+       "fmt": "#,##0",
+       "font": "bold"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "B",
+      "6. H.T. PANEL, CABLE AND SUB-STATION (R2 'Sub Station')",
+      {
+       "font": "bold"
+      }
+     ]
+    ]
+   },
+   {
+    "mark": "first"
+   },
+   {
+    "cells": [
+     [
+      "A",
+      null,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "=\"11 kV / 0.4 kV outdoor step-down transformer \"&{T[tr]}&\" kVA\"",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "={T[ntr]}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "Nos",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "='EM rates'!$E${rr[transformer]}*(({T[tr]})/'EM rates'!$C${rr[transformer]})^'EM rates'!$F${rr[transformer]}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "F",
+      "=C{r}*E{r}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "G",
+      "sheet EM rates",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "each": "F[ht]",
+    "cells": [
+     [
+      "A",
+      null,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "{item[0]}",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      1,
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "Job",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "{item[1]}",
+      {
+       "border": "box",
+       "fmt": "#,##0",
+       "fill": "yellow"
+      }
+     ],
+     [
+      "F",
+      "=C{r}*E{r}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "G",
+      "R2 'Sub Station'",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "tot5",
+    "advance": 2,
+    "cells": [
+     [
+      "B",
+      "Total - H.T. panel, cable and sub-station",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "F",
+      "=SUM(F{row[first]}:F{p})",
+      {
+       "fmt": "#,##0",
+       "font": "bold"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "B",
+      "7. TRIAL RUN FOR {t[months]} MONTHS (R2 'Trial Run')",
+      {
+       "font": "bold"
+      }
+     ]
+    ]
+   },
+   {
+    "mark": "first"
+   },
+   {
+    "each": "staff",
+    "cells": [
+     [
+      "A",
+      null,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "{item[text]}",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "{item[n]}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "month",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "{item[rate]}",
+      {
+       "border": "box",
+       "fmt": "#,##0",
+       "fill": "yellow"
+      }
+     ],
+     [
+      "F",
+      "=C{r}*E{r}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "G",
+      "R2 'Trial Run'",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      null,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Electricity: fixed charges, load x pf x Rs {t[fixed_rs_per_kva_month]} / kVA / month",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "={T[load]}*{T[pf]}*{t[months]}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "kVA-month",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "{t[fixed_rs_per_kva_month]}",
+      {
+       "border": "box",
+       "fmt": "#,##0",
+       "fill": "yellow"
+      }
+     ],
+     [
+      "F",
+      "=C{r}*E{r}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "G",
+      "R2",
+      {
+       "border": "box"
+      }
+     ]
+    ],
+    "key": "fx"
+   },
+   {
+    "cells": [
+     [
+      "A",
+      null,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Electricity: energy, {hours[0]} h at peak + {hours[1]} h average + {hours[2]} h non-peak a day, {days} days",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=({T[kwp]}*{hours[0]}+{T[kwa]}*{hours[1]}+{T[kwn]}*{hours[2]})*{days}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "kWh",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "{t[tariff]}",
+      {
+       "border": "box",
+       "fmt": "#,##0",
+       "fill": "yellow"
+      }
+     ],
+     [
+      "F",
+      "=C{r}*E{r}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "G",
+      "R2: Rs 8.30 / kWh",
+      {
+       "border": "box"
+      }
+     ]
+    ],
+    "key": "run"
+   },
+   {
+    "cells": [
+     [
+      "A",
+      null,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Regulatory surcharge {sur_pct:g} % + electricity duty {duty_pct:g} %",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=F{row[fx]}+F{row[run]}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "Rs",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "{sur_duty}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "F",
+      "=C{r}*E{r}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "G",
+      "R2",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      null,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "DG: diesel {t[diesel_l_per_kva_hour]} l / kVA / h x {t[dg_hours_per_day]} h a day",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "={T[dg]}*{T[ndg]}*{t[diesel_l_per_kva_hour]}*{t[dg_hours_per_day]}*{days}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "litre",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "{t[diesel_rs]}",
+      {
+       "border": "box",
+       "fmt": "#,##0",
+       "fill": "yellow"
+      }
+     ],
+     [
+      "F",
+      "=C{r}*E{r}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "G",
+      "R2: 10 l/h for 125 kVA",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      null,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "DG: lubricant",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "{days}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "day",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "{t[lubricant_rs_per_day]}",
+      {
+       "border": "box",
+       "fmt": "#,##0",
+       "fill": "yellow"
+      }
+     ],
+     [
+      "F",
+      "=C{r}*E{r}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "G",
+      "R2",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "tot6",
+    "advance": 2,
+    "cells": [
+     [
+      "B",
+      "Total - Trial run for three months",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "F",
+      "=SUM(F{row[first]}:F{p})",
+      {
+       "fmt": "#,##0",
+       "font": "bold"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "B",
+      "8. NEW 11 KV POWER CONNECTION (R2 'Power Connection')",
+      {
+       "font": "bold"
+      }
+     ]
+    ]
+   },
+   {
+    "mark": "first"
+   },
+   {
+    "cells": [
+     [
+      "A",
+      null,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "11 kV underground XLPE 3 x 120 sq mm double cable line from the sub-station",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "{P[line_km]}",
+      {
+       "border": "box",
+       "fmt": "#,##0.00",
+       "fill": "yellow"
+      }
+     ],
+     [
+      "D",
+      "km",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "{P[line_rate_per_km]}",
+      {
+       "border": "box",
+       "fmt": "#,##0",
+       "fill": "yellow"
+      }
+     ],
+     [
+      "F",
+      "=C{r}*E{r}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "G",
+      "R2: 3 km - the distance to the feeding sub-station, fill in",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      null,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Processing fee",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      1,
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "Job",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "{P[processing]}",
+      {
+       "border": "box",
+       "fmt": "#,##0",
+       "fill": "yellow"
+      }
+     ],
+     [
+      "F",
+      "=C{r}*E{r}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "G",
+      "R2",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      null,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Security charges on the load",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "=ROUND({T[load]},0)",
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "kVA",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "{P[security_per_kva]}",
+      {
+       "border": "box",
+       "fmt": "#,##0",
+       "fill": "yellow"
+      }
+     ],
+     [
+      "F",
+      "=C{r}*E{r}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "G",
+      "R2",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      null,
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "Energy meter",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      1,
+      {
+       "border": "box",
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "Job",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "E",
+      "{P[meter]}",
+      {
+       "border": "box",
+       "fmt": "#,##0",
+       "fill": "yellow"
+      }
+     ],
+     [
+      "F",
+      "=C{r}*E{r}",
+      {
+       "border": "box",
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "G",
+      "R2",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "power",
+    "advance": 2,
+    "cells": [
+     [
+      "B",
+      "Total - power",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "F",
+      "=SUM(F{row[first]}:F{p})",
+      {
+       "fmt": "#,##0",
+       "font": "bold"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ "freeze": "C4"
+}

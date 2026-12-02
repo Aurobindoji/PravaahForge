@@ -1,0 +1,497 @@
+{
+ "_readme": "Sheet Abstract (the quantities of all zones) of the sewer DPR (spec.py). Context: zones ([{zone, q: its Qty sheet, tot, bed: rows}]), exc_cols / timb_cols / bed_cols / road_cols ([{col, name, src: the Qty column}]), lay_head, dias ([{d, f: [the 8 bands' formulas]}]), classes, mh_last. Gives row: exc, timb, bed, road (totals), lay_first ..., len_total, mh_first ..., mh_tot.",
+ "name": "Abstract",
+ "sheet": [
+  "ABSTRACT OF QUANTITIES",
+  14
+ ],
+ "widths": {
+  "A": 6,
+  "B": 36,
+  "C": 16,
+  "D": 12,
+  "E": 12,
+  "F": 12,
+  "G": 12,
+  "H": 12,
+  "I": 12,
+  "J": 12,
+  "K": 12,
+  "L": 12,
+  "M": 12,
+  "N": 12
+ },
+ "flow": {
+  "row": 4,
+  "items": [
+   {
+    "cells": [
+     [
+      "B",
+      "Quantity of earth work below G.L. (cum)",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "{c[col]}",
+      "{c[name]}",
+      {
+       "font": "bold",
+       "fill": "head",
+       "align": "center",
+       "cols": "exc_cols"
+      }
+     ]
+    ]
+   },
+   {
+    "each": "zones",
+    "key": "exc_z",
+    "cells": [
+     [
+      "C",
+      "Zone {n} ({item[zone]})"
+     ],
+     [
+      "{c[col]}",
+      "='{item[q]}'!{c[src]}{item[tot]}",
+      {
+       "cols": "exc_cols",
+       "fmt": "0.00"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "exc",
+    "advance": 2,
+    "cells": [
+     [
+      "C",
+      "Total",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "{c[col]}",
+      "=SUM({c[col]}{row[exc_z_first]}:{c[col]}{p})",
+      {
+       "cols": "exc_cols",
+       "font": "bold",
+       "fmt": "0.00"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "B",
+      "Timbering (sqm)",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "{c[col]}",
+      "{c[name]}",
+      {
+       "font": "bold",
+       "fill": "head",
+       "align": "center",
+       "cols": "timb_cols"
+      }
+     ]
+    ]
+   },
+   {
+    "each": "zones",
+    "key": "timb_z",
+    "cells": [
+     [
+      "C",
+      "Zone {n} ({item[zone]})"
+     ],
+     [
+      "{c[col]}",
+      "='{item[q]}'!{c[src]}{item[tot]}",
+      {
+       "cols": "timb_cols",
+       "fmt": "0.00"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "timb",
+    "advance": 2,
+    "cells": [
+     [
+      "C",
+      "Total",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "{c[col]}",
+      "=SUM({c[col]}{row[timb_z_first]}:{c[col]}{p})",
+      {
+       "cols": "timb_cols",
+       "font": "bold",
+       "fmt": "0.00"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "B",
+      "Quantity of bedding (cum)",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "{c[col]}",
+      "{c[name]}",
+      {
+       "font": "bold",
+       "fill": "head",
+       "align": "center",
+       "cols": "bed_cols"
+      }
+     ]
+    ]
+   },
+   {
+    "each": "zones",
+    "key": "bed_z",
+    "cells": [
+     [
+      "C",
+      "Zone {n} ({item[zone]})"
+     ],
+     [
+      "{c[col]}",
+      "='{item[q]}'!{c[src]}{item[bed]}",
+      {
+       "cols": "bed_cols",
+       "fmt": "0.00"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "bed",
+    "advance": 2,
+    "cells": [
+     [
+      "C",
+      "Total",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "{c[col]}",
+      "=SUM({c[col]}{row[bed_z_first]}:{c[col]}{p})",
+      {
+       "cols": "bed_cols",
+       "font": "bold",
+       "fmt": "0.00"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "B",
+      "Road cutting quantity (sqm)",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "{c[col]}",
+      "{c[name]}",
+      {
+       "font": "bold",
+       "fill": "head",
+       "align": "center",
+       "cols": "road_cols"
+      }
+     ]
+    ]
+   },
+   {
+    "each": "zones",
+    "key": "road_z",
+    "cells": [
+     [
+      "C",
+      "Zone {n} ({item[zone]})"
+     ],
+     [
+      "{c[col]}",
+      "='{item[q]}'!{c[src]}{item[tot]}",
+      {
+       "cols": "road_cols",
+       "fmt": "0.00"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "road",
+    "advance": 2,
+    "cells": [
+     [
+      "C",
+      "Total",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "{c[col]}",
+      "=SUM({c[col]}{row[road_z_first]}:{c[col]}{p})",
+      {
+       "cols": "road_cols",
+       "font": "bold",
+       "fmt": "0.00"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "B",
+      "Depth wise pipe laying details (m) - all zones",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "{c[col]}",
+      "{c[name]}",
+      {
+       "font": "bold",
+       "fill": "head",
+       "align": "center",
+       "cols": "lay_head"
+      }
+     ]
+    ]
+   },
+   {
+    "each": "dias",
+    "key": "lay",
+    "cells": [
+     [
+      "C",
+      "{item[d]} mm"
+     ],
+     [
+      "D",
+      "{item[f][0]}",
+      {
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "E",
+      "{item[f][1]}",
+      {
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "F",
+      "{item[f][2]}",
+      {
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "G",
+      "{item[f][3]}",
+      {
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "H",
+      "{item[f][4]}",
+      {
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "I",
+      "{item[f][5]}",
+      {
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "J",
+      "{item[f][6]}",
+      {
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "K",
+      "{item[f][7]}",
+      {
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "L",
+      "=SUM(D{r}:K{r})",
+      {
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "M",
+      "=PI()*({item[d]}/1000)^2/4*L{r}",
+      {
+       "fmt": "0.00"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "len_total",
+    "advance": 2,
+    "cells": [
+     [
+      "C",
+      "Total",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "L",
+      "=SUM(L{row[lay_first]}:L{row[lay_last]})",
+      {
+       "font": "bold",
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "M",
+      "=SUM(M{row[lay_first]}:M{row[lay_last]})",
+      {
+       "font": "bold",
+       "fmt": "0.00"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "B",
+      "Circular type manholes - all zones",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "D",
+      "No.",
+      {
+       "font": "bold",
+       "fill": "head",
+       "align": "center"
+      }
+     ],
+     [
+      "E",
+      "Extra depth (m)",
+      {
+       "font": "bold",
+       "fill": "head",
+       "align": "center"
+      }
+     ],
+     [
+      "F",
+      "Volume (cum)",
+      {
+       "font": "bold",
+       "fill": "head",
+       "align": "center"
+      }
+     ]
+    ]
+   },
+   {
+    "each": "classes",
+    "key": "mh",
+    "cells": [
+     [
+      "C",
+      "{item[name]}"
+     ],
+     [
+      "D",
+      "=COUNTIF(Manholes!$G$5:$G${mh_last},{n})"
+     ],
+     [
+      "E",
+      "=SUMIFS(Manholes!$H$5:$H${mh_last},Manholes!$G$5:$G${mh_last},{n})",
+      {
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "F",
+      "=SUMIFS(Manholes!$I$5:$I${mh_last},Manholes!$G$5:$G${mh_last},{n})",
+      {
+       "fmt": "0.00"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "mh_tot",
+    "cells": [
+     [
+      "C",
+      "Total",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "D",
+      "=SUM(D{row[mh_first]}:D{p})",
+      {
+       "font": "bold",
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "F",
+      "=SUM(F{row[mh_first]}:F{p})",
+      {
+       "font": "bold",
+       "fmt": "0.00"
+      }
+     ]
+    ]
+   }
+  ]
+ }
+}

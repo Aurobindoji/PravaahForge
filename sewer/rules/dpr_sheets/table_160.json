@@ -1,0 +1,70 @@
+{
+ "_readme": "Sheet Table 160 (cost of the house connections) of the sewer DPR (spec.py). Context: hcc3_total, reinst_lakh (cells).",
+ "name": "Table 160",
+ "sheet": [
+  "COST OF HOUSE CONNECTION",
+  3
+ ],
+ "widths": {
+  "A": 6,
+  "B": 70,
+  "C": 18
+ },
+ "header": [
+  3,
+  [
+   "S.No.",
+   "Description of work",
+   "Amount (Rs. in Lacs)"
+  ]
+ ],
+ "cells": [
+  [
+   "A4",
+   1
+  ],
+  [
+   "B4",
+   "Sewer house connections including one H.C.C for two domestic connections for sewer house connections to M.H.",
+   {
+    "align": "wrap"
+   }
+  ],
+  [
+   "C4",
+   "={hcc3_total}/100000",
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "A5",
+   2
+  ],
+  [
+   "B5",
+   "Reinstatement of Road"
+  ],
+  [
+   "C5",
+   "={reinst_lakh}",
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "B6",
+   "Total",
+   {
+    "font": "bold"
+   }
+  ],
+  [
+   "C6",
+   "=SUM(C4:C5)",
+   {
+    "fmt": "#,##0.00"
+   }
+  ]
+ ]
+}

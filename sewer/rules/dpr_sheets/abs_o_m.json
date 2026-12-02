@@ -1,0 +1,407 @@
+{
+ "_readme": "Sheet ABS (O&M) (5 years' O&M, civil + E&M) of the sewer DPR (spec.py). Context: O, pct, em (the 5 yr O&M totals by kind: a formula, or 0 with no pumping station).",
+ "name": "ABS (O&M)",
+ "sheet": [
+  "Abstract of 5 Years O&M Cost (CIVIL + E&M) (Rs. lakh)",
+  7
+ ],
+ "widths": {
+  "A": 6,
+  "B": 14,
+  "C": 30,
+  "D": 10,
+  "E": 14,
+  "F": 14,
+  "G": 18
+ },
+ "header": [
+  4,
+  [
+   "S.N",
+   "",
+   "Description",
+   "",
+   "CIVIL",
+   "E&M",
+   "O&M cost for 5 years"
+  ]
+ ],
+ "cells": [
+  [
+   "A5",
+   1
+  ],
+  [
+   "B5",
+   "Maintenance"
+  ],
+  [
+   "C5",
+   "Sewer, RM & house connections"
+  ],
+  [
+   "E5",
+   "='Sewer Lines and RM'!C16",
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "F5",
+   0,
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "G5",
+   "=E5+F5",
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "A6",
+   2
+  ],
+  [
+   "B6",
+   ""
+  ],
+  [
+   "C6",
+   "SPS"
+  ],
+  [
+   "E6",
+   "='Sewer Lines and RM'!D16",
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "F6",
+   "{em[mach]}",
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "G6",
+   "=E6+F6",
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "A7",
+   3
+  ],
+  [
+   "B7",
+   ""
+  ],
+  [
+   "C7",
+   "Staff (operation)"
+  ],
+  [
+   "F7",
+   "{em[op]}",
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "G7",
+   "=E7+F7",
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "A8",
+   4
+  ],
+  [
+   "B8",
+   "Operation"
+  ],
+  [
+   "C8",
+   "Power (SPS)"
+  ],
+  [
+   "F8",
+   "{em[elec]}",
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "G8",
+   "=E8+F8",
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "A9",
+   5
+  ],
+  [
+   "B9",
+   ""
+  ],
+  [
+   "C9",
+   "Diesel (SPS)"
+  ],
+  [
+   "F9",
+   "{em[dg]}",
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "G9",
+   "=E9+F9",
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "A10",
+   "Total",
+   {
+    "font": "bold"
+   }
+  ],
+  [
+   "E10",
+   "=SUM(E5:E9)",
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "F10",
+   "=SUM(F5:F9)",
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "G10",
+   "=SUM(G5:G9)",
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "D11",
+   "GST @ {pct[gst]:g} %"
+  ],
+  [
+   "E11",
+   "=E10*{O[gst]}"
+  ],
+  [
+   "D12",
+   "Centage @ {pct[centage]:g} %"
+  ],
+  [
+   "E12",
+   "=ROUND(E10*{O[centage]},2)"
+  ],
+  [
+   "D13",
+   "Total civil O&M"
+  ],
+  [
+   "E13",
+   "=E10+E11+E12"
+  ],
+  [
+   "A14",
+   "Total civil & E/M cost for 5 years excl. power & diesel"
+  ],
+  [
+   "G14",
+   "=G10-G8-G9"
+  ],
+  [
+   "A15",
+   "Power and diesel for 5 years"
+  ],
+  [
+   "G15",
+   "=G8+G9"
+  ],
+  [
+   "A16",
+   "Total O&M cost for 5 years"
+  ],
+  [
+   "G16",
+   "=G14+G15"
+  ],
+  [
+   "A17",
+   "GST @ {pct[gst]:g} %"
+  ],
+  [
+   "G17",
+   "=G16*{O[gst]}"
+  ],
+  [
+   "A18",
+   "Centage @ {pct[centage]:g} % (excl. power & diesel)"
+  ],
+  [
+   "G18",
+   "=ROUND(G14*{O[centage]},2)"
+  ],
+  [
+   "A19",
+   "Total O&M cost for 5 years with GST",
+   {
+    "font": "bold"
+   }
+  ],
+  [
+   "G19",
+   "=G16+G17+G18",
+   {
+    "font": "bold"
+   }
+  ],
+  [
+   "E11",
+   null,
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "G11",
+   null,
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "E12",
+   null,
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "G12",
+   null,
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "E13",
+   null,
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "G13",
+   null,
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "E14",
+   null,
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "G14",
+   null,
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "E15",
+   null,
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "G15",
+   null,
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "E16",
+   null,
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "G16",
+   null,
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "E17",
+   null,
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "G17",
+   null,
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "E18",
+   null,
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "G18",
+   null,
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "E19",
+   null,
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "G19",
+   null,
+   {
+    "fmt": "#,##0.00"
+   }
+  ]
+ ]
+}

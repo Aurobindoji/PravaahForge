@@ -1,0 +1,137 @@
+{
+ "_readme": "Sheet Manholes of the sewer DPR (spec.py): every manhole once, its class by depth. Context: classes (their number), mhs ([[n, label, zone, GL, invert]]), cls / unit / dia / names (formulas of the classes, '{r}' their row), lim (the class limits). Gives row: mh_last.",
+ "name": "Manholes",
+ "sheet": [
+  "DETAIL OF MANHOLES (circular brick masonry, by depth - unit estimates)",
+  10
+ ],
+ "widths": {
+  "A": 6,
+  "B": 12,
+  "C": 14,
+  "D": 10,
+  "E": 10,
+  "F": 9,
+  "G": 8,
+  "H": 10,
+  "I": 10,
+  "J": 34
+ },
+ "header": [
+  4,
+  [
+   "S.N.",
+   "Manhole",
+   "Zone (outfall)",
+   "Ground level (m)",
+   "Invert (m)",
+   "Depth (m)",
+   "Class (1-{classes})",
+   "Extra depth over unit (m)",
+   "Volume (cum)",
+   "Type"
+  ]
+ ],
+ "flow": {
+  "row": 5,
+  "items": [
+   {
+    "each": "mhs",
+    "key": "mh",
+    "min": 1,
+    "cells": [
+     [
+      "A",
+      "{item[0]}",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "B",
+      "{item[1]}",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "C",
+      "{item[2]}",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "D",
+      "{item[3]}",
+      {
+       "border": "box",
+       "fmt": "0.000"
+      }
+     ],
+     [
+      "E",
+      "{item[4]}",
+      {
+       "border": "box",
+       "fmt": "0.000"
+      }
+     ],
+     [
+      "F",
+      "=IF(AND(ISNUMBER(D{r}),ISNUMBER(E{r})),D{r}-E{r},0)",
+      {
+       "border": "box",
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "G",
+      "={cls!t}",
+      {
+       "border": "box"
+      }
+     ],
+     [
+      "H",
+      "=F{r}-{unit!t}",
+      {
+       "border": "box",
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "I",
+      "=PI()*{dia!t}^2/4*F{r}",
+      {
+       "border": "box",
+       "fmt": "0.00"
+      }
+     ],
+     [
+      "J",
+      "={names!t}",
+      {
+       "border": "box"
+      }
+     ]
+    ]
+   },
+   {
+    "skip": 1
+   },
+   {
+    "cells": [
+     [
+      "A",
+      "Class limits (depth up to, m): {lim} - data/dpr_sewer.json 'manholes' (Riverside DPR unit estimates). Depth = ground level - invert.",
+      {
+       "font": "italic"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ "freeze": "C5"
+}

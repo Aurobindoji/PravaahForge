@@ -1,0 +1,303 @@
+{
+ "_readme": "Sheet EM rates of the sewer DPR (spec.py): the E&M rates of R2 and the tables the technical statement looks up (from column I). Context: rates ([[key, {text, size, unit_size, rate, exp, src}]]), motor, dg, tr, pipe (lists), cable, eff, margin ([[a, b]]). Gives row: rates_first, motor_last ...",
+ "name": "EM rates",
+ "sheet": [
+  "E&M RATES (U.P. JAL NIGAM E&M ESTIMATE R2, DISTRICT Elmwood ZONE SPRINGFIELD) AND RULES",
+  8
+ ],
+ "widths": {
+  "A": 12,
+  "B": 60,
+  "C": 11,
+  "D": 11,
+  "E": 14,
+  "F": 10,
+  "G": 90,
+  "I": 13,
+  "K": 13,
+  "M": 13,
+  "O": 13,
+  "Q": 13,
+  "R": 13,
+  "T": 13,
+  "U": 13,
+  "W": 13,
+  "X": 13
+ },
+ "header": [
+  3,
+  [
+   "Key",
+   "Item",
+   "Size in R2",
+   "Unit of size",
+   "Rate in R2 (Rs)",
+   "Exponent",
+   "Source"
+  ]
+ ],
+ "cells": [
+  [
+   "I3",
+   "Motor (HP)",
+   {
+    "font": "bold"
+   }
+  ],
+  [
+   "K3",
+   "DG set (kVA)",
+   {
+    "font": "bold"
+   }
+  ],
+  [
+   "M3",
+   "Transformer (kVA)",
+   {
+    "font": "bold"
+   }
+  ],
+  [
+   "O3",
+   "Pipe / valve (mm)",
+   {
+    "font": "bold"
+   }
+  ],
+  [
+   "Q3",
+   "Cable (sq mm)",
+   {
+    "font": "bold"
+   }
+  ],
+  [
+   "R3",
+   "Current rating (A)",
+   {
+    "font": "bold"
+   }
+  ],
+  [
+   "T3",
+   "Discharge (LPM) from",
+   {
+    "font": "bold"
+   }
+  ],
+  [
+   "U3",
+   "Pump efficiency",
+   {
+    "font": "bold"
+   }
+  ],
+  [
+   "W3",
+   "Motor kW from",
+   {
+    "font": "bold"
+   }
+  ],
+  [
+   "X3",
+   "Margin",
+   {
+    "font": "bold"
+   }
+  ]
+ ],
+ "flow": {
+  "row": 4,
+  "items": [
+   {
+    "each": "rates",
+    "key": "rates",
+    "cells": [
+     [
+      "A",
+      "{item[0]}"
+     ],
+     [
+      "B",
+      "{item[1][text]}"
+     ],
+     [
+      "C",
+      "{item[1][size]}",
+      {
+       "fill": "yellow"
+      }
+     ],
+     [
+      "E",
+      "{item[1][rate]}",
+      {
+       "fill": "yellow"
+      }
+     ],
+     [
+      "F",
+      "{item[1][exp]}",
+      {
+       "fill": "yellow"
+      }
+     ],
+     [
+      "D",
+      "{item[1][unit_size]}"
+     ],
+     [
+      "G",
+      "{item[1][src]}"
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "B",
+      "A size not in R2: rate x (size / size in R2) ^ exponent (user decision 26-Oct-2026)",
+      {
+       "font": "italic"
+      }
+     ]
+    ]
+   },
+   {
+    "goto": 4
+   },
+   {
+    "each": "motor",
+    "key": "motor",
+    "cells": [
+     [
+      "I",
+      "{item}",
+      {
+       "fill": "yellow"
+      }
+     ]
+    ]
+   },
+   {
+    "goto": 4
+   },
+   {
+    "each": "dg",
+    "key": "dg",
+    "cells": [
+     [
+      "K",
+      "{item}",
+      {
+       "fill": "yellow"
+      }
+     ]
+    ]
+   },
+   {
+    "goto": 4
+   },
+   {
+    "each": "tr",
+    "key": "tr",
+    "cells": [
+     [
+      "M",
+      "{item}",
+      {
+       "fill": "yellow"
+      }
+     ]
+    ]
+   },
+   {
+    "goto": 4
+   },
+   {
+    "each": "pipe",
+    "key": "pipe",
+    "cells": [
+     [
+      "O",
+      "{item}",
+      {
+       "fill": "yellow"
+      }
+     ]
+    ]
+   },
+   {
+    "goto": 4
+   },
+   {
+    "each": "cable",
+    "key": "cable",
+    "cells": [
+     [
+      "Q",
+      "{item[0]}",
+      {
+       "fill": "yellow"
+      }
+     ],
+     [
+      "R",
+      "{item[1]}",
+      {
+       "fill": "yellow"
+      }
+     ]
+    ]
+   },
+   {
+    "goto": 4
+   },
+   {
+    "each": "eff",
+    "key": "eff",
+    "cells": [
+     [
+      "T",
+      "{item[0]}",
+      {
+       "fill": "yellow"
+      }
+     ],
+     [
+      "U",
+      "{item[1]}",
+      {
+       "fill": "yellow"
+      }
+     ]
+    ]
+   },
+   {
+    "goto": 4
+   },
+   {
+    "each": "margin",
+    "key": "margin",
+    "cells": [
+     [
+      "W",
+      "{item[0]}",
+      {
+       "fill": "yellow"
+      }
+     ],
+     [
+      "X",
+      "{item[1]}",
+      {
+       "fill": "yellow"
+      }
+     ]
+    ]
+   }
+  ]
+ }
+}

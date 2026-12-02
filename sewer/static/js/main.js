@@ -1,0 +1,123 @@
+// The sewer page: project, KML, layout. Each part of the page in its own module (ES modules, no build step).
+import { get, kmlText as fileText, post } from "./api.js";
+import { html, render } from "./html.js";
+import { applyTexts, isEn, onLang, setLang, t } from "./i18n.js";
+import { loadCatalogs, restoreInputs, showLast } from "./design.js";
+import { loadProject } from "./tools.js";
+import { openNet } from "./dxf.js";
+import { showLayout } from "./map.js";
+import { hasRoads, load as loadKml, saved as kmlSaved, text as kmlText } from "./drawkml.js";
+import { refresh as refreshOutputs } from "./outputs.js";
+
+const $ = id => document.getElementById(id);
+let kml = "";
+
+function status(msg, cls = "") {
+  const s = $("status");
+  s.textContent = msg;
+  s.className = "status " + cls;
+}
+
+let lastLayout = null;                              // drawn again on a language switch
+function showSummary(lay) {
+  lastLayout = lay;
+  const s = lay && lay.summary;
+  if (!s) { render($("summary"), ""); return; }
+  render($("summary"), html`<table class="sum">
+    <tr><td>${t("manholes")}</td><td>${s.manholes}</td></tr>
+    <tr><td>${t("sewers")}</td><td>${s.sewers}</td></tr>
+    <tr><td>${t("length")}</td><td>${(s.length_m / 1000).toFixed(2)} km</td></tr>
+    <tr><td>${t("glsrc")}</td><td>${s.gl}</td></tr>
+  </table>
+  ${(lay.marks || []).map(m => html`<div class="hint">${m.name} → ${t("near")} ${m.manhole} (${m.dist} m)</div>`)}`);
+}
+
+function useKml(text, name) {
+  const n = loadKml(text);
+  kml = text;
+  render($("drawinfo"), html`${n.roads} ${t("drawn")}, ${n.polygons} polygons, ${n.points} points`);
+  if (name && !$("pname").value.trim()) $("pname").value = name;
+}
+
+async function refreshList() {
+  const r = await get("/api/projects");
+  render($("plist"), html`<option value="">${t("saved")}</option>${(r.projects || []).map(p =>
+    html`<option value="${p.name}">${p.name}</option>`)}`);
+}
+
+$("popen").onclick = async () => {
+  const nm = $("plist").value;
+  if (!nm) return;
+  const r = await get("/api/project", { name: nm });
+  if (!r.ok) return status(r.log, "err");
+  $("pname").value = r.name;
+  if (r.kind === "dxf") {
+    openNet(r.net);
+  } else {
+    useKml(r.kml);
+    showLayout(r.layout);
+    showSummary(r.layout);
+  }
+  const kept = await get("/api/lists", { name: r.name });
+  loadProject(r.name, kept);
+  restoreInputs(kept.page);
+  showLast(r.name);
+  status(`${t("opened")}: ${r.name}`, "ok");
+  if ($("outbox").open) refreshOutputs();
+};
+
+$("kmlfile").onchange = async e => {
+  const f = e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  try {
+    useKml(await fileText(f), f.name.replace(/\.km[lz]$/i, ""));
+    showLayout(null);
+    showSummary(null);
+    status(`${t("opened")}: ${f.name}`, "ok");
+  } catch (err) { status(String(err.message || err), "err"); }
+};
+
+// a survey drawing's roads and levels (dxf.js): on the map as the KML drawing of a new layout project
+document.addEventListener("roads-kml", e => {
+  const d = e.detail;
+  $("pname").value = "";
+  useKml(d.kml, d.name);
+  showLayout(null);
+  showSummary(null);
+  $("glmode").value = "spots";
+  $("flatgl").hidden = true;
+  status(t("dxfroadsok").replace("{roads}", d.roads).replace("{spots}", d.spots)
+    + (d.far ? " " + t("dxfroadsfar").replace("{far}", d.far) : ""), "ok");
+});
+
+$("glmode").onchange = () => { $("flatgl").hidden = $("glmode").value !== "flat"; };
+
+$("mklayout").onclick = async () => {
+  if (!hasRoads()) return status(t("nokml"), "err");
+  kml = kmlText();
+  const name = $("pname").value.trim() || "project";
+  status(t("making"));
+  $("mklayout").disabled = true;
+  try {
+    const r = await post("/api/layout", { name, kml, gl_mode: $("glmode").value, flat_gl: $("flatgl").value,
+      spacing: $("spacing").value, node_prefix: $("lnpre").value.trim(), pipe_prefix: $("lppre").value.trim() });
+    if (!r.ok) return status(r.log, "err");
+    kmlSaved();
+    $("pname").value = r.name;
+    loadProject(r.name, await get("/api/lists", { name: r.name }));
+    showLayout(r);
+    showSummary(r);
+    status(`${t("manholes")} ${r.summary.manholes}, ${t("sewers")} ${r.summary.sewers}`, "ok");
+    refreshList();
+  } finally { $("mklayout").disabled = false; }
+};
+
+$("lang").onclick = () => { setLang(!isEn()); $("lang").textContent = t("lang"); refreshList(); };
+
+applyTexts();
+$("lang").textContent = t("lang");
+refreshList();
+loadCatalogs();
+
+onLang(() => { if (lastLayout) showSummary(lastLayout); });     // a language switch: the layout's summary again

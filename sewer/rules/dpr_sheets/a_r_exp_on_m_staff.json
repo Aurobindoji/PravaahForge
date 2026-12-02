@@ -1,0 +1,152 @@
+{
+ "_readme": "Sheet A.R. EXP ON M. STAFF (Rs) of the sewer DPR (spec.py). Context: staff ([[post, number, [pay by stage]]]). Gives row: st (the total).",
+ "name": "A.R. EXP ON M. STAFF",
+ "sheet": [
+  "ANNUAL RECURRING EXPENDITURE ON MAINTENANCE STAFF (Rs.)",
+  11
+ ],
+ "widths": {
+  "A": 6,
+  "B": 40,
+  "C": 6,
+  "D": 12,
+  "E": 14,
+  "F": 6,
+  "G": 12,
+  "H": 14,
+  "I": 6,
+  "J": 12,
+  "K": 14
+ },
+ "header": [
+  4,
+  [
+   "S.N.",
+   "Particulars",
+   "No.",
+   "Average pay",
+   "Annual pay",
+   "No.",
+   "Average pay",
+   "Annual pay",
+   "No.",
+   "Average pay",
+   "Annual pay"
+  ]
+ ],
+ "flow": {
+  "row": 5,
+  "items": [
+   {
+    "each": "staff",
+    "cells": [
+     [
+      "A",
+      "{n}"
+     ],
+     [
+      "B",
+      "{item[0]}"
+     ],
+     [
+      "C",
+      "{item[1]}",
+      {
+       "fill": "yellow"
+      }
+     ],
+     [
+      "D",
+      "{item[2][0]}",
+      {
+       "fill": "yellow"
+      }
+     ],
+     [
+      "E",
+      "=C{r}*D{r}*12",
+      {
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "F",
+      "{item[1]}",
+      {
+       "fill": "yellow"
+      }
+     ],
+     [
+      "G",
+      "{item[2][1]}",
+      {
+       "fill": "yellow"
+      }
+     ],
+     [
+      "H",
+      "=F{r}*G{r}*12",
+      {
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "I",
+      "{item[1]}",
+      {
+       "fill": "yellow"
+      }
+     ],
+     [
+      "J",
+      "{item[2][2]}",
+      {
+       "fill": "yellow"
+      }
+     ],
+     [
+      "K",
+      "=I{r}*J{r}*12",
+      {
+       "fmt": "#,##0"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "st",
+    "cells": [
+     [
+      "B",
+      "TOTAL",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "E",
+      "=SUM(E5:E{p})",
+      {
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "H",
+      "=SUM(H5:H{p})",
+      {
+       "fmt": "#,##0"
+      }
+     ],
+     [
+      "K",
+      "=SUM(K5:K{p})",
+      {
+       "fmt": "#,##0"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ "box_table": 4
+}

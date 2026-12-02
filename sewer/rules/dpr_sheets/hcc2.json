@@ -1,0 +1,124 @@
+{
+ "_readme": "Sheet hcc2 (number of house connections by road type) of the sewer DPR (spec.py). Context: P (Population's cells), shares ([[road type, share]]). Gives row: sh_first ... (the shares' rows).",
+ "name": "hcc2",
+ "sheet": [
+  "Calculation for Number of House connections.",
+  6
+ ],
+ "widths": {
+  "A": 40,
+  "B": 12,
+  "C": 24
+ },
+ "header": [
+  5,
+  [
+   "Type of Road",
+   "Share",
+   "Connections (110 mm HDPE)"
+  ]
+ ],
+ "cells": [
+  [
+   "A3",
+   "Total number of households sewer connection in this estimate",
+   {
+    "font": "bold"
+   }
+  ],
+  [
+   "D3",
+   "={P[hc]}",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "E3",
+   "Nos"
+  ]
+ ],
+ "flow": {
+  "row": 6,
+  "items": [
+   {
+    "each": "shares",
+    "key": "sh",
+    "cells": [
+     [
+      "A",
+      "{item[0]}"
+     ],
+     [
+      "B",
+      "{item[1]}",
+      {
+       "fill": "yellow",
+       "fmt": "0.00%"
+      }
+     ],
+     [
+      "C",
+      "=$D$3*B{r}",
+      {
+       "fmt": "#,##0.00"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "tot",
+    "cells": [
+     [
+      "A",
+      "Total House Connections",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "B",
+      "=SUM(B6:B{p})",
+      {
+       "fmt": "0.00%"
+      }
+     ],
+     [
+      "C",
+      "=SUM(C6:C{p})",
+      {
+       "fmt": "#,##0"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      "No. of direct house sewer connections"
+     ],
+     [
+      "C",
+      0
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      "No. of connections through H.C.C."
+     ],
+     [
+      "C",
+      "=C{row[tot]}",
+      {
+       "fmt": "#,##0"
+      }
+     ]
+    ]
+   }
+  ]
+ }
+}

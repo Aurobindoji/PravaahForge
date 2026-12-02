@@ -1,0 +1,145 @@
+{
+ "schema": "decisions",
+ "module": "sewer",
+ "about": "The user's decisions this program keeps - each with the test that holds it (BLUEPRINT 2.4). A decision without a test is not done.",
+ "decisions": [
+  {
+   "id": "S-NET-1",
+   "date": "2026-10-12",
+   "rule": "A network comes from a DXF drawing (its pipe / manhole / level layers) or from a KML layout of roads; both become the one network form (schema network v1).",
+   "test": "tests/test_sewer_dxf.py::test_read_kept_corrected_undone"
+  },
+  {
+   "id": "S-LAY-1",
+   "date": "2026-10-21",
+   "rule": "The layout's project boundary is the polygon named boundary / सीमा (the largest of those), else the wards together.",
+   "test": "tests/test_sewer_layout.py::test_the_boundary_is_the_named_polygon_else_the_wards"
+  },
+  {
+   "id": "S-LAY-2",
+   "date": "2026-10-21",
+   "rule": "Manholes along a road at most the chosen spacing apart (30 m); spacing 0 = manholes only at junctions and ends; a manhole at every bend of a road (a sewer is straight between manholes).",
+   "test": "tests/test_sewer_layout.py::test_spacing_and_bends"
+  },
+  {
+   "id": "S-LAY-3",
+   "date": "2026-10-21",
+   "rule": "Ground levels from at least 3 spot levels (TIN) - a GL value of the point, else a number in its name, else its altitude; OHTs of the water page are not spot levels - or one flat value.",
+   "test": "tests/test_sewer_layout.py::test_ground_levels_from_spots_or_flat"
+  },
+  {
+   "id": "S-LAY-4",
+   "date": "2026-10-21",
+   "rule": "A named point (STP, outfall, pumping station) is tied to the manhole nearest to it.",
+   "test": "tests/test_sewer_layout.py::test_named_points_find_their_manhole"
+  },
+  {
+   "id": "S-SEC-1",
+   "date": "2026-11-26",
+   "rule": "Only this run's own page makes the server act (token on every POST); the page runs only its own scripts (CSP); files are written whole; only .dxf drawings are read on the page's word; never pickle.",
+   "test": "tests/test_sewer_security.py"
+  },
+  {
+   "id": "S-ISO-1",
+   "date": "2026-10-21",
+   "rule": "The sewer and water programs share no code.",
+   "test": "tests/test_structure.py::test_sewer_and_water_share_no_code"
+  },
+  {
+   "id": "S-ZON-1",
+   "date": "2026-10-13",
+   "rule": "Zoning gives options ranked by cost; a pumping station is added where the sewer would get deeper than the project limit; 'given' mode keeps only the outfalls marked / the STP.",
+   "test": "tests/test_sewer_design.py::test_zoning_options_ranked_with_their_costs"
+  },
+  {
+   "id": "S-DES-1",
+   "date": "2026-10-16",
+   "rule": "The design follows the CPHEEO criteria of rules/design_criteria.json; a sewer short of a rule (velocity, slope, d/D, cover, depth) carries it in its checks, shown on the page - never silently.",
+   "test": "tests/test_sewer_design.py::test_every_sewer_meets_the_rules_or_says_why"
+  },
+  {
+   "id": "S-POP-1",
+   "date": "2026-11-11",
+   "rule": "The +15 / +30 years population from the base year geometrically (default decadal rate) with a floating population of 10 % by default, editable per project.",
+   "test": "tests/test_sewer_design.py::test_population_forecast_and_floating_share"
+  },
+  {
+   "id": "S-CRIT-1",
+   "date": "2026-10-20",
+   "rule": "The design criteria are data (rules/design_criteria.json): manholes at most 30 m apart by default, the page's changes for one run noted as project decisions.",
+   "test": "tests/test_sewer_design.py::test_the_design_criteria_are_data"
+  },
+  {
+   "id": "S-DPR-1",
+   "date": "2026-10-22",
+   "rule": "The sewer DPR workbook comes with every design; the page opens it - only files of the project's output folder, of the output kinds.",
+   "test": "tests/test_sewer_design.py::test_dpr_with_every_design_and_outputs_open_only_inside_their_folder"
+  },
+  {
+   "id": "S-DRAW-1",
+   "date": "2026-11-27",
+   "rule": "The layout's drawing on the map (roads, project boundary, wards with population, spot levels, the STP, named points) - read from a KML, drawn, changed, deleted; a KML not changed goes to the layout as it is, a changed one written back with names and ExtendedData (the same layout for the same drawing). The DXF network's tools: select (GL, name, outfall, delete, split), move, connect, merge, split, shift the whole network, GLs from labels, suggestions, a problem marked checked; a click counts for the nearest manhole within 20 px.",
+   "test": "tests/test_sewer_layout.py::test_the_pages_drawing_written_back_gives_the_same_layout"
+  },
+  {
+   "id": "S-DXF-2",
+   "date": "2026-11-27",
+   "rule": "A DXF's ground level: on a layer whose level texts are mostly tagged (EL / GL / RL ...), a bare number beside them (a manhole's depth such as 1.20 m) is no GL. A manhole label may have several numbers (MH-3-441: zone 3, manhole 441) and keeps them.",
+   "test": "tests/test_sewer_dxf.py::test_a_tagged_level_beats_a_bare_depth_and_a_zone_label_is_kept"
+  },
+  {
+   "id": "S-DXF-3",
+   "date": "2026-11-27",
+   "rule": "The water copy's DXF rules of 16-Nov-2026 in the sewer copy: a level tagged E- is read (up to 4 decimals); a layer is a level layer only when its levels lie within 50 m (5-95 %) and, bare numbers, most have 2 decimals or more; a level more than 25 m from the drawing's middle level is not used but listed (typing error); a manhole with no level text takes the nearest survey POINT's height (5 or more different heights); the Z of the lines is no ground when it has only a few values; a pipe line drawn twice (the same points, either way) is one pipe; power / telephone / cable / centre lines are not pipe layers.",
+   "test": "tests/test_sewer_dxf.py::test_water_rules_of_16_nov_in_the_sewer_copy"
+  },
+  {
+   "id": "S-TOOL-1",
+   "date": "2026-11-27",
+   "rule": "The sewer page's tools for the zoning and design: barrier lines (type, the gap a cut sewer ends short of it), zone loops, crossing lines drawn on the map; the design's sewers (diameter, slope, trunk) and manholes (GL, invert) changed by a click; the stage inputs (census, forecast method, floating %), the zoning settings (design method, maximum depth, bend drop, manhole spacing, bend angle, most zones) - kept with the project, sent in the old app's shape (results equal to the old app's); the chosen option's zones exported (DXF + KML + Excel). A DXF read into a layout's name clears what was drawn for the layout.",
+   "test": "tests/test_sewer_design.py::test_the_pages_tools_kept_and_used"
+  },
+  {
+   "id": "S-OUT-1",
+   "date": "2026-11-28",
+   "rule": "The Outputs list (both pages, each program's own): every output file of the project's output folder (drawings, workbooks, KML, PDF, CSV, maps), newest first, grouped by kind with the step's button that makes it, opened in its own program or shown in its folder (Explorer, the file selected) - only inside the project's output folder, only the output kinds.",
+   "test": "tests/test_sewer_design.py::test_dpr_with_every_design_and_outputs_open_only_inside_their_folder"
+  },
+  {
+   "id": "S-UI-1",
+   "date": "2026-11-28",
+   "rule": "Simple / advanced mode (as the old app, 16-Nov-2026): simple hides the fields marked adv and the request takes their defaults - the program's own; what was typed there is kept and shown again in advanced; the choice remembered in the browser, advanced at first. Hidden in simple: sewage lpcd, start depth, the stages (census, method, floating) and the zoning settings; the base year's population and its year stay (a DXF network's population).",
+   "test": "tests/test_simple_mode.py::test_sewer_simple_defaults_are_the_programs_own"
+  },
+  {
+   "id": "S-DXF-4",
+   "date": "2026-11-28",
+   "rule": "A drawing converted from a PDF: everything on one layer in many colours gets a layer per colour; a drawing not in metres is scaled by its length texts; a mixed colour's labelled pipes get a layer of their own; pipe pieces shorter than the snap tolerance are left out; in such a drawing a pipe stroked twice is one pipe and the pipes stopping short of their junctions are joined at the middle of their ends; the pipe / manhole layers guessed from the pipe labels.",
+   "test": "tests/test_pdf_drawings.py::test_a_drawing_from_a_pdf"
+  },
+  {
+   "id": "S-ROAD-1",
+   "date": "2026-11-28",
+   "rule": "A survey drawing's roads as the sewer layout (as the water copy, 17-Nov-2026): the layers ticked as Pipe are the road centrelines, those ticked as GL the levels (none: the drawing's own level layers and survey points' heights); a level far from the others left out; a local drawing refused (the layout is made on the map). They come onto the map as the drawing of a new layout, made as from a KML.",
+   "test": "tests/test_sewer_dxf_roads.py::test_the_roads_make_a_sewer_layout"
+  },
+  {
+   "id": "S-NET-2",
+   "date": "2026-12-01",
+   "rule": "Before a drawing's network is read the page offers the layers the GL could come from and the lines' Z (the best guessed); the user confirms - Z ticked: Z first; layers only: the texts first; nothing: no GL from the drawing. The import's own name prefixes, and a prefix changed at once on a network read (numbers kept, one undo).",
+   "test": "tests/test_sewer_dxf.py::test_the_gl_layers_offered_a_kmz_opened_and_the_names_prefixes"
+  },
+  {
+   "id": "S-LAY-5",
+   "date": "2026-12-01",
+   "rule": "A KMZ opens where a KML does: the first .kml inside, at most 100 MB unpacked; a file that is no zip refused. The layout's manholes / sewers take the page's prefixes (MH- / CO- unless given).",
+   "test": "tests/test_sewer_layout.py::test_the_layouts_own_name_prefixes"
+  },
+  {
+   "id": "S-DPR-2",
+   "date": "2026-12-01",
+   "rule": "The DPR's sheets come from specs (rules/dpr_sheets/<sheet>.json: cells, looks, merges, widths, heights, rows one after another, repeated rows, conditions, row / cell placeholders; a template spec for the pumping station's sheets copied from the template workbook); the code hands in only what is calculated. Moved one group at a time (1-Dec-2026), each step with 0 differences in every detail against the workbook before it (tools/dpr_golden.py, 6 cases) and against the old app (tools/compare_dpr.py). All sheets of the sewer DPR are on specs; only the common heading rows, the header row and the template copy are the builder's.",
+   "test": "tests/test_sewer_dpr_spec.py::test_a_sheet_from_its_spec"
+  }
+ ]
+}

@@ -1,0 +1,367 @@
+{
+ "_readme": "Sheet Form j compre (Form J, comprehensive) of the sewer DPR (spec.py); the signatures below it come from front.signatures. Context: PR, title, fj (the Form J settings), ac (Abstract comprehensive's cells), omr (the O&M cells), head (the header's names), shares ([{col, v}]), sc (the share columns), last (the last of them), slabs ([{label, lo, upto (none above the last), pct}]). Gives row: cent, tot, grand.",
+ "name": "Form j compre",
+ "widths": {
+  "A": 7,
+  "B": 44,
+  "C": 14,
+  "D": 8,
+  "E": 14,
+  "F": 14,
+  "G": 14,
+  "H": 14
+ },
+ "header": [
+  5,
+  "{head}"
+ ],
+ "cells": [
+  [
+   "A1",
+   "=\"\"&{PR[office]}",
+   {
+    "font": "bold",
+    "align": "hcenter"
+   }
+  ],
+  [
+   "A2",
+   "{title}",
+   {
+    "font": "big",
+    "align": "hcenter"
+   }
+  ],
+  [
+   "A3",
+   "FORM - 'J' (Comprehensive)",
+   {
+    "font": "bold",
+    "align": "hcenter"
+   }
+  ],
+  [
+   "G4",
+   "Rs. (in lakh)"
+  ],
+  [
+   "{c[col]}6",
+   "{c[v]}",
+   {
+    "cols": "shares",
+    "fill": "yellow",
+    "fmt": "0%"
+   }
+  ],
+  [
+   "A7",
+   1
+  ],
+  [
+   "B7",
+   "Total cost of work"
+  ],
+  [
+   "C7",
+   "={ac[total_ab]}"
+  ],
+  [
+   "E7",
+   "=C7"
+  ],
+  [
+   "A8",
+   2
+  ],
+  [
+   "B8",
+   "Contingency"
+  ],
+  [
+   "E8",
+   "{fj[contingency_lakh]}",
+   {
+    "fill": "yellow"
+   }
+  ],
+  [
+   "B9",
+   "Sub Total (1+2)"
+  ],
+  [
+   "E9",
+   "=E7+E8"
+  ],
+  [
+   "A10",
+   3
+  ],
+  [
+   "B10",
+   "Less due to efficiency"
+  ],
+  [
+   "C10",
+   "=E9"
+  ],
+  [
+   "D10",
+   "{fj[efficiency_less]}"
+  ],
+  [
+   "E10",
+   "=C10*D10"
+  ],
+  [
+   "A11",
+   4
+  ],
+  [
+   "B11",
+   "Sub Total (2-3)"
+  ],
+  [
+   "E11",
+   "=E9-E10"
+  ],
+  [
+   "{c}11",
+   "=$E$11*{c}$6",
+   {
+    "cols": "sc"
+   }
+  ],
+  [
+   "A12",
+   5
+  ],
+  [
+   "B12",
+   "Labour Cess on \"(4)\""
+  ],
+  [
+   "C12",
+   "=E11"
+  ],
+  [
+   "D12",
+   "{fj[labour_cess]}"
+  ],
+  [
+   "E12",
+   "=C12*D12"
+  ],
+  [
+   "{c}12",
+   "=$E$12*{c}$6",
+   {
+    "cols": "sc"
+   }
+  ],
+  [
+   "A13",
+   6
+  ],
+  [
+   "B13",
+   "GST"
+  ],
+  [
+   "C13",
+   "=C12"
+  ],
+  [
+   "D13",
+   "{fj[gst]}"
+  ],
+  [
+   "E13",
+   "=C13*D13"
+  ],
+  [
+   "{c}13",
+   "=$E$13*{c}$6",
+   {
+    "cols": "sc"
+   }
+  ],
+  [
+   "A14",
+   7
+  ],
+  [
+   "B14",
+   "Centage (on '(4)', by slab)"
+  ]
+ ],
+ "flow": {
+  "row": 15,
+  "items": [
+   {
+    "each": "slabs",
+    "cells": [
+     [
+      "B",
+      "{item[label]}"
+     ],
+     [
+      "C",
+      "=MAX(0,MIN($E$11,{item[upto]})-{item[lo]})",
+      {
+       "when": "item[upto]"
+      }
+     ],
+     [
+      "C",
+      "=MAX(0,$E$11-{item[lo]})",
+      {
+       "when": "!item[upto]"
+      }
+     ],
+     [
+      "D",
+      "{item[pct]}",
+      {
+       "fill": "yellow"
+      }
+     ],
+     [
+      "E",
+      "=C{r}*D{r}"
+     ]
+    ]
+   },
+   {
+    "key": "cent",
+    "cells": [
+     [
+      "B",
+      "Total Centage"
+     ],
+     [
+      "E",
+      "=SUM(E15:E{p})"
+     ],
+     [
+      "G",
+      "=E{r}"
+     ]
+    ]
+   },
+   {
+    "key": "pw",
+    "cells": [
+     [
+      "A",
+      8
+     ],
+     [
+      "B",
+      "Power Connection Charges for SPS"
+     ],
+     [
+      "E",
+      "={ac[power]}"
+     ],
+     [
+      "{c}",
+      "=$E${r}*{c}$6",
+      {
+       "cols": "sc"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "tot",
+    "cells": [
+     [
+      "A",
+      9
+     ],
+     [
+      "B",
+      "Total (4+5+6+7+8)"
+     ],
+     [
+      "E",
+      "=E11+E12+E13+E{row[cent]}+E{row[pw]}"
+     ],
+     [
+      "{c}",
+      "={c}11+{c}12+{c}13+{c}{row[cent]}+{c}{row[pw]}",
+      {
+       "cols": "sc"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "omx",
+    "cells": [
+     [
+      "A",
+      10
+     ],
+     [
+      "B",
+      "Operation & maintenance for 5 years with GST"
+     ],
+     [
+      "E",
+      "={omr[total_om]}"
+     ],
+     [
+      "{last}",
+      "=E{r}"
+     ]
+    ]
+   },
+   {
+    "key": "grand",
+    "cells": [
+     [
+      "A",
+      11
+     ],
+     [
+      "B",
+      "Total Project Cost",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "E",
+      "=E{row[tot]}+E{row[omx]}"
+     ],
+     [
+      "{c}",
+      "=SUM({c}{row[tot]},{c}{row[omx]})",
+      {
+       "cols": "sc"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ "fmt_ranges": [
+  [
+   "C7:{last}{row[grand]}",
+   "#,##0.00"
+  ],
+  [
+   "D7:D{row[grand]}",
+   "0.00%"
+  ]
+ ],
+ "box": [
+  "A5:{last}{row[grand]}"
+ ],
+ "merge": [
+  "A1:{last}1",
+  "A2:{last}2",
+  "A3:{last}3"
+ ]
+}

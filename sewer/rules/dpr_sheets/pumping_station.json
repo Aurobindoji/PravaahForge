@@ -1,0 +1,330 @@
+{
+ "_readme": "The sheets of a pumping station in the sewer DPR (spec.py, a template spec): copied from the template workbook (rules/dpr_sps_template.xlsx, sheet 'from' -> 'to'), then changed here. Context per station: tag, s (station_data: outfall, gl, invert, dia, dist), st (its stages: pop, avg_mld, given), avg3, pf, year_label, wet well years y_mid / y_design, inlet dia_in / inv / gl, dd_q (the design data sheet), K (rising_main_rates.json), rm_dia, rm_len, n_rm, many_rm, sup, lay, sf, sf_pct, title, boq.",
+ "name": "pumping station",
+ "kind": "template",
+ "shared": [
+  "HT",
+  "LT",
+  "Plinth Area Rate"
+ ],
+ "sheets": [
+  {
+   "from": "DESIGN DATA SPS",
+   "to": "DESIGN DATA {tag}",
+   "cells": [
+    [
+     "B5",
+     "Population (base year)"
+    ],
+    [
+     "D5",
+     "{st[init][pop]}",
+     {
+      "fmt": "#,##0",
+      "when": "st[init][given]"
+     }
+    ],
+    [
+     "D5",
+     "{st[init][pop]}",
+     {
+      "fmt": "#,##0",
+      "fill": "yellow",
+      "when": "!st[init][given]"
+     }
+    ],
+    [
+     "B6",
+     "Population (+15 years)"
+    ],
+    [
+     "D6",
+     "{st[mid][pop]}",
+     {
+      "fmt": "#,##0",
+      "when": "st[mid][given]"
+     }
+    ],
+    [
+     "D6",
+     "{st[mid][pop]}",
+     {
+      "fmt": "#,##0",
+      "fill": "yellow",
+      "when": "!st[mid][given]"
+     }
+    ],
+    [
+     "B7",
+     "Population (+30 years (design))"
+    ],
+    [
+     "D7",
+     "{st[ult][pop]}",
+     {
+      "fmt": "#,##0",
+      "when": "st[ult][given]"
+     }
+    ],
+    [
+     "D7",
+     "{st[ult][pop]}",
+     {
+      "fmt": "#,##0",
+      "fill": "yellow",
+      "when": "!st[ult][given]"
+     }
+    ],
+    [
+     "B8",
+     "{year_label[2]}"
+    ],
+    [
+     "B18",
+     "{year_label[1]}"
+    ],
+    [
+     "B28",
+     "{year_label[0]}"
+    ],
+    [
+     "D9",
+     "{avg3[ult]}",
+     {
+      "when": "st[ult][given]"
+     }
+    ],
+    [
+     "D9",
+     "{avg3[ult]}",
+     {
+      "fill": "yellow",
+      "when": "!st[ult][given]"
+     }
+    ],
+    [
+     "D19",
+     "{avg3[mid]}",
+     {
+      "when": "st[mid][given]"
+     }
+    ],
+    [
+     "D19",
+     "{avg3[mid]}",
+     {
+      "fill": "yellow",
+      "when": "!st[mid][given]"
+     }
+    ],
+    [
+     "D29",
+     "{avg3[init]}",
+     {
+      "when": "st[init][given]"
+     }
+    ],
+    [
+     "D29",
+     "{avg3[init]}",
+     {
+      "fill": "yellow",
+      "when": "!st[init][given]"
+     }
+    ],
+    [
+     "D13",
+     "{pf}"
+    ],
+    [
+     "F13",
+     "peak / average at this outfall in the design (CPHEEO Table 3.2 by contributory population)"
+    ]
+   ],
+   "clear": [
+    "H9:H17",
+    "J9:J17",
+    "L9:L17",
+    "M9:M17",
+    "H19:H27",
+    "J19:J27",
+    "L19:L27",
+    "M19:M27",
+    "H29:H37",
+    "J29:J37",
+    "L29:L37",
+    "M29:M37"
+   ],
+   "after": [
+    [
+     "A2",
+     "{tag} at {s[outfall]}",
+     {
+      "font": "bold"
+     }
+    ]
+   ]
+  },
+  {
+   "from": "INLET CHAMBER SPS",
+   "to": "INLET CHAMBER {tag}",
+   "cells": [
+    [
+     "D9",
+     "{dia_in}"
+    ],
+    [
+     "D11",
+     "{inv}"
+    ],
+    [
+     "F11",
+     "invert of the incoming sewer at {s[outfall]} (design)"
+    ],
+    [
+     "D12",
+     "{gl}"
+    ]
+   ]
+  },
+  {
+   "from": "WET WELL MPS",
+   "to": "WET WELL {tag}",
+   "replace": [
+    [
+     "B7:B11",
+     [
+      [
+       "2056",
+       "{y_design}"
+      ],
+      [
+       "2041",
+       "{y_mid}"
+      ]
+     ]
+    ]
+   ]
+  },
+  {
+   "from": "SPS Screen Channel ",
+   "to": "SCREEN CHANNEL {tag}"
+  },
+  {
+   "from": "SCREEN",
+   "to": "SCREEN {tag}"
+  },
+  {
+   "from": "BOQ SPS1",
+   "to": "BOQ {tag}",
+   "cells": [
+    [
+     "A2",
+     " Estimate for PROPOSED {tag} at {s[outfall]}"
+    ]
+   ]
+  },
+  {
+   "from": "RM SPS - 1",
+   "to": "RM {tag}",
+   "cells": [
+    [
+     "B1",
+     "Design/Sizing of Rising Main from {tag} ({s[outfall]}) to STP"
+    ],
+    [
+     "E5",
+     "={dd_q}!D29*1000"
+    ],
+    [
+     "H5",
+     "={dd_q}!D19*1000"
+    ],
+    [
+     "K5",
+     "={dd_q}!D9*1000"
+    ],
+    [
+     "F6",
+     "={dd_q}!$D$13"
+    ],
+    [
+     "I6",
+     "={dd_q}!$D$13"
+    ],
+    [
+     "L6",
+     "={dd_q}!$D$13"
+    ],
+    [
+     "D13",
+     "{rm_dia}",
+     {
+      "fill": "yellow"
+     }
+    ],
+    [
+     "D21",
+     "{rm_len}",
+     {
+      "fill": "yellow"
+     }
+    ],
+    [
+     "M21",
+     "straight distance to the STP x route factor {K[design][route_factor][value]} (rising_main_rates.json)",
+     {
+      "when": "s[dist]"
+     }
+    ],
+    [
+     "M21",
+     "STP not given - put the length of the rising main in",
+     {
+      "when": "!s[dist]"
+     }
+    ],
+    [
+     "M13",
+     "{n_rm} parallel mains needed at {K[design][max_velocity_mps][value]} m/s (rising_main_rates.json) - one main of this size here",
+     {
+      "when": "many_rm"
+     }
+    ]
+   ]
+  },
+  {
+   "from": "BOQ R.MAIN",
+   "to": "BOQ R.MAIN {tag}",
+   "cells": [
+    [
+     "A1",
+     "{title}"
+    ],
+    [
+     "A2",
+     "Cost estimate for R.M. FROM {tag} ({s[outfall]}) TO STP"
+    ],
+    [
+     "J13",
+     "={sup}+{lay}+{sf}*{sup}"
+    ],
+    [
+     "C13",
+     "Providing, supplying, laying, jointing and field testing {rm_dia} mm D.I. K-7 pressure pipes (IS 8329) with specials - supply M.193, laying SOR, specials {sf_pct:g} % (rising_main_rates.json)"
+    ],
+    [
+     "J10",
+     "={boq[disposal]}"
+    ],
+    [
+     "J15",
+     "={boq[bt_re]}+{boq[bt_cut]}"
+    ]
+   ],
+   "clear": [
+    "L13:O13"
+   ]
+  }
+ ]
+}

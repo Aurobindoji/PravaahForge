@@ -1,0 +1,180 @@
+{
+ "_readme": "Sheet house connection (reinstatement of the roads) of the sewer DPR (spec.py). Context: sections ([{tag, name, cnt, area}]), roads ([{label, share, re, re_in}]). Gives row: tot, lakh.",
+ "name": "house connection",
+ "sheet": [
+  "Reinstatement of road",
+  10
+ ],
+ "widths": {
+  "A": 6,
+  "B": 46,
+  "C": 12,
+  "D": 6,
+  "E": 8,
+  "F": 10,
+  "G": 12,
+  "H": 12,
+  "I": 16,
+  "J": 4
+ },
+ "header": [
+  3,
+  [
+   "S. no",
+   "Name of Work",
+   "Nos.",
+   "",
+   "Unit",
+   "Qty. for each",
+   "Total Qty.",
+   "Rate per sqm",
+   "Amount in Rs.",
+   ""
+  ]
+ ],
+ "cells": [
+  [
+   "A4",
+   1
+  ],
+  [
+   "B4",
+   "Permanent reinstatement of road required for making house connections as per the road types:-"
+  ]
+ ],
+ "flow": {
+  "row": 5,
+  "items": [
+   {
+    "mark": "first"
+   },
+   {
+    "each": "sections",
+    "as": "sec",
+    "items": [
+     {
+      "mark": "top"
+     },
+     {
+      "cells": [
+       [
+        "A",
+        "{sec[tag]}"
+       ],
+       [
+        "B",
+        "{sec[name]}"
+       ],
+       [
+        "C",
+        "{sec[cnt]}",
+        {
+         "fmt": "#,##0"
+        }
+       ]
+      ]
+     },
+     {
+      "each": "roads",
+      "as": "road",
+      "cells": [
+       [
+        "B",
+        "{road[label]}"
+       ],
+       [
+        "C",
+        "=$C${row[top]}*{road[share]}",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "D",
+        "Nos."
+       ],
+       [
+        "E",
+        "sqm"
+       ],
+       [
+        "F",
+        "{sec[area]}",
+        {
+         "fill": "yellow"
+        }
+       ],
+       [
+        "G",
+        "=C{r}*F{r}",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "H",
+        "{road[re]}",
+        {
+         "fill": "yellow",
+         "when": "road[re_in]"
+        }
+       ],
+       [
+        "H",
+        "{road[re]}",
+        {
+         "when": "!road[re_in]"
+        }
+       ],
+       [
+        "I",
+        "=G{r}*H{r}",
+        {
+         "fmt": "#,##0.00"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "key": "tot",
+    "cells": [
+     [
+      "H",
+      "Total",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "I",
+      "=SUM(I{row[first]}:I{p})",
+      {
+       "fmt": "#,##0.00"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "lakh",
+    "cells": [
+     [
+      "H",
+      "Total (in lakhs)",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "I",
+      "=I{row[tot]}/100000",
+      {
+       "fmt": "#,##0.00"
+      }
+     ]
+    ]
+   }
+  ]
+ }
+}

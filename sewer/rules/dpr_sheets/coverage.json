@@ -1,0 +1,25 @@
+{
+ "_readme": "Sheet Coverage of the sewer DPR (spec.py). Context: PR (the Project sheet's cells), hc_count (the house connections proposed).",
+ "name": "Coverage",
+ "sheet": ["Sewer House Connections - Coverage Status of the City", 4],
+ "widths": {"A": 7, "B": 80, "C": 16, "D": 10},
+ "header": [4, ["S. No.", "Description", "Nos", "%"]],
+ "cells": [
+  ["A5", 1], ["B5", "Total No. of households as per the last census"], ["C5", "={PR[hh_census]}", {"fmt": "#,##0"}],
+  ["A6", 2], ["B6", "Total No. of households in the base year"], ["C6", "={PR[hh_base]}", {"fmt": "#,##0"}],
+  ["A7", 3], ["B7", "Households with sewer connections before AMRUT 1.0"], ["C7", "={PR[hh_before]}", {"fmt": "#,##0"}],
+  ["D7", "=IFERROR(C7/$C$6,0)", {"fmt": "0.00%"}],
+  ["A8", 4], ["B8", "No. of households having sewer connections sanctioned and completed under AMRUT 1.0"],
+  ["C8", "={PR[hh_amrut1]}", {"fmt": "#,##0"}], ["D8", "=IFERROR(C8/$C$6,0)", {"fmt": "0.00%"}],
+  ["A9", 5], ["B9", "No. of households having sewer connections already sanctioned under AMRUT 2.0"],
+  ["C9", "={PR[hh_amrut2]}", {"fmt": "#,##0"}], ["D9", "=IFERROR(C9/$C$6,0)", {"fmt": "0.00%"}],
+  ["A10", 6], ["B10", "No. of sewer connections proposed in this DPR"], ["C10", "={hc_count}", {"fmt": "#,##0"}],
+  ["D10", "=IFERROR(C10/$C$6,0)", {"fmt": "0.00%"}],
+  ["A11", 7], ["B11", "Households with sewer connections after execution of the AMRUT projects (S.No. 3+4+5+6)"],
+  ["C11", "=SUM(C7:C10)", {"fmt": "#,##0"}], ["D11", "=IFERROR(C11/$C$6,0)", {"fmt": "0.00%"}],
+  ["A12", 8], ["B12", "Remaining households without sewer connections after execution of the AMRUT projects"],
+  ["C12", "=C6-C11", {"fmt": "#,##0"}], ["D12", "=IFERROR(C12/$C$6,0)", {"fmt": "0.00%"}],
+  ["B14", "Figures of the city: sheet Project (yellow).", {"font": "italic"}]
+ ],
+ "box": ["A4:D12"]
+}

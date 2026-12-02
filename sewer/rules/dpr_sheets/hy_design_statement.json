@@ -1,0 +1,265 @@
+{
+ "_readme": "Sheet HY DESIGN STATEMENT_<k> (the hydraulic design of a zone) of the sewer DPR (spec.py). Context: k, zone, note (row 3), rows ([24 values of a sewer, the formula columns None]).",
+ "name": "HY DESIGN STATEMENT_{k}",
+ "sheet": [
+  "STATEMENT FOR HYDRAULIC DESIGN - Zone {k} (outfall {zone})",
+  24
+ ],
+ "widths": {
+  "A": 11,
+  "B": 11,
+  "C": 11,
+  "D": 11,
+  "E": 11,
+  "F": 10,
+  "G": 10,
+  "H": 8,
+  "I": 9,
+  "J": 9,
+  "K": 9,
+  "L": 18,
+  "M": 8,
+  "N": 9,
+  "O": 11,
+  "P": 13,
+  "Q": 14,
+  "R": 10,
+  "S": 9,
+  "T": 9,
+  "U": 9,
+  "V": 9,
+  "W": 10,
+  "X": 80
+ },
+ "header": [
+  5,
+  [
+   "Label",
+   "Start Node",
+   "Stop Node",
+   "Elevation Ground (Start) (m)",
+   "Elevation Ground (Stop) (m)",
+   "Invert (Start) (m)",
+   "Invert (Stop) (m)",
+   "Diff",
+   "Length (m)",
+   "ID Diameter (mm)",
+   "Diameter (mm)",
+   "Material",
+   "Manning's n",
+   "Slope (1/S)",
+   "Population (Souls)",
+   "Flow (L/day)",
+   "Capacity (Full Flow) (L/day)",
+   "Flow / Capacity (Design) (%)",
+   "Depth/Rise (%)",
+   "Velocity (m/s)",
+   "Depth of Cut U/S (m)",
+   "Depth of Cut D/S (m)",
+   "Average Conduit Depth (m)",
+   "Remarks"
+  ]
+ ],
+ "cells": [
+  [
+   "A3",
+   "{note}",
+   {
+    "align": "wrap"
+   }
+  ]
+ ],
+ "repeat": [
+  {
+   "items": "rows",
+   "row": 6,
+   "cells": [
+    [
+     "A",
+     "{item[0]}",
+     {
+      "border": "box"
+     }
+    ],
+    [
+     "B",
+     "{item[1]}",
+     {
+      "border": "box"
+     }
+    ],
+    [
+     "C",
+     "{item[2]}",
+     {
+      "border": "box"
+     }
+    ],
+    [
+     "D",
+     "{item[3]}",
+     {
+      "border": "box",
+      "fmt": "0.000"
+     }
+    ],
+    [
+     "E",
+     "{item[4]}",
+     {
+      "border": "box",
+      "fmt": "0.000"
+     }
+    ],
+    [
+     "F",
+     "{item[5]}",
+     {
+      "border": "box",
+      "fmt": "0.000"
+     }
+    ],
+    [
+     "G",
+     "{item[6]}",
+     {
+      "border": "box",
+      "fmt": "0.000"
+     }
+    ],
+    [
+     "H",
+     "=F{r}-G{r}",
+     {
+      "border": "box",
+      "fmt": "0.000"
+     }
+    ],
+    [
+     "I",
+     "{item[8]}",
+     {
+      "border": "box",
+      "fmt": "0.00"
+     }
+    ],
+    [
+     "J",
+     "{item[9]}",
+     {
+      "border": "box"
+     }
+    ],
+    [
+     "K",
+     "{item[10]}",
+     {
+      "border": "box"
+     }
+    ],
+    [
+     "L",
+     "{item[11]}",
+     {
+      "border": "box"
+     }
+    ],
+    [
+     "M",
+     "{item[12]}",
+     {
+      "border": "box"
+     }
+    ],
+    [
+     "N",
+     "{item[13]}",
+     {
+      "border": "box"
+     }
+    ],
+    [
+     "O",
+     "{item[14]}",
+     {
+      "border": "box"
+     }
+    ],
+    [
+     "P",
+     "{item[15]}",
+     {
+      "border": "box"
+     }
+    ],
+    [
+     "Q",
+     "{item[16]}",
+     {
+      "border": "box"
+     }
+    ],
+    [
+     "R",
+     "=IF(Q{r}>0,P{r}/Q{r}*100,0)",
+     {
+      "border": "box",
+      "fmt": "0.0"
+     }
+    ],
+    [
+     "S",
+     "{item[18]}",
+     {
+      "border": "box"
+     }
+    ],
+    [
+     "T",
+     "{item[19]}",
+     {
+      "border": "box"
+     }
+    ],
+    [
+     "U",
+     "=D{r}-F{r}",
+     {
+      "border": "box",
+      "fmt": "0.00"
+     }
+    ],
+    [
+     "V",
+     "=E{r}-G{r}",
+     {
+      "border": "box",
+      "fmt": "0.00"
+     }
+    ],
+    [
+     "W",
+     "=(U{r}+V{r})/2",
+     {
+      "border": "box",
+      "fmt": "0.00"
+     }
+    ],
+    [
+     "X",
+     "{item[23]}",
+     {
+      "border": "box"
+     }
+    ]
+   ]
+  }
+ ],
+ "merge": [
+  "A3:X3"
+ ],
+ "heights": {
+  "3": 30
+ },
+ "freeze": "D6"
+}

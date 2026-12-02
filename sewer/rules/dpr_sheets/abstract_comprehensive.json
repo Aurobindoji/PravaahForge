@@ -1,0 +1,269 @@
+{
+ "_readme": "Sheet Abstract comprehensive of the sewer DPR (spec.py). Context: civil ([[name, qty, amount]] - sewer network, house connections, SPS, rising main), em_title, em ([[name, cell]]), power. Gives row: em_first, tb (Total B), ab (A+B), pw.",
+ "name": "Abstract comprehensive",
+ "sheet": [
+  "Abstract Cost - Comprehensive",
+  4
+ ],
+ "widths": {
+  "A": 7,
+  "B": 56,
+  "C": 18,
+  "D": 18
+ },
+ "header": [
+  3,
+  [
+   "Sl. No.",
+   "Items",
+   "Qty",
+   "Amount (Rs. Lac)"
+  ]
+ ],
+ "cells": [
+  [
+   "A4",
+   "A",
+   {
+    "font": "bold"
+   }
+  ],
+  [
+   "B4",
+   "Civil Works",
+   {
+    "font": "bold"
+   }
+  ],
+  [
+   "A5",
+   1
+  ],
+  [
+   "B5",
+   "{civil[0][0]}"
+  ],
+  [
+   "C5",
+   "{civil[0][1]}"
+  ],
+  [
+   "D5",
+   "{civil[0][2]}",
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "A6",
+   2
+  ],
+  [
+   "B6",
+   "{civil[1][0]}"
+  ],
+  [
+   "C6",
+   "{civil[1][1]}"
+  ],
+  [
+   "D6",
+   "{civil[1][2]}",
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "A7",
+   3
+  ],
+  [
+   "B7",
+   "{civil[2][0]}"
+  ],
+  [
+   "C7",
+   "{civil[2][1]}"
+  ],
+  [
+   "D7",
+   "{civil[2][2]}",
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "A8",
+   4
+  ],
+  [
+   "B8",
+   "{civil[3][0]}"
+  ],
+  [
+   "C8",
+   "{civil[3][1]}"
+  ],
+  [
+   "D8",
+   "{civil[3][2]}",
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "B9",
+   "Total (A)",
+   {
+    "font": "bold"
+   }
+  ],
+  [
+   "D9",
+   "=SUM(D5:D8)",
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "A10",
+   "B",
+   {
+    "font": "bold"
+   }
+  ],
+  [
+   "B10",
+   "{em_title}",
+   {
+    "font": "bold"
+   }
+  ]
+ ],
+ "flow": {
+  "row": 11,
+  "items": [
+   {
+    "each": "em",
+    "key": "em",
+    "cells": [
+     [
+      "A",
+      "{n}"
+     ],
+     [
+      "B",
+      "{item[0]}"
+     ],
+     [
+      "C",
+      "1 Job"
+     ],
+     [
+      "D",
+      "={item[1]}",
+      {
+       "fmt": "#,##0.00"
+      }
+     ]
+    ]
+   },
+   {
+    "when": "!em",
+    "cells": [
+     [
+      "B",
+      "no pumping station in this design"
+     ],
+     [
+      "D",
+      0
+     ]
+    ]
+   },
+   {
+    "key": "tb",
+    "cells": [
+     [
+      "B",
+      "Total (B)",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "D",
+      "=SUM(D11:D{p})",
+      {
+       "fmt": "#,##0.00"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "ab",
+    "cells": [
+     [
+      "B",
+      "Total (A+B)",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "D",
+      "=D9+D{row[tb]}",
+      {
+       "fmt": "#,##0.00"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "pw",
+    "cells": [
+     [
+      "A",
+      "C",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "B",
+      "Power Connection Charges for SPS"
+     ],
+     [
+      "D",
+      "{power}",
+      {
+       "fmt": "#,##0.00"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "abc",
+    "cells": [
+     [
+      "B",
+      "Total (A+B+C)",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "D",
+      "=D{row[ab]}+D{row[pw]}",
+      {
+       "fmt": "#,##0.00"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ "box": [
+  "A3:D{row[abc]}"
+ ]
+}

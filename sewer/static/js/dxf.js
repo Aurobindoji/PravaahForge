@@ -1,0 +1,380 @@
+// A DXF drawing -> its sewer network, and its corrections: pick the file, tick the layers, read the network, repair, undo,
+// and the tools - a manhole's GL / name / outfall, move, connect, merge, split, delete, shift the whole network, GLs from
+// the drawing's labels. Everything the page shows goes through html`` (escaped).
+/* global L */
+import { get, post } from "./api.js";
+import { html, render } from "./html.js";
+import { onLang, t } from "./i18n.js";
+import { goTo, map, mapMode, showNet } from "./map.js";
+import { clear as clearKml } from "./drawkml.js";
+import { loadProject } from "./tools.js";
+
+const $ = id => document.getElementById(id);
+let dxfPath = "", layers = null, netName = "";
+
+function status(msg, cls = "") {
+  const s = $("status");
+  s.textContent = msg;
+  s.className = "status " + cls;
+}
+
+function laysOf(kind) {
+  return [...document.querySelectorAll(`#laybox input[data-k="${kind}"]:checked`)].map(i => i.value);
+}
+
+let lastLayers = null;
+function layerTable(r) {
+  lastLayers = r;
+  const rows = r.layers.filter(l => l.line_m > 0 || l.texts > 0 || l.blocks > 0 || l.circles > 0);
+  const tick = (kind, lay, on) => html`<input type="checkbox" data-k="${kind}" value="${lay}"${on ? html` checked` : ""}>`;
+  render($("laybox"), html`<table class="lay">
+    <tr><th>${t("layer")}</th><th>m</th><th>${t("pipe")}</th><th>${t("mh")}</th><th>${t("level")}</th></tr>
+    ${rows.map(l => html`<tr><td>${l.layer}</td><td>${Math.round(l.line_m || 0)}</td>
+      <td>${l.line_m > 0 ? tick("pipe", l.layer, r.guess.pipe.includes(l.layer)) : ""}</td>
+      <td>${tick("mh", l.layer, r.guess.mh.includes(l.layer))}</td>
+      <td>${l.levels ? tick("gl", l.layer, (r.guess.level || []).includes(l.layer)) : ""}</td></tr>`)}
+  </table>`);
+}
+
+function showSummary(d) {
+  const s = d.summary;
+  render($("netsum"), html`<table class="sum">
+    <tr><td>${t("manholes")}</td><td>${s.manholes}</td></tr>
+    <tr><td>${t("sewers")}</td><td>${s.conduits}</td></tr>
+    <tr><td>${t("length")}</td><td>${(s.length / 1000).toFixed(2)} km</td></tr>
+    <tr><td>${t("parts")}</td><td>${s.parts}</td></tr>
+    <tr><td>${t("outfall")}</td><td>${s.outfalls.join(", ") || "-"}</td></tr>
+    <tr><td>${t("nogl")}</td><td>${s.no_gl}</td></tr>
+  </table>`);
+  const open = (d.issues || []).filter(i => !i[6]);
+  render($("issues"), html`<div class="hint">${t("problems")}: ${open.length}</div>
+    <ul class="issues">${open.slice(0, 200).map((i, k) => html`<li data-k="${k}">${i[1]}: <b>${i[2]}</b>
+      <button class="small rv" data-k="${k}" title="${t("nt_review")}">✓</button></li>`)}</ul>`);
+  $("issues").querySelectorAll("li").forEach(li => {
+    const i = open[Number(li.dataset.k)];
+    li.onclick = () => { if (i[3] != null) goTo([i[3], i[4]]); };
+  });
+  $("issues").querySelectorAll("button.rv").forEach(b => {
+    b.onclick = e => { e.stopPropagation(); edit([{ op: "review", key: open[Number(b.dataset.k)][0], ok: true }]); };
+  });
+}
+
+function draw(d, fit) {
+  netName = d.name;
+  NET = d;
+  $("netbox").hidden = false;
+  $("netundo").disabled = !d.summary.undo;
+  showNet(d, onNode, fit, onPipe);
+  showSummary(d);
+  $("netlabels").disabled = !d.label_levels;
+  $("netsug").disabled = !Object.keys(d.suggest || {}).length;
+  render($("netlabels"), html`${t("nt_labels")} (${d.label_levels || 0})`);
+  render($("netsug"), html`${t("nt_sug")} (${Object.keys(d.suggest || {}).length})`);
+  prefixFill();
+}
+
+// ---- names: the main prefix of the manholes / sewers, shown and changed at once (the numbers stay)
+function mainPrefix(labels) {
+  const c = {};
+  for (const x of labels) {
+    const m = /^([A-Za-z]+[-_ /]?)\d/.exec(String(x)) || /^(.*?)(\d+)$/.exec(String(x));
+    if (m && m[1]) c[m[1]] = (c[m[1]] || 0) + 1;
+  }
+  return Object.keys(c).sort((a, b) => c[b] - c[a])[0] || "";
+}
+const nodeLabels = () => Object.keys(NET.nodes || {});
+const pipeLabels = () => (NET.conduits || []).map(c => c.label);
+function prefixFill() {
+  for (const [id, v] of [["rnpre", mainPrefix(nodeLabels())], ["rppre", mainPrefix(pipeLabels())]]) {
+    const el = $(id);
+    el.dataset.cur = v;
+    if (document.activeElement !== el) el.value = v;
+  }
+}
+
+$("rnbtn").onclick = () => {
+  const ops = [], say = [];
+  for (const [id, kind, labels, what] of [["rnpre", "node", nodeLabels(), t("manholes")], ["rppre", "pipe", pipeLabels(), t("sewers")]]) {
+    const from = $(id).dataset.cur || "", to = $(id).value.trim();
+    if (!from || !to || to === from) continue;
+    const n = labels.filter(x => x.startsWith(from) && /\d/.test(x.charAt(from.length))).length;
+    ops.push({ op: "rename_prefix", kind, from, to });
+    say.push(`${n} ${what}: ${from}… → ${to}…`);
+  }
+  if (!ops.length) return status(t("rnnone"));
+  if (confirm(t("rnq").replace("{list}", say.join("\n")))) edit(ops);
+};
+
+async function edit(ops, msg) {
+  const r = await post("/api/net_edit", { name: netName, ops });
+  if (!r.ok) return status(r.log, "err");
+  draw(await get("/api/net", { name: netName }), false);
+  status(msg || t("ok"), "ok");
+}
+
+// ---- the tools: a mode at a time; the first click (a junction / a place) waits for the second
+let NET = null, mode = "select", first = null, pick = null;
+const MODES = ["select", "move", "connect", "merge", "split", "place"];
+
+function setMode(m) {
+  mode = m;
+  first = null;
+  if (pick) { map.removeLayer(pick); pick = null; }
+  document.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("primary", b.dataset.mode === m));
+  map.getContainer().style.cursor = m === "select" ? "" : "crosshair";
+  render($("nethint"), html`${t("nm_" + m)}`);
+}
+
+function mark(latlng) {
+  if (pick) map.removeLayer(pick);
+  pick = L.circleMarker(latlng, { radius: 10, color: "#ff6f00", weight: 3, fill: false }).addTo(map);
+}
+
+function onNode(name, n) {
+  if (mode === "select") return nodeForm(name, n);
+  if (mode === "move") { first = { mh: name }; mark(n.latlng); render($("nethint"), html`${name}: ${t("nm_move2")}`); return; }
+  if (mode === "connect" || mode === "merge") {
+    if (!first) { first = { mh: name }; mark(n.latlng); render($("nethint"), html`${name}: ${t("nm_" + mode + "2")}`); return; }
+    if (first.mh === name) return;
+    const ops = mode === "connect" ? [{ op: "connect", a: first.mh, b: name }] : [{ op: "merge", keep: first.mh, drop: name }];
+    const msg = mode === "connect" ? `${first.mh} - ${name}` : `${name} → ${first.mh}`;
+    setMode(mode);
+    edit(ops, msg);
+  }
+}
+
+// the junction nearest a click within NEAR_PX on the screen (a junction's dot is small: a click beside it counts)
+const NEAR_PX = 20;
+function nearNode(latlng) {
+  const p = map.latLngToContainerPoint(latlng);
+  let best = null, bd = NEAR_PX;
+  for (const [name, n] of Object.entries(NET.nodes || {})) {
+    if (!n.latlng) continue;
+    const q = map.latLngToContainerPoint(n.latlng), d = Math.hypot(p.x - q.x, p.y - q.y);
+    if (d <= bd) { bd = d; best = [name, n]; }
+  }
+  return best;
+}
+
+function onPipe(c, latlng) {
+  if (["move", "connect", "merge"].includes(mode) && !(mode === "move" && first)) {
+    const nn = nearNode(latlng);
+    if (nn) onNode(nn[0], nn[1]);
+    return;
+  }
+  if (mode === "split") { edit([{ op: "split", id: c.id, latlng: [latlng.lat, latlng.lng] }], `${c.label} ✂`); return; }
+  if (mode === "select") pipeForm(c, latlng);
+}
+
+map.on("click", e => {
+  if (!NET || $("netbox").hidden || mapMode.drawing) return;
+  if (["select", "connect", "merge"].includes(mode) || (mode === "move" && !first)) {   // a click beside a dot / under a problem's ring
+    const nn = nearNode(e.latlng);
+    if (nn) onNode(nn[0], nn[1]);
+    return;
+  }
+  if (mode === "move" && first) {
+    const mh = first.mh;
+    setMode("move");
+    edit([{ op: "move", mh, latlng: [e.latlng.lat, e.latlng.lng] }], `${mh} ✥`);
+  } else if (mode === "place") {
+    if (!first) { first = { at: e.latlng }; mark(e.latlng); render($("nethint"), html`${t("nm_place2")}`); return; }
+    const frm = first.at;
+    setMode("select");
+    post("/api/net_place", { name: netName, from: [frm.lat, frm.lng], to: [e.latlng.lat, e.latlng.lng] }).then(r => {
+      if (!r.ok) return status(r.log, "err");
+      draw(r, true);
+      status(t("ok"), "ok");
+    });
+  }
+});
+
+document.addEventListener("keydown", e => { if (e.key === "Escape" && mode !== "select") setMode("select"); });
+
+function nodeForm(name, n) {
+  const box = document.createElement("div");
+  render(box, html`<b>${name}</b> <span class="hint">${n.src || ""}</span>
+    <div class="row"><label>${t("setgl")}</label><input type="number" step="0.01" class="gl" value="${n.gl ?? ""}"></div>
+    <div class="row"><label>${t("rename")}</label><input type="text" class="nm" value="${name}"></div>
+    <div class="row"><label><input type="checkbox" class="out"${n.out ? html` checked` : ""}> ${t("outfall")}</label></div>
+    ${NET.suggest && NET.suggest[name] ? html`<div class="hint">${t("nt_sugone")}: ${NET.suggest[name][0]}${NET.suggest[name][2] != null ? ", GL " + NET.suggest[name][2] : ""}
+      <button class="small sug">${t("ok")}</button></div>` : ""}
+    <div class="row"><button class="primary go">${t("ok")}</button><button class="small del">✕ ${t("nt_delmh")}</button></div>`);
+  const pop = L.popup().setLatLng(n.latlng).setContent(box).openOn(map);
+  box.querySelector(".go").onclick = () => {
+    const ops = [];
+    const gl = box.querySelector(".gl").value.trim();
+    if (gl !== "" && Number(gl) !== n.gl) ops.push({ op: "set_gl", mh: name, gl: Number(gl) });
+    const nm = box.querySelector(".nm").value.trim();
+    if (nm && nm !== name) ops.push({ op: "rename", mh: name, to: nm });
+    if (box.querySelector(".out").checked !== !!n.out) ops.push({ op: "outfall", mh: name, on: box.querySelector(".out").checked });
+    map.closePopup(pop);
+    if (ops.length) edit(ops);
+  };
+  box.querySelector(".del").onclick = () => {
+    map.closePopup(pop);
+    if (confirm(`${name}: ${t("nt_delmhq")}`)) edit([{ op: "delete_mh", mh: name }], `${name} ✕`);
+  };
+  if (box.querySelector(".sug")) box.querySelector(".sug").onclick = () => { map.closePopup(pop); edit([{ op: "apply_suggestions", mh: name }]); };
+}
+
+function pipeForm(c, latlng) {
+  const box = document.createElement("div");
+  render(box, html`<b>${c.label}</b> <span class="hint">${c.from} → ${c.to}, ${c.len} m</span>
+    <div class="row"><button class="small split">✂ ${t("nt_split")}</button>
+      <button class="small del">✕ ${t("nt_delpipe")}</button></div>`);
+  const pop = L.popup().setLatLng(latlng).setContent(box).openOn(map);
+  box.querySelector(".split").onclick = () => { map.closePopup(pop); edit([{ op: "split", id: c.id, latlng: [latlng.lat, latlng.lng] }], `${c.label} ✂`); };
+  box.querySelector(".del").onclick = () => { map.closePopup(pop); if (confirm(`${c.label}: ${t("nt_delpipeq")}`)) edit([{ op: "delete_conduit", id: c.id }], `${c.label} ✕`); };
+}
+
+document.querySelectorAll("[data-mode]").forEach(b => { b.onclick = () => setMode(b.dataset.mode); });
+$("netlabels").onclick = () => edit([{ op: "gl_from_labels" }]);
+$("netsug").onclick = () => { if (confirm(t("nt_sugq"))) edit([{ op: "apply_suggestions" }]); };
+void MODES;
+
+$("dxffile").onchange = async e => {
+  const f = e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  status(`${f.name}: ${t("sending")}`);
+  const token = (document.querySelector('meta[name="app-token"]') || {}).content || "";
+  const r = await fetch("/api/dxf_upload?file=" + encodeURIComponent(f.name),
+    { method: "POST", headers: { "Content-Type": "application/octet-stream", "X-App-Token": token }, body: f })
+    .then(x => x.json()).catch(err => ({ ok: false, log: String(err) }));
+  if (!r.ok) return status(r.log, "err");
+  dxfPath = r.path;
+  status(t("reading"));
+  layers = await post("/api/dxf_layers", { path: dxfPath });
+  if (!layers.ok) return status(layers.log, "err");
+  // the drawing's own name (not that of another project open before - its DXF would replace it)
+  const cur = $("pname").value.trim();
+  const isProject = [...$("plist").options].some(o => o.value && o.value.toLowerCase() === cur.toLowerCase());
+  if (!cur || (isProject && cur !== netName)) $("pname").value = layers.name;
+  layerTable(layers);
+  $("dxfbox").hidden = false;
+  status(f.name, "ok");
+};
+
+// ---- where the GL comes from: every layer with decimal texts (how many, how many are their sewers' lengths, their
+// range, how many manholes have one near) and the lines' Z - the best ticked; the user confirms (or takes another,
+// two, or none) and only then is the network read. Z ticked: Z first ("first"); only layers: the texts first, Z where
+// there is none and it agrees ("auto"); nothing: no GL from the drawing ("off" and no level layer)
+const NO_GL = ["(no GL layer)"];         // a layer no drawing has: no level layer guessed by itself
+const f2 = v => (v == null ? "-" : Number(v).toFixed(2));
+async function glChoice(go) {
+  $("glbox").hidden = true;
+  if (!laysOf("pipe").length) return go(laysOf("gl"), "auto");          // the import says what is missing
+  status(t("glfind"));
+  const r = await post("/api/dxf_gl_options", { path: dxfPath, pipe_layers: laysOf("pipe"), mh_layers: laysOf("mh") });
+  if (!r.ok) return status(r.log, "err");
+  status("");
+  if (!r.options.length && !r.z.junctions) return go(NO_GL, "off");      // nothing to choose
+  const ticked = laysOf("gl"), on = l => (ticked.length ? ticked.includes(l) : r.guess.includes(l));
+  const z = r.z, few = z.distinct < Math.max(5, 0.1 * z.junctions);
+  render($("glbox"), html`<div class="box"><b>${t("glhead")}</b><div class="hint">${t("glhint")}</div>
+    <table class="lay"><tr><th></th><th>${t("layer")}</th><th>${t("gltexts")}</th><th title="${t("gllenstip")}">${t("gllens")}</th>
+      <th>${t("glrange")}</th><th title="${t("glneartip")}">${t("glnear")}</th><th>${t("glsamples")}</th></tr>
+    ${r.options.map(o => html`<tr><td><input type="checkbox" data-gl="${o.layer}"${on(o.layer) ? html` checked` : ""}></td>
+      <td>${o.layer}${o.level_like ? "" : html` <span class="hint">(${t("glnotlike")})</span>`}</td><td>${o.texts}</td>
+      <td>${o.lengths ? html`<span class="warn">⚠ ${o.lengths}</span>` : "-"}</td>
+      <td>${o.min == null ? "-" : `${f2(o.min)} - ${f2(o.max)} (${f2(o.median)})`}</td><td>${o.near} / ${r.junctions}</td>
+      <td>${o.samples.slice(0, 3).map(s => html`<code>${s}</code> `)}</td></tr>`)}
+    ${z.junctions ? html`<tr><td><input type="checkbox" id="glz"${r.z_guess ? html` checked` : ""}></td>
+      <td>${t("glz")}${z.ground_like ? "" : html` <span class="hint">(${t("glnotlike")})</span>`}</td><td>-</td><td>-</td>
+      <td>${f2(z.min)} - ${f2(z.max)} (${f2(z.median)})</td><td>${z.junctions} / ${r.junctions}</td>
+      <td>${t("glzdistinct").replace("{n}", z.distinct)}${few ? html` <span class="warn">⚠ ${t("glzfew")}</span>` : ""}${z.text_diff != null
+        ? html`; ${t("glzdiff")} ${f2(z.text_diff)} m${z.text_diff > 1 ? html` <span class="warn">⚠</span>` : ""}` : ""}</td></tr>` : ""}
+    </table>
+    <div class="row"><button id="glok" class="primary">${t("glok")}</button><button id="glcancel">${t("cancel")}</button></div>
+    <div class="hint">${t("glfoot")}</div></div>`);
+  $("glbox").hidden = false;
+  $("glbox").scrollIntoView({ block: "nearest" });
+  $("glcancel").onclick = () => { $("glbox").hidden = true; };
+  $("glok").onclick = () => {
+    const chosen = [...$("glbox").querySelectorAll("[data-gl]:checked")].map(i => i.dataset.gl);
+    document.querySelectorAll('#laybox input[data-k="gl"]').forEach(i => { i.checked = chosen.includes(i.value); });
+    const zOn = $("glz") && $("glz").checked;
+    $("glbox").hidden = true;
+    go(chosen.length ? chosen : NO_GL, zOn ? "first" : (chosen.length ? "auto" : "off"));
+  };
+}
+
+$("dxfimport").onclick = async () => {
+  if (!dxfPath) return;
+  const name = $("pname").value.trim() || layers.name;
+  const taken = [...$("plist").options].some(o => o.value && o.value.toLowerCase() === name.toLowerCase());
+  if (taken && name !== netName && !confirm(t("dxf_replace").replace("{name}", name))) return;
+  glChoice((levelLayers, zMode) => importNet(name, levelLayers, zMode));
+};
+
+async function importNet(name, levelLayers, zMode) {
+  status(t("reading"));
+  $("dxfimport").disabled = true;
+  try {
+    const r = await post("/api/dxf_import", { name, path: dxfPath,
+      pipe_layers: laysOf("pipe"), mh_layers: laysOf("mh"), level_layers: levelLayers, z_mode: zMode, epsg: $("epsg").value,
+      node_prefix: $("dnpre").value.trim(), pipe_prefix: $("dppre").value.trim() });
+    if (!r.ok && !r.summary) return status(r.log, "err");
+    $("pname").value = r.name;
+    loadProject(r.name, await get("/api/lists", { name: r.name }));      // a replaced layout's drawing went with it
+    clearKml();
+    draw(r, true);
+    status(`${t("manholes")} ${r.summary.manholes}, ${t("sewers")} ${r.summary.conduits}`, "ok");
+  } finally { $("dxfimport").disabled = false; }
+}
+
+// a survey drawing's roads as the map's own layout (as the water copy, 17-Nov-2026): the layers ticked as Pipe are the
+// road centrelines, those ticked as GL the levels (none: the drawing's own level layers and survey points); they come
+// onto the map as a KML drawing (roads + GL points) - main.js opens it; the layout is then made as for a KML
+$("dxfroads").onclick = async () => {
+  if (!dxfPath) return;
+  if (!laysOf("pipe").length) return status(t("dxfroadsnone"), "err");
+  if ($("epsg").value === "local") return status(t("dxfroadslocal"), "err");
+  status(t("reading"));
+  $("dxfroads").disabled = true;
+  try {
+    const r = await post("/api/dxf_roads", { path: dxfPath, road_layers: laysOf("pipe"), level_layers: laysOf("gl"),
+      epsg: $("epsg").value });
+    if (!r.ok) return status(r.log, "err");
+    $("dxfbox").hidden = true;
+    $("netbox").hidden = true;                    // a DXF network open before: its tools go, the roads become the layout
+    document.dispatchEvent(new CustomEvent("roads-kml", { detail: { kml: r.kml, name: `${layers.name || "roads"}_roads`,
+      roads: r.roads, spots: r.spots, far: r.far } }));
+  } finally { $("dxfroads").disabled = false; }
+};
+
+$("netrepair").onclick = async () => {
+  const r = await post("/api/net_repair", { name: netName });
+  if (!r.ok && !r.summary) return status(r.log, "err");
+  draw(r, false);
+  status(r.log, "ok");
+};
+
+$("netundo").onclick = async () => {
+  const r = await post("/api/net_undo", { name: netName });
+  if (!r.ok && !r.summary) return status(r.log, "err");
+  draw(r, false);
+};
+
+// a DXF project opened from the list
+export function openNet(d) {
+  clearKml();
+  setMode("select");
+  draw(d, true);
+}
+
+// a language switch: the layer table (its ticks as they are now), the network's summary and buttons drawn again
+onLang(() => {
+  if (lastLayers && !$("laybox").hidden) {
+    const ticked = {};
+    for (const k of ["pipe", "mh", "gl"]) ticked[k] = laysOf(k);
+    layerTable(lastLayers);
+    $("laybox").querySelectorAll("input[data-k]").forEach(i => { i.checked = (ticked[i.dataset.k] || []).includes(i.value); });
+  }
+  if (NET) {
+    showSummary(NET);
+    render($("netlabels"), html`${t("nt_labels")} (${NET.label_levels || 0})`);
+    render($("netsug"), html`${t("nt_sug")} (${Object.keys(NET.suggest || {}).length})`);
+  }
+});

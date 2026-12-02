@@ -1,0 +1,270 @@
+{
+ "_readme": "Sheet BOQ (the estimate of the sewer network) of the sewer DPR (spec.py). Context: lines ([a title {title, sno?, text} or a priced line {line, code, text, unit, qty, rate (a formula may hold {r}), src, qty_in / qty_plain, rate_in / rate_plain, _amount, _key}]), util_sno, util_share, lah. Gives row: sub, util, total and the lines' _key rows.",
+ "name": "BOQ",
+ "sheet": [
+  "Estimate for Sewer Network",
+  8
+ ],
+ "widths": {
+  "A": 6,
+  "B": 12,
+  "C": 70,
+  "D": 7,
+  "E": 13,
+  "F": 12,
+  "G": 16,
+  "H": 34
+ },
+ "header": [
+  3,
+  [
+   "S. No.",
+   "SOR Ref.",
+   "Item of Work",
+   "Unit",
+   "Quantity",
+   "Rate (Rs.)",
+   "Amount (Rs.)",
+   "Rate from"
+  ]
+ ],
+ "cells": [
+  [
+   "A4",
+   1,
+   {
+    "align": "center"
+   }
+  ],
+  [
+   "B4",
+   2,
+   {
+    "align": "center"
+   }
+  ],
+  [
+   "C4",
+   3,
+   {
+    "align": "center"
+   }
+  ],
+  [
+   "D4",
+   4,
+   {
+    "align": "center"
+   }
+  ],
+  [
+   "E4",
+   5,
+   {
+    "align": "center"
+   }
+  ],
+  [
+   "F4",
+   6,
+   {
+    "align": "center"
+   }
+  ],
+  [
+   "G4",
+   7,
+   {
+    "align": "center"
+   }
+  ]
+ ],
+ "flow": {
+  "row": 5,
+  "items": [
+   {
+    "each": "lines",
+    "cells": [
+     [
+      "A",
+      "{item[sno]}",
+      {
+       "when": "item[title]"
+      }
+     ],
+     [
+      "C",
+      "{item[text]}",
+      {
+       "align": "wrap",
+       "when": "item[title]"
+      }
+     ],
+     [
+      "B",
+      "{item[code]}",
+      {
+       "when": "item[line]"
+      }
+     ],
+     [
+      "C",
+      "{item[text]}",
+      {
+       "align": "wrap",
+       "when": "item[line]"
+      }
+     ],
+     [
+      "D",
+      "{item[unit]}",
+      {
+       "when": "item[line]"
+      }
+     ],
+     [
+      "E",
+      "{item[qty]}",
+      {
+       "fmt": "0.00",
+       "fill": "yellow",
+       "when": "item[qty_in]"
+      }
+     ],
+     [
+      "E",
+      "{item[qty]}",
+      {
+       "fmt": "0.00",
+       "when": "item[qty_plain]"
+      }
+     ],
+     [
+      "F",
+      "{item[rate]!t}",
+      {
+       "fmt": "0.00",
+       "fill": "yellow",
+       "when": "item[rate_in]"
+      }
+     ],
+     [
+      "F",
+      "{item[rate]!t}",
+      {
+       "fmt": "0.00",
+       "when": "item[rate_plain]"
+      }
+     ],
+     [
+      "G",
+      "=E{r}*F{r}",
+      {
+       "fmt": "#,##0.00",
+       "when": "item[line]"
+      }
+     ],
+     [
+      "H",
+      "{item[src]}",
+      {
+       "when": "item[line]"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "sub",
+    "cells": [
+     [
+      "C",
+      "Sub Total",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "G",
+      "={lists[amounts]:join:+:G{}}",
+      {
+       "fmt": "#,##0.00",
+       "font": "bold"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "util",
+    "cells": [
+     [
+      "A",
+      "{util_sno}"
+     ],
+     [
+      "C",
+      "Provision for shifting of electric and telephone cables, gas pipes etc. (share of the sub total)"
+     ],
+     [
+      "D",
+      "LS"
+     ],
+     [
+      "E",
+      "{util_share}",
+      {
+       "fill": "yellow",
+       "fmt": "0.00%"
+      }
+     ],
+     [
+      "G",
+      "=E{r}*G{row[sub]}",
+      {
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "H",
+      "{lah}"
+     ]
+    ]
+   },
+   {
+    "key": "total",
+    "advance": 2,
+    "cells": [
+     [
+      "C",
+      "TOTAL COST",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "G",
+      "=G{row[sub]}+G{p}",
+      {
+       "fmt": "#,##0.00",
+       "font": "bold"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "C",
+      "Rates: sewer_sor_rates.json (the finalised SOR 2025-26 rates) and the pipe catalog. Yellow = not in that file (Riverside DPR value or another SOR item) - to be confirmed, see column H.",
+      {
+       "font": "italic"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ "box": [
+  "A5:H{row[total]}"
+ ],
+ "freeze": "A5"
+}

@@ -1,0 +1,207 @@
+{
+ "_readme": "Sheet RECURRING EXP (Rs) of the sewer DPR (spec.py). Context: stage (the stages' names), st (the staff total row), elec (the SPS electricity by stage, Rs lakh; 0 without a pumping station).",
+ "name": "RECURRING EXP",
+ "sheet": [
+  "ANNUAL RECURRING EXPENDITURE ON MAINTENANCE (Rs.)",
+  5
+ ],
+ "widths": {
+  "A": 6,
+  "B": 52,
+  "C": 18,
+  "D": 18,
+  "E": 18
+ },
+ "header": [
+  4,
+  [
+   "S.N.",
+   "Particulars",
+   "{stage[0]}",
+   "{stage[1]}",
+   "{stage[2]}"
+  ]
+ ],
+ "cells": [
+  [
+   "A5",
+   1
+  ],
+  [
+   "B5",
+   "Expenditure on maintenance staff"
+  ],
+  [
+   "C5",
+   "='A.R. EXP ON M. STAFF'!E{st}",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "D5",
+   "='A.R. EXP ON M. STAFF'!H{st}",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "E5",
+   "='A.R. EXP ON M. STAFF'!K{st}",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "A6",
+   2
+  ],
+  [
+   "B6",
+   "Expenditure on chemicals"
+  ],
+  [
+   "C6",
+   0,
+   {
+    "fmt": "#,##0",
+    "fill": "yellow"
+   }
+  ],
+  [
+   "D6",
+   0,
+   {
+    "fmt": "#,##0",
+    "fill": "yellow"
+   }
+  ],
+  [
+   "E6",
+   0,
+   {
+    "fmt": "#,##0",
+    "fill": "yellow"
+   }
+  ],
+  [
+   "A7",
+   3
+  ],
+  [
+   "B7",
+   "Expenditure on electricity (pumping stations: sheet SPS O&M)"
+  ],
+  [
+   "C7",
+   "=({elec[0]})*100000",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "D7",
+   "=({elec[1]})*100000",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "E7",
+   "=({elec[2]})*100000",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "A8",
+   4
+  ],
+  [
+   "B8",
+   "Expenditure on annual maintenance and repair charges"
+  ],
+  [
+   "C8",
+   "='REPAIR WORKS'!E10",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "D8",
+   "='REPAIR WORKS'!G10",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "E8",
+   "='REPAIR WORKS'!I10",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "A9",
+   5
+  ],
+  [
+   "B9",
+   "Cess charges"
+  ],
+  [
+   "C9",
+   0,
+   {
+    "fmt": "#,##0",
+    "fill": "yellow"
+   }
+  ],
+  [
+   "D9",
+   0,
+   {
+    "fmt": "#,##0",
+    "fill": "yellow"
+   }
+  ],
+  [
+   "E9",
+   0,
+   {
+    "fmt": "#,##0",
+    "fill": "yellow"
+   }
+  ],
+  [
+   "B10",
+   "TOTAL",
+   {
+    "font": "bold"
+   }
+  ],
+  [
+   "C10",
+   "=SUM(C5:C9)",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "D10",
+   "=SUM(D5:D9)",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "E10",
+   "=SUM(E5:E9)",
+   {
+    "fmt": "#,##0"
+   }
+  ]
+ ],
+ "box_table": 4
+}

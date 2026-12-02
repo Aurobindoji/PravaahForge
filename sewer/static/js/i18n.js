@@ -1,0 +1,240 @@
+// The page's texts in Hindi and English; the language is remembered in this browser.
+
+const TEXTS = {
+  title: ["सीवर network design", "Sewer network design"],
+  lang: ["English", "हिंदी"],
+  project: ["Project", "Project"],
+  name: ["नाम", "Name"],
+  open: ["खोलें", "Open"],
+  openkml: ["KML / KMZ file खोलें…", "Open a KML / KMZ file…"],
+  layout: ["Layout", "Layout"],
+  gl: ["GL", "GL"],
+  glspots: ["Spot levels से", "From spot levels"],
+  glflat: ["समतल (एक मान)", "Flat (one value)"],
+  spacing: ["Manhole दूरी (m)", "Manhole spacing (m)"],
+  make: ["Layout बनाएँ", "Make layout"],
+  saved: ["— Saved projects —", "— Saved projects —"],
+  manholes: ["Manholes", "Manholes"],
+  sewers: ["Sewers", "Sewers"],
+  length: ["कुल लंबाई", "Total length"],
+  glsrc: ["GL", "GL"],
+  near: ["सबसे पास का manhole", "nearest manhole"],
+  making: ["Layout बन रहा है …", "Making the layout …"],
+  nokml: ["पहले KML खोलें या project चुनें", "Open a KML or choose a project first"],
+  opened: ["खोला", "Opened"],
+  drawn: ["सड़कें", "roads"],
+  dxf: ["DXF drawing", "DXF drawing"],
+  pickdxf: ["DXF file चुनें…", "Pick a DXF file…"],
+  local: ["Drawing के अपने coordinates", "the drawing's own coordinates"],
+  import: ["Network निकालें", "Read the network"],
+  repair: ["अपने-आप सुधार", "Repair"],
+  undo: ["पिछला बदलाव वापस", "Undo"],
+  sending: ["भेज रहे हैं …", "Sending …"],
+  reading: ["Drawing पढ़ रहे हैं …", "Reading the drawing …"],
+  layer: ["Layer", "Layer"],
+  prefix: ["नाम prefix", "Name prefix"],
+  prefixtip: ["इस network के manhole / sewer के नाम एक साथ नए prefix में (संख्या वही): जैसे N-468 → MH-468; Undo से एक बार में वापस", "This network's manhole / sewer names to a new prefix at once (the numbers stay): e.g. N-468 → MH-468; Undo takes it back at once"],
+  rnbtn: ["नाम बदलें", "Rename"],
+  rnnone: ["कोई prefix नहीं बदला", "no prefix changed"],
+  rnq: ["ये नाम बदलें?\n{list}\n\n(संख्या वही रहेगी; Undo से एक बार में वापस। Zoning / Design फिर चलाएँ।)", "Rename these?\n{list}\n\n(the numbers stay; Undo brings them back at once. Run Zoning / Design again.)"],
+  glfind: ["GL के विकल्प खोज रहे हैं …", "Looking for the GL layers …"],
+  glhead: ["GL कहाँ से? - चुनकर पक्का करें", "Where does the GL come from? - tick and confirm"],
+  glhint: ["इन layers में GL जैसे (दशमलव वाले) texts हैं। सबसे उपयुक्त पहले से चुनी है - देखकर पक्का करें, दूसरी चुनें, या कोई नहीं। जो text अपने sewer की लंबाई के बराबर है (sewer के बीच में लिखा), वह GL नहीं माना जाता।", "These layers have GL-like (decimal) texts. The most suitable one is ticked - check and confirm, take another, or none. A text equal to the length of its sewer (written along its middle) is no GL."],
+  gltexts: ["Texts", "Texts"],
+  gllens: ["लंबाई", "Lengths"],
+  gllenstip: ["sewer की लंबाई के बराबर - GL नहीं माने जाएँगे", "equal to the length of their sewer - not taken as GL"],
+  glrange: ["दायरा (median)", "range (median)"],
+  glnear: ["Manholes के पास", "near manholes"],
+  glneartip: ["10 m के भीतर इस layer का GL text", "a GL text of this layer within 10 m"],
+  glsamples: ["उदाहरण", "samples"],
+  glnotlike: ["GL जैसा नहीं", "not like GL"],
+  glz: ["Z (lines की ऊँचाई)", "Z (height of the lines)"],
+  glzdistinct: ["{n} अलग मान", "{n} different values"],
+  glzfew: ["बहुत कम - पूरी lines की elevation लगती है, ज़मीन नहीं", "too few - the elevation of whole lines, not the ground"],
+  glzdiff: ["texts से", "from the texts"],
+  glok: ["पक्का करें - network निकालें", "Confirm - read the network"],
+  cancel: ["रद्द", "Cancel"],
+  glfoot: ["Z चुनें तो GL पहले lines की Z से (texts वहाँ जहाँ Z नहीं); सिर्फ़ layer चुनें तो पहले texts से, और Z केवल वहाँ जहाँ text नहीं और Z texts से मेल खाए (1 m)। कुछ न चुनें तो GL drawing से नहीं - बाद में भरें या 'अपने-आप सुधार' sewers के साथ भरेगा।", "Z ticked: the GL from the lines' Z first (the texts where there is no Z); only layers ticked: from the texts first, Z only where there is no text and it agrees with them (1 m). Nothing ticked: no GL from the drawing - fill it later, or the repair fills it along the sewers."],
+  pipe: ["Pipe", "Pipe"],
+  mh: ["MH", "MH"],
+  level: ["GL", "GL"],
+  parts: ["हिस्से", "Parts"],
+  nogl: ["GL के बिना", "Without GL"],
+  problems: ["समस्याएँ", "Problems"],
+  outfall: ["Outfall", "Outfall"],
+  setgl: ["GL रखें", "Set GL"],
+  rename: ["नया नाम", "Rename"],
+  ok: ["ठीक", "OK"],
+  design: ["Zoning और design", "Zoning and design"],
+  stp: ["STP manhole", "STP manhole"],
+  catalog: ["Pipe catalog", "Pipe catalog"],
+  popbase: ["आधार वर्ष की आबादी", "Base year population"],
+  baseyear: ["आधार वर्ष", "Base year"],
+  lpcd: ["Sewage (lpcd)", "Sewage (lpcd)"],
+  startdepth: ["शुरुआती गहराई (m)", "Start depth (m)"],
+  zoning: ["Zoning options निकालें", "Zoning options"],
+  dodesign: ["चुने option का design", "Design the chosen option"],
+  zoningrun: ["Zoning चल रही है …", "Zoning …"],
+  designrun: ["Design चल रहा है …", "Designing …"],
+  option: ["Option", "Option"],
+  zones: ["Zones", "Zones"],
+  pumps: ["Pumping st.", "Pumping st."],
+  cost: ["लागत (₹ लाख)", "Cost (Rs lakh)"],
+  maxdepth: ["अधिकतम गहराई", "Max depth"],
+  files: ["Files", "Files"],
+  nonet: ["पहले Layout बनाएँ या DXF network निकालें", "Make a layout or read a DXF network first"],
+  opendpr: ["DPR (Excel) खोलें", "Open the DPR (Excel)"],
+  totalcost: ["कुल लागत (₹ लाख)", "Total cost (Rs lakh)"],
+  pipecost: ["Pipes की ख़रीद (₹ लाख)", "Pipe supply (Rs lakh)"],
+  approx: ["लगभग, option की", "approx., the option's"],
+  openfile: ["खोलें", "Open"],
+  dk_road: ["सड़क", "Road"],
+  dk_boundary: ["Project boundary", "Project boundary"],
+  dk_ward: ["वार्ड (आबादी)", "Ward (population)"],
+  dk_spot: ["Spot level", "Spot level"],
+  dk_stp: ["STP / outfall", "STP / outfall"],
+  dk_point: ["नामित बिंदु", "Named point"],
+  dk_changed: ["drawing बदली - Layout दोबारा बनाएँ", "drawing changed - make the layout again"],
+  dk_isb: ["यही project boundary है", "This is the project boundary"],
+  tf_name: ["नाम", "Name"],
+  tf_population: ["आबादी", "Population"],
+  tfedit: ["आकार बदलें", "Edit the shape"],
+  tfeditdone: ["आकार ठीक ✓", "Shape done ✓"],
+  tfdel: ["हटाएँ", "Delete"],
+  tfdone: ["ठीक", "Done"],
+  drawhint_point: ["नक्शे पर click करें।", "Click on the map."],
+  drawhint_line: ["खुली रेखा: click से बिंदु; आख़िरी बिंदु पर एक click (या Enter) से पूरी।", "An open line: click the points; one click on the last one (or Enter) finishes it."],
+  drawhint_polygon: ["Click से कोने; पहले कोने पर एक click (या Enter) से घेरा बंद।", "Click the corners; one click on the first one (or Enter) closes it."],
+  md_select: ["चुनें", "Select"],
+  md_move: ["✥ खिसकाएँ", "✥ Move"],
+  md_connect: ["＋ जोड़ें", "＋ Connect"],
+  md_merge: ["⇢ मिलाएँ", "⇢ Merge"],
+  md_split: ["✂ तोड़ें", "✂ Split"],
+  md_place: ["⤧ पूरा सरकाएँ", "⤧ Shift all"],
+  nm_select: ["Manhole या sewer पर click: उसका GL, नाम, outfall, हटाना, तोड़ना।", "Click a manhole or a sewer: its GL, name, outfall, delete, split."],
+  nm_move: ["खिसकाने वाले manhole पर click करें।", "Click the manhole to move."],
+  nm_move2: ["अब नई जगह पर click करें (Esc = रद्द)।", "now click its new place (Esc = cancel)."],
+  nm_connect: ["पहले manhole पर click करें।", "Click the first manhole."],
+  nm_connect2: ["अब दूसरे manhole पर click करें - दोनों के बीच नया sewer।", "now click the second manhole - a new sewer between them."],
+  nm_merge: ["जो manhole रहेगा उस पर click करें।", "Click the manhole that stays."],
+  nm_merge2: ["अब जो उसमें मिलेगा उस पर click करें।", "now click the one merged into it."],
+  nm_split: ["Sewer पर जहाँ तोड़ना है वहाँ click करें - नया manhole।", "Click the sewer where to split it - a new manhole."],
+  nm_place: ["Drawing का कोई पहचाना बिंदु click करें (जैसे सड़क का मोड़)।", "Click a known point of the drawing (a road corner, say)."],
+  nm_place2: ["अब नक्शे पर उसी बिंदु की असली जगह click करें - पूरा network सरकेगा।", "now click that point's real place on the map - the whole network shifts."],
+  nt_labels: ["Label से GL", "GL from labels"],
+  nt_sug: ["सुझाव लगाएँ", "Apply suggestions"],
+  nt_sugone: ["सुझाव", "Suggestion"],
+  nt_sugq: ["Drawing के labels के सब सुझाए नाम / GL लगाएँ?", "Apply all the names / GLs suggested from the drawing's labels?"],
+  nt_delmh: ["manhole हटाएँ", "delete the manhole"],
+  nt_delmhq: ["manhole और उसके sewers हटाएँ?", "delete the manhole and its sewers?"],
+  nt_split: ["यहाँ तोड़ें", "split here"],
+  nt_delpipe: ["sewer हटाएँ", "delete the sewer"],
+  nt_delpipeq: ["यह sewer हटाएँ?", "delete this sewer?"],
+  nt_review: ["जाँच लिया - सूची से हटाएँ", "checked - off the list"],
+  dxf_replace: ["'{name}' नाम का project पहले से है - उसे इस drawing के network से बदलें? उसका layout हटेगा। नया project चाहिए तो Cancel करके नाम बदलें।", "A project '{name}' exists - replace it with this drawing's network? Its layout goes. For a new project press Cancel and change the name."],
+  // the zoning settings, the stages, the tools on the map, the design's edits, the zone export (sewer page)
+  stages: ["आबादी के stages", "Population stages"],
+  census: ["Census आबादी (वर्ष आबादी, ...)", "Census population (year population, ...)"],
+  popmeth: ["Forecast का तरीका", "Forecast method"],
+  popfl: ["Floating आबादी %", "Floating population %"],
+  stagehint: ["Sewers +30 वर्ष की आबादी के लिए, pumps और STP +15 वर्ष के लिए; आधार वर्ष पर कम वेग की जाँच। Census खाली = आधार वर्ष की आबादी से।", "Sewers for the +30 years population, pumps and STP for +15 years; the low velocity checked at the base year. Census empty = from the base year's population."],
+  zset: ["Zoning की सेटिंग", "Zoning settings"],
+  zmode: ["Design का तरीका", "Design method"],
+  zmode_auto: ["स्वतंत्र - गहराई बढ़ने पर अपने-आप pumping station", "Free - a pumping station where the sewer gets too deep"],
+  zmode_given: ["केवल दिए गए outfalls / STP पर", "Only the given outfalls / STP"],
+  maxdepthin: ["अधिकतम गहराई m (खाली = 10)", "Maximum depth m (empty = 10)"],
+  bdrop: ["मोड़ पर 30 mm drop", "30 mm drop at a bend"],
+  mhsp: ["Manholes की अधिकतम दूरी m", "Largest manhole spacing m"],
+  bangle: ["इस कोण से बड़े मोड़ पर manhole °", "A manhole at a bend of this angle or more °"],
+  maxz: ["ज़मीन की ढलान से अधिकतम zones", "Most zones from the ground slope"],
+  tools: ["नक्शे पर औज़ार", "Tools on the map"],
+  tk_barrier: ["Barrier रेखा", "Barrier line"],
+  tk_loop: ["Zone लूप", "Zone loop"],
+  tk_crossing: ["Crossing रेखा", "Crossing line"],
+  tf_type: ["प्रकार", "Type"],
+  tf_gap_m: ["रेखा से पहले बंद m", "Ends short of the line m"],
+  tf_D: ["व्यास", "Diameter"],
+  tf_slope: ["ढलान 1 in", "Slope 1 in"],
+  tf_trunk: ["Trunk sewer", "Trunk sewer"],
+  th_barrier: ["कोई sewer इस रेखा को पार नहीं करेगा (highway, रेलवे, नाला): पार करता sewer यहाँ कटता है, दोनों हिस्से रेखा से पहले बंद; कटा हिस्सा अपने outlet (pumping station / STP) तक जाता है।", "No sewer crosses this line (highway, railway, canal): a sewer crossing it is cut here, both parts ending short of the line; a part so cut off drains to an outlet of its own (pumping station / STP)."],
+  th_barrier_s: ["कोई sewer पार नहीं करेगा", "no sewer crosses it"],
+  th_loop: ["घेरे के अंदर के manholes एक zone बनते हैं, उसका सबसे नीचा manhole outlet (pumping station); घेरे को पार करते sewers उस पर रुकते हैं।", "The manholes inside form one zone, its lowest manhole the outlet (pumping station); the sewers crossing the loop stop at it."],
+  th_crossing: ["जहाँ यह रेखा barrier या zone लूप को काटती है, वहाँ का sewer नहीं कटता (सीमा के पार बहता है); वहाँ कोई sewer न हो तो यही रेखा नया sewer बनती है, सिरे पास के manhole से जुड़ते हैं।", "Where this line crosses a barrier or a zone loop, the sewer there is not cut (it flows across); with no sewer there, this line becomes a new sewer, its ends joined to the nearest manholes."],
+  edits: ["Design में बदलाव", "Changes to the design"],
+  editclick: ["Design के नक्शे पर sewer या manhole पर click करें (manholes पास से - zoom करने पर दिखते हैं) - व्यास, ढलान, trunk, GL या invert बदलें; फिर Zoning और Design दोबारा चलाएँ।", "Click a sewer or a manhole on the design's map (the manholes show when zoomed in) - change its diameter, slope, trunk, GL or invert; then run the Zoning and Design again."],
+  edithint: ["बदलाव अगले Zoning / Design में लगेगा।", "The change applies to the next Zoning / Design."],
+  editsclear: ["सारे बदलाव हटाएँ", "Remove every change"],
+  editsclearq: ["Design के सारे बदलाव हटाएँ?", "Remove every change to the design?"],
+  bydesign: ["— design चुने —", "— the design chooses —"],
+  depth: ["गहराई", "depth"],
+  zexport: ["चुने option के zones: DXF + KML + Excel", "The chosen option's zones: DXF + KML + Excel"],
+  zexrun: ["Zones का export बन रहा है…", "Exporting the zones…"],
+  zexdone: ["Export तैयार", "Export ready"],
+  zexnodesign: ["इस option का ताज़ा design नहीं - drawing में केवल zoning", "no current design of this option - the drawing has the zoning only"],
+  stagecheck: ["Stage-wise जाँच", "Stage-wise check"],
+  pop: ["आबादी", "population"],
+  vmin: ["न्यूनतम v", "lowest v"],
+  vlimit: ["v सीमा", "v limit"],
+  below: ["सीमा से कम", "below it"],
+  stagenote: ["हर outfall पर peak flow (infiltration सहित)। Pumps और STP +15 वर्ष के लिए, sewers +30 वर्ष के लिए; +15 वर्ष की v सीमा सिर्फ़ सूचना। दूसरे zone से pump होकर आया flow इसमें नहीं।", "Peak flow (with infiltration) at every outfall. Pumps and STP for +15 years, sewers for +30 years; the +15 years v limit for information only. Flow pumped in from another zone is not included."],
+  // the Outputs list
+  outputs: ["Outputs - project की सारी files", "Outputs - every file of the project"],
+  omake: ["बनाएँ", "Make"],
+  omakeagain: ["फिर बनाएँ", "Make again"],
+  notyet: ["अभी नहीं बनी", "not made yet"],
+  openfolder: ["Folder खोलें", "Open the folder"],
+  refresh: ["ताज़ा करें", "Refresh"],
+  runfirst: ["पहले उस चरण को चलाएँ (बटन अभी बंद है)", "Run that step first (its button is off now)"],
+  // simple / advanced mode
+  mode_simple: ["Simple", "Simple"],
+  mode_adv: ["Advanced", "Advanced"],
+  mode_simple_tip: ["Simple: ज़रूरी खाने ही; छिपे खाने अपने default पर चलते हैं - बदलने के लिए Advanced पर click करें।", "Simple: the essential fields only; the hidden ones run at their defaults - click for Advanced to change them."],
+  mode_adv_tip: ["Advanced: सब खाने और विकल्प - Simple के लिए click करें।", "Advanced: every field and option - click for Simple."],
+  simplehint: ["Simple mode: छिपे खाने अपने default पर चलते हैं (ऊपर Simple बटन से Advanced)।", "Simple mode: the hidden fields run at their defaults (the Simple button at the top for Advanced)."],
+  // a survey drawing's roads as the layout
+  dxfroads: ["सड़कों से layout", "Layout from the roads"],
+  dxfroadshint: ["Survey drawing: सड़क-केंद्र रेखा की layer Pipe column में, levels की GL में (खाली = drawing के अपने levels और survey points) - फिर 'सड़कों से layout'।", "A survey drawing: the road centreline layer in the Pipe column, the levels in GL (none: the drawing's own levels and survey points) - then 'Layout from the roads'."],
+  dxfroadsnone: ["सड़क-केंद्र रेखा (centre line) की layer को Pipe column में चुनें।", "Tick the road centreline layer in the Pipe column."],
+  dxfroadslocal: ["सड़कों से layout नक्शे पर बनता है - coordinate system (UTM) चुनें।", "The road layout is made on the map - choose a coordinate system (UTM)."],
+  dxfroadsok: ["Drawing से {roads} सड़कें और {spots} GL बिंदु नक्शे पर - अब STP / boundary जोड़ें और 'Layout बनाएँ' (GL: spot levels)।", "{roads} roads and {spots} GL points of the drawing on the map - now add the STP / boundary and 'Make layout' (GL: spot levels)."],
+  dxfroadsfar: ["({far} दूर के level छोड़े)", "({far} far levels left out)"],
+};
+
+let EN = false;
+try { EN = localStorage.getItem("reborn.lang") === "en"; } catch (e) { /* no storage: Hindi */ }
+// the language chosen on the start page (?lang=hi|en) wins, and is kept
+const ASKED = new URLSearchParams(location.search).get("lang");
+if (ASKED === "en" || ASKED === "hi") {
+  EN = ASKED === "en";
+  try { localStorage.setItem("reborn.lang", ASKED); } catch (e) { /* not kept */ }
+}
+
+export const isEn = () => EN;
+
+export function t(key) {
+  const v = TEXTS[key];
+  return v ? v[EN ? 1 : 0] : key;
+}
+
+export function tr(hi, en) {
+  return EN ? en : hi;
+}
+
+// what a script drew in the language of then (tables, summaries): drawn again on a switch (each from its last data)
+const REDRAW = [];
+export function onLang(fn) { REDRAW.push(fn); }
+
+export function setLang(en) {
+  EN = !!en;
+  try { localStorage.setItem("reborn.lang", EN ? "en" : "hi"); } catch (e) { /* not kept */ }
+  applyTexts();
+  for (const fn of REDRAW) {
+    try { fn(); } catch (e) { console.error(e); }        // one panel's trouble does not stop the others
+  }
+}
+
+export function applyTexts(root = document) {
+  root.querySelectorAll("[data-t]").forEach(el => { el.textContent = t(el.dataset.t); });
+  root.querySelectorAll("[data-tt]").forEach(el => { el.title = t(el.dataset.tt); });
+  document.documentElement.lang = EN ? "en" : "hi";
+}

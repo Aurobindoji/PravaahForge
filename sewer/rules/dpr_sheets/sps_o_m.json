@@ -1,0 +1,359 @@
+{
+ "_readme": "Sheet SPS O&M of the sewer DPR (spec.py): per pumping station its yearly electricity, D.G. set and operation. Context: O (the O&M settings), pct (their shares in %), stations ([{title, kw [3 cells], conn [3 formulas]}]). Gives row: kw_1, elec_1, dg_1, op_1 ...",
+ "name": "SPS O&M",
+ "sheet": [
+  "EXPENDITURE ON OPERATION AND MAINTENANCE OF THE PUMPING STATIONS (per year)",
+  6
+ ],
+ "widths": {
+  "A": 4,
+  "B": 56,
+  "C": 15,
+  "D": 15,
+  "E": 15,
+  "F": 60
+ },
+ "header": [
+  3,
+  [
+   "",
+   "Particulars",
+   "Base year",
+   "Middle year (+15)",
+   "Design year (+30)",
+   "Note"
+  ]
+ ],
+ "flow": {
+  "row": 4,
+  "items": [
+   {
+    "each": "stations",
+    "as": "st",
+    "items": [
+     {
+      "cells": [
+       [
+        "B",
+        "{st[title]}",
+        {
+         "font": "bold"
+        }
+       ]
+      ]
+     },
+     {
+      "key": "kw_{st_n}",
+      "cells": [
+       [
+        "B",
+        "Pumps working at the average flow (kW)"
+       ],
+       [
+        "F",
+        "sheet RM: kW at the average flow of the stage (efficiency there)"
+       ],
+       [
+        "C",
+        "{st[kw][0]}",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "D",
+        "{st[kw][1]}",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "E",
+        "{st[kw][2]}",
+        {
+         "fmt": "#,##0.00"
+        }
+       ]
+      ]
+     },
+     {
+      "key": "kwh_{st_n}",
+      "cells": [
+       [
+        "B",
+        "Energy (kWh / year) = kW x 24 x 365"
+       ],
+       [
+        "F",
+        ""
+       ],
+       [
+        "C",
+        "=C{r-1}*24*365",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "D",
+        "=D{r-1}*24*365",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "E",
+        "=E{r-1}*24*365",
+        {
+         "fmt": "#,##0.00"
+        }
+       ]
+      ]
+     },
+     {
+      "key": "conn_{st_n}",
+      "cells": [
+       [
+        "B",
+        "Connected load (kW) = pumps at peak x installed / working"
+       ],
+       [
+        "F",
+        "sheet WET WELL D39 / D40"
+       ],
+       [
+        "C",
+        "{st[conn][0]}",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "D",
+        "{st[conn][1]}",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "E",
+        "{st[conn][2]}",
+        {
+         "fmt": "#,##0.00"
+        }
+       ]
+      ]
+     },
+     {
+      "key": "fixed_{st_n}",
+      "cells": [
+       [
+        "B",
+        "Fixed charges (Rs lakh) = connected kW x Rs {O[power_fixed_rs_per_kw_month]} x 12"
+       ],
+       [
+        "F",
+        "Riverside 'STP (O&M)' row 24"
+       ],
+       [
+        "C",
+        "=C{r-1}*{O[power_fixed_rs_per_kw_month]}*12/100000",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "D",
+        "=D{r-1}*{O[power_fixed_rs_per_kw_month]}*12/100000",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "E",
+        "=E{r-1}*{O[power_fixed_rs_per_kw_month]}*12/100000",
+        {
+         "fmt": "#,##0.00"
+        }
+       ]
+      ]
+     },
+     {
+      "key": "run_{st_n}",
+      "cells": [
+       [
+        "B",
+        "Running charges (Rs lakh) = kWh x Rs {O[power_rate_rs_per_kwh]}"
+       ],
+       [
+        "F",
+        "Riverside 'STP (O&M)' rows 29-35"
+       ],
+       [
+        "C",
+        "=C{r-3}*{O[power_rate_rs_per_kwh]}/100000",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "D",
+        "=D{r-3}*{O[power_rate_rs_per_kwh]}/100000",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "E",
+        "=E{r-3}*{O[power_rate_rs_per_kwh]}/100000",
+        {
+         "fmt": "#,##0.00"
+        }
+       ]
+      ]
+     },
+     {
+      "key": "duty_{st_n}",
+      "cells": [
+       [
+        "B",
+        "Electricity duty {pct[electricity_duty]:g} % + regulatory surcharge {pct[regulatory_surcharge]:g} %"
+       ],
+       [
+        "F",
+        "Riverside 'STP (O&M)' rows 38-39"
+       ],
+       [
+        "C",
+        "=(C{r-2}+C{r-1})*({O[electricity_duty]}+{O[regulatory_surcharge]})",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "D",
+        "=(D{r-2}+D{r-1})*({O[electricity_duty]}+{O[regulatory_surcharge]})",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "E",
+        "=(E{r-2}+E{r-1})*({O[electricity_duty]}+{O[regulatory_surcharge]})",
+        {
+         "fmt": "#,##0.00"
+        }
+       ]
+      ]
+     },
+     {
+      "key": "elec_{st_n}",
+      "cells": [
+       [
+        "B",
+        "Electricity (Rs lakh / year)"
+       ],
+       [
+        "F",
+        ""
+       ],
+       [
+        "C",
+        "=C{r-3}+C{r-2}+C{r-1}",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "D",
+        "=D{r-3}+D{r-2}+D{r-1}",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "E",
+        "=E{r-3}+E{r-2}+E{r-1}",
+        {
+         "fmt": "#,##0.00"
+        }
+       ]
+      ]
+     },
+     {
+      "key": "dg_{st_n}",
+      "cells": [
+       [
+        "B",
+        "D.G. set: diesel {O[dg_litre_per_kva_hour]} l / kVA / h x {O[dg_hours_per_day]} h x 365 x Rs {O[diesel_rs_per_litre]} (kVA = connected kW / 0.8) + lubricant {pct[lubricant_share]:g} % + servicing Rs {O[dg_servicing_lakh]} lakh"
+       ],
+       [
+        "F",
+        "Riverside 'STP (O&M)' rows 43-47"
+       ],
+       [
+        "C",
+        "=C{r-5}/0.8*{O[dg_litre_per_kva_hour]}*{O[dg_hours_per_day]}*365*{O[diesel_rs_per_litre]}/100000*(1+{O[lubricant_share]})+{O[dg_servicing_lakh]}",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "D",
+        "=D{r-5}/0.8*{O[dg_litre_per_kva_hour]}*{O[dg_hours_per_day]}*365*{O[diesel_rs_per_litre]}/100000*(1+{O[lubricant_share]})+{O[dg_servicing_lakh]}",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "E",
+        "=E{r-5}/0.8*{O[dg_litre_per_kva_hour]}*{O[dg_hours_per_day]}*365*{O[diesel_rs_per_litre]}/100000*(1+{O[lubricant_share]})+{O[dg_servicing_lakh]}",
+        {
+         "fmt": "#,##0.00"
+        }
+       ]
+      ]
+     },
+     {
+      "key": "op_{st_n}",
+      "cells": [
+       [
+        "B",
+        "Operation (staff) (Rs lakh / year)"
+       ],
+       [
+        "F",
+        "Riverside SPS-1 '5 yr O&M' C22 - to be confirmed"
+       ],
+       [
+        "C",
+        "{O[sps_operation_lakh_per_year]}",
+        {
+         "fmt": "#,##0.00",
+         "fill": "yellow"
+        }
+       ],
+       [
+        "D",
+        "=$C{r}",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "E",
+        "=$C{r}",
+        {
+         "fmt": "#,##0.00"
+        }
+       ]
+      ]
+     },
+     {
+      "skip": 1
+     }
+    ]
+   }
+  ]
+ }
+}

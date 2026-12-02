@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="app-token" content="__APP_TOKEN__">
+<title>PravaahForge - Sewer</title>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="vendor/leaflet-draw/leaflet.draw.css">
+<link rel="stylesheet" href="css/app.css">
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="vendor/leaflet-draw/leaflet.draw.js"></script>
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<aside id="side">
+  <header>
+    <h1 data-t="title"></h1>
+    <span class="hbtns"><button id="mode" class="small"></button><button id="lang" class="small"></button></span>
+  </header>
+
+  <section>
+    <h2 data-t="project"></h2>
+    <div class="row"><label for="pname" data-t="name"></label><input id="pname" type="text" maxlength="80"></div>
+    <div class="row">
+      <select id="plist"></select>
+      <button id="popen" data-t="open"></button>
+    </div>
+    <div class="row">
+      <label class="filebtn"><span data-t="openkml"></span><input id="kmlfile" type="file" accept=".kml,.kmz"></label>
+    </div>
+    <div class="hint" id="drawinfo"></div>
+  </section>
+
+  <section>
+    <h2 data-t="dxf"></h2>
+    <div class="row"><label class="filebtn"><span data-t="pickdxf"></span><input id="dxffile" type="file" accept=".dxf"></label></div>
+    <div id="dxfbox" hidden>
+      <div class="row"><label for="epsg">EPSG</label>
+        <select id="epsg"><option value="32644">32644 (UTM 44N)</option><option value="32643">32643 (UTM 43N)</option>
+          <option value="32645">32645 (UTM 45N)</option><option value="local" data-t="local"></option></select></div>
+      <div id="laybox"></div>
+      <div class="row"><label data-t="prefix"></label>
+        <span class="hint">Manhole</span><input type="text" id="dnpre" class="pre" placeholder="MH-" maxlength="8">
+        <span class="hint">Sewer</span><input type="text" id="dppre" class="pre" placeholder="CO-" maxlength="8"></div>
+      <div class="row"><button id="dxfimport" class="primary" data-t="import"></button>
+        <button id="dxfroads" class="small" data-t="dxfroads"></button></div>
+      <div class="hint" data-t="dxfroadshint"></div>
+      <div id="glbox" hidden></div>
+    </div>
+    <div id="netbox" hidden>
+      <div id="netsum"></div>
+      <div class="row"><button id="netrepair" data-t="repair"></button><button id="netundo" data-t="undo"></button></div>
+      <div class="row"><label data-t="prefix" data-tt="prefixtip"></label>
+        <span class="hint">Manhole</span><input type="text" id="rnpre" class="pre" maxlength="8">
+        <span class="hint">Sewer</span><input type="text" id="rppre" class="pre" maxlength="8">
+        <button class="small" id="rnbtn" data-t="rnbtn"></button></div>
+      <div class="toolbtns">
+        <button class="small primary" data-mode="select" data-t="md_select"></button>
+        <button class="small" data-mode="move" data-t="md_move"></button>
+        <button class="small" data-mode="connect" data-t="md_connect"></button>
+        <button class="small" data-mode="merge" data-t="md_merge"></button>
+        <button class="small" data-mode="split" data-t="md_split"></button>
+        <button class="small" data-mode="place" data-t="md_place"></button>
+      </div>
+      <div class="hint" id="nethint"></div>
+      <div class="row"><button class="small" id="netlabels"></button><button class="small" id="netsug"></button></div>
+      <div id="issues"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-t="layout"></h2>
+    <div class="row"><label for="glmode" data-t="gl"></label>
+      <select id="glmode"><option value="spots" data-t="glspots"></option><option value="flat" data-t="glflat"></option></select>
+      <input id="flatgl" type="number" step="0.01" hidden>
+    </div>
+    <div class="row"><label for="spacing" data-t="spacing"></label><input id="spacing" type="number" min="0" step="1" value="30"></div>
+    <div class="row"><label data-t="prefix"></label>
+      <span class="hint">Manhole</span><input type="text" id="lnpre" class="pre" placeholder="MH-" maxlength="8">
+      <span class="hint">Sewer</span><input type="text" id="lppre" class="pre" placeholder="CO-" maxlength="8"></div>
+    <div class="toolbtns">
+      <button class="small" data-dk="road" data-t="dk_road"></button>
+      <button class="small" data-dk="boundary" data-t="dk_boundary"></button>
+      <button class="small" data-dk="ward" data-t="dk_ward"></button>
+      <button class="small" data-dk="spot" data-t="dk_spot"></button>
+      <button class="small" data-dk="stp" data-t="dk_stp"></button>
+      <button class="small" data-dk="point" data-t="dk_point"></button>
+    </div>
+    <div class="hint" id="drawhint"></div>
+    <div id="drawform"></div>
+    <div class="row"><button id="mklayout" class="primary" data-t="make"></button></div>
+    <div id="summary"></div>
+  </section>
+
+  <section>
+    <h2 data-t="design"></h2>
+    <div class="row"><label for="stp" data-t="stp"></label><input id="stp" type="text" maxlength="40"></div>
+    <div class="row"><label for="catalog" data-t="catalog"></label><select id="catalog"></select></div>
+    <div class="row"><label for="popbase" data-t="popbase"></label><input id="popbase" type="number" min="0" step="1"></div>
+    <div class="row"><label for="baseyear" data-t="baseyear"></label><input id="baseyear" type="number" min="1900" max="2200" step="1" value="2027"></div>
+    <div class="row adv"><label for="lpcd" data-t="lpcd"></label><input id="lpcd" type="number" min="1" step="1" value="108"></div>
+    <div class="row adv"><label for="startdepth" data-t="startdepth"></label><input id="startdepth" type="number" min="0" step="0.05" value="0.7"></div>
+    <details id="stagebox" class="adv">
+      <summary data-t="stages"></summary>
+      <label for="census" data-t="census"></label>
+      <div class="row"><textarea id="census" rows="2" placeholder="1991 1139236, 2001 1374963, 2011 1636569"></textarea></div>
+      <div class="row"><label for="popmeth" data-t="popmeth"></label><select id="popmeth">
+        <option value="geometrical">Geometrical increase</option><option value="incremental">Incremental increase</option>
+        <option value="arithmetical">Arithmetical increase</option></select></div>
+      <div class="row"><label for="popfl" data-t="popfl"></label><input id="popfl" type="number" min="0" max="50" step="0.5" value="10"></div>
+      <div class="hint" data-t="stagehint"></div>
+    </details>
+    <details id="zsetbox" class="adv">
+      <summary data-t="zset"></summary>
+      <div class="row"><label for="zmode" data-t="zmode"></label><select id="zmode">
+        <option value="auto" data-t="zmode_auto"></option><option value="given" data-t="zmode_given"></option></select></div>
+      <div class="row"><label for="maxdepth" data-t="maxdepthin"></label><input id="maxdepth" type="number" min="2" max="30" step="0.5" placeholder="10"></div>
+      <div class="row"><label for="bdrop" data-t="bdrop"></label><input id="bdrop" type="checkbox" checked></div>
+      <div class="row"><label for="mhsp" data-t="mhsp"></label><input id="mhsp" type="number" min="5" max="150" step="1" value="30"></div>
+      <div class="row"><label for="bangle" data-t="bangle"></label><input id="bangle" type="number" min="1" max="90" step="1" value="20"></div>
+      <div class="row"><label for="maxz" data-t="maxz"></label><input id="maxz" type="number" min="1" max="30" step="1" value="8"></div>
+    </details>
+    <details id="toolbox">
+      <summary data-t="tools"></summary>
+      <div class="toolbtns">
+        <button class="small" data-draw="barrier" data-t="tk_barrier"></button>
+        <button class="small" data-draw="loop" data-t="tk_loop"></button>
+        <button class="small" data-draw="crossing" data-t="tk_crossing"></button>
+      </div>
+      <div class="hint" id="toolhint"></div>
+      <div id="toolform"></div>
+      <div id="toolsum"></div>
+    </details>
+    <div class="hint simplehint" data-t="simplehint"></div>
+    <div class="row"><button id="zrun" class="primary" data-t="zoning"></button></div>
+    <div id="options"></div>
+    <div class="row"><button id="zexport" class="small" data-t="zexport" disabled></button></div>
+    <div id="zexres"></div>
+    <div class="row"><button id="drun" class="primary" data-t="dodesign" disabled></button></div>
+    <div id="dsum"></div>
+    <details id="editbox">
+      <summary data-t="edits"></summary>
+      <div class="hint" data-t="editclick"></div>
+      <div id="editform"></div>
+      <div id="editlist"></div>
+    </details>
+  </section>
+
+  <section>
+    <details id="outbox">
+      <summary data-t="outputs"></summary>
+      <div id="outlist"></div>
+    </details>
+  </section>
+
+  <div id="status" class="status"></div>
+</aside>
+<main id="map"></main>
+</body>
+</html>

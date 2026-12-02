@@ -1,0 +1,16 @@
+[project]
+name = "pravaahforge"
+version = "0.1.0"
+description = "Sewer and water supply network design - zoning, design, DPR (rebuilt)"
+license = { text = "GPL-3.0-or-later" }
+requires-python = ">=3.10"
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+# real mistakes only: undefined / unused names, syntax errors, statements with no effect, bugbear's sure bugs
+select = ["F", "E9", "PLE", "B018", "B006", "B904"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

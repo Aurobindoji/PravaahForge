@@ -1,0 +1,223 @@
+{
+ "schema": "decisions",
+ "module": "water",
+ "about": "The user's decisions this program keeps - each with the test that holds it (BLUEPRINT 2.4). A decision without a test is not done.",
+ "decisions": [
+  {
+   "id": "W-NET-1",
+   "date": "2026-10-21",
+   "rule": "A network comes from a DXF drawing (its pipe / junction / level layers) or from a KML layout of roads; both become the one network form (schema network v1).",
+   "test": "tests/test_water_dxf.py::test_read_kept_corrected_undone"
+  },
+  {
+   "id": "W-NET-2",
+   "date": "2026-11-14",
+   "rule": "On the user's choice, junctions only where pipes join - those between two pipes taken out.",
+   "test": "tests/test_water_dxf.py::test_junctions_only_where_pipes_join"
+  },
+  {
+   "id": "W-LAY-1",
+   "date": "2026-10-21",
+   "rule": "The layout's project boundary is the polygon named boundary / सीमा (the largest of those), else the wards together.",
+   "test": "tests/test_water_layout.py::test_the_boundary_is_the_named_polygon_else_the_wards"
+  },
+  {
+   "id": "W-LAY-2",
+   "date": "2026-10-21",
+   "rule": "Junctions along a road at most the chosen spacing apart; spacing 0 = junctions only where roads meet and end; no junction at a bend (a main follows the road); names J- / P-.",
+   "test": "tests/test_water_layout.py::test_spacing_and_no_bend_junctions"
+  },
+  {
+   "id": "W-LAY-3",
+   "date": "2026-10-30",
+   "rule": "Ground levels from at least 3 spot levels (TIN) or one flat value; OHTs, bulk consumers, PRVs and new tube wells of the page are no spot levels and no STP.",
+   "test": "tests/test_water_layout.py::test_bulk_consumers_prvs_and_tube_wells_are_no_levels"
+  },
+  {
+   "id": "W-LAY-4",
+   "date": "2026-10-21",
+   "rule": "A named point is tied to the junction nearest to it.",
+   "test": "tests/test_water_layout.py::test_named_points_find_their_manhole"
+  },
+  {
+   "id": "W-SEC-1",
+   "date": "2026-11-26",
+   "rule": "Only this run's own page makes the server act (token on every POST); the page runs only its own scripts (CSP); files are written whole; only .dxf drawings are read on the page's word; never pickle.",
+   "test": "tests/test_water_security.py"
+  },
+  {
+   "id": "W-ISO-1",
+   "date": "2026-10-21",
+   "rule": "The sewer and water programs share no code.",
+   "test": "tests/test_structure.py::test_sewer_and_water_share_no_code"
+  },
+  {
+   "id": "W-DES-1",
+   "date": "2026-10-21",
+   "rule": "Every junction gets a residual head of at least 17 m at the peak; one that cannot carries its reason on the page.",
+   "test": "tests/test_water_design.py::test_every_junction_gets_its_head_or_says_why"
+  },
+  {
+   "id": "W-OHT-1",
+   "date": "2026-11-06",
+   "rule": "OHT capacity = max(33 %, mass balance) x (demand without fire) + fire / 3, rounded up.",
+   "test": "tests/test_water_design.py::test_oht_capacity_is_storage_share_plus_a_third_of_the_fire"
+  },
+  {
+   "id": "W-CWR-1",
+   "date": "2026-10-27",
+   "rule": "A CWR only when more than 3 NEW tube wells fill one ESR; the existing ones are not counted.",
+   "test": "tests/test_water_design.py::test_cwr_only_when_more_than_three_new_tube_wells"
+  },
+  {
+   "id": "W-FIRE-1",
+   "date": "2026-10-30",
+   "rule": "The fire demand is held in the OHTs, not in the network's peak flow.",
+   "test": "tests/test_water_design.py::test_fire_is_stored_not_in_the_peak_flow"
+  },
+  {
+   "id": "W-PEAK-1",
+   "date": "2026-11-16",
+   "rule": "The network's peak factor: urban 2.5, rural 3, or a value 1-5 given on the page.",
+   "test": "tests/test_water_design.py::test_peak_factor_urban_rural_or_given"
+  },
+  {
+   "id": "W-KEEP-1",
+   "date": "2026-11-26",
+   "rule": "The last zoning / design are kept with the project and shown again on opening (with the page's OHTs and inputs); one made from another state of the network is stale.",
+   "test": "tests/test_water_design.py::test_zoning_and_design_are_kept_and_go_stale_with_the_network"
+  },
+  {
+   "id": "W-SIM-1",
+   "date": "2026-11-17",
+   "rule": "The designed network is simulated without designing again: SSA under a chosen load, EPS for 24 / 48 / 72 hours.",
+   "test": "tests/test_water_design.py::test_simulation_of_the_designed_network"
+  },
+  {
+   "id": "W-DPR-1",
+   "date": "2026-11-15",
+   "rule": "The water DPR workbook (the UPJN estimate's format) is written on its button from the data the design keeps (typed JSON, never pickle), once per design and rates; the rates' xlsx exported / imported / reset on the page.",
+   "test": "tests/test_water_design.py::test_dpr_on_its_button_once_per_design"
+  },
+  {
+   "id": "W-OUT-1",
+   "date": "2026-11-16",
+   "rule": "An output is opened from the page only inside the project's output folder and only of the output kinds (never a program).",
+   "test": "tests/test_water_design.py::test_outputs_open_only_inside_their_folder"
+  },
+  {
+   "id": "W-INT-1",
+   "date": "2026-11-10",
+   "rule": "Intze OHT: the full package (DXF, PDF, the design report as a PDF, the design / BBS xlsx) of a NEW OHT of the last design, one tank by its own button; existing OHTs are not drawn; the page's inputs (zone, SBC, soil, Vb, fck, fy, founding depth, SBC per tank) kept with the project, out-of-range = default.",
+   "test": "tests/test_water_design.py::test_intze_one_new_tank_at_a_time"
+  },
+  {
+   "id": "W-INT-2",
+   "date": "2026-11-27",
+   "rule": "Intze: on the page's choice (on by default for a project), a sloshing wave higher than the freeboard raises the freeboard to it (5 cm steps) and the tank is designed again; off, the freeboard stays 0.20 m with the warning.",
+   "test": "tests/test_water_design.py::test_intze_freeboard_raised_to_the_sloshing_wave"
+  },
+  {
+   "id": "W-TOOL-1",
+   "date": "2026-11-27",
+   "rule": "The page's tools - barriers, zone loops, crossings, wards (DXF network), bulk consumers, PRVs (used with 'Use PRVs' on), new tube wells, a pipe's size / a junction's GL or population changed on the design's map, the isolated pieces' joins - kept with the project and sent in the old page's shape; a new OHT goes as existing \"0\".",
+   "test": "tests/test_water_design.py::test_the_pages_drawing_is_kept_plain_and_used"
+  },
+  {
+   "id": "W-POP-1",
+   "date": "2026-11-27",
+   "rule": "The page's population: the projection by every CPHEEO method from the town's census (one adopted, the stages and the factor filled from it), the ward table (a ward's character by density or chosen, its factors, Far-open balanced to the method, saturation), a ward KML into the table and onto the map, the town's ward list (xlsx out / in, kept by town); with the design's limits, fire flow, standby table, filling hours, an existing OHT's rebore and low-head choice - all in the old page's shape, kept with the project.",
+   "test": "tests/test_water_design.py::test_ward_table_projection_and_town_list"
+  },
+  {
+   "id": "W-DRAW-1",
+   "date": "2026-11-27",
+   "rule": "The layout's drawing on the map (roads, project boundary, wards with population, spot levels, named points) - read from a KML, drawn, changed, deleted; a KML not changed goes to the layout as it is, a changed one written back with names and ExtendedData (the same layout for the same drawing). The DXF network's tools: select (GL, name, no connections, delete, split), move, connect, merge, split, shift the whole network, GLs from labels, suggestions, a problem marked checked; a click counts for the nearest junction within 20 px.",
+   "test": "tests/test_water_layout.py::test_the_pages_drawing_written_back_gives_the_same_layout"
+  },
+  {
+   "id": "W-DXF-2",
+   "date": "2026-11-16",
+   "rule": "A DXF's ground level: on a layer whose level texts are mostly tagged (EL / E / GL / RL ...), a bare number beside them (a node's depth such as 1.20 m) is no GL. A node label may have two numbers (MH-3-441: zone 3, node 441) and keeps them.",
+   "test": "tests/test_water_dxf.py::test_a_tagged_level_beats_a_bare_depth_and_a_zone_label_is_kept"
+  },
+  {
+   "id": "W-OUT-2",
+   "date": "2026-11-28",
+   "rule": "The Outputs list (both pages, each program's own): every output file of the project's output folder (drawings, workbooks, KML, PDF, CSV, maps), newest first, grouped by kind with the step's button that makes it, opened in its own program or shown in its folder (Explorer, the file selected) - only inside the project's output folder, only the output kinds.",
+   "test": "tests/test_water_design.py::test_outputs_open_only_inside_their_folder"
+  },
+  {
+   "id": "W-UI-1",
+   "date": "2026-11-28",
+   "rule": "Simple / advanced mode (as the old app, 16-Nov-2026): simple hides the fields marked adv and the request takes their defaults - the program's own; what was typed there is kept and shown again in advanced; the choice remembered in the browser, advanced at first. Hidden in simple: the stages, population factor, load by, the ward table and the projection (not used), persons per connection, floating, peak, the more box (inflow, nearest m, fire, constraints, standby), simulation and PRV ticks.",
+   "test": "tests/test_simple_mode.py::test_water_simple_defaults_are_the_programs_own"
+  },
+  {
+   "id": "W-DXF-3",
+   "date": "2026-11-17",
+   "rule": "A drawing converted from a PDF: everything on one layer in many colours gets a layer per colour; a drawing not in metres is scaled by its length texts; a mixed colour's labelled pipes get a layer of their own; pipe pieces shorter than the snap tolerance are left out; in such a drawing a pipe stroked twice is one pipe and the pipes stopping short of their junctions are joined at the middle of their ends; the pipe / manhole layers guessed from the pipe labels.",
+   "test": "tests/test_pdf_drawings.py::test_a_drawing_from_a_pdf"
+  },
+  {
+   "id": "W-ROAD-1",
+   "date": "2026-11-17",
+   "rule": "A survey drawing's roads as the water layout: the layers ticked as Pipe are the road centrelines, those ticked as GL the levels (none: the drawing's own level layers and survey points' heights); a level far from the others left out; a local drawing refused. They come onto the map as the drawing of a new layout, made as from a KML (the page's button 28-Nov-2026).",
+   "test": "tests/test_water_dxf_roads.py::test_the_roads_make_a_water_layout"
+  },
+  {
+   "id": "W-NET-3",
+   "date": "2026-11-28",
+   "rule": "The app's own names on the page's word: every junction / pipe <prefix>1, 2, 3 ... from each tank of the last zoning along its zone's pipes, the old name kept with it; refused without a zoning or with one of an older network; the table edits kept with the project follow the new names. A prefix changed at once (numbers kept) and the import's own prefixes.",
+   "test": "tests/test_water_dxf.py::test_new_names_from_the_tanks_and_joints_after_the_import"
+  },
+  {
+   "id": "W-NET-4",
+   "date": "2026-11-28",
+   "rule": "Junctions only at joints also on a network already read (one undo step): the junction an OHT, a tube well or a bulk consumer stands on (the nearest to each) stays.",
+   "test": "tests/test_water_dxf.py::test_new_names_from_the_tanks_and_joints_after_the_import"
+  },
+  {
+   "id": "W-NET-5",
+   "date": "2026-11-28",
+   "rule": "Before a drawing's network is read the page offers the layers the GL could come from and the lines' Z (the best guessed); the user confirms - Z ticked: Z first; layers only: the texts first; nothing: no GL from the drawing.",
+   "test": "tests/test_water_dxf.py::test_the_gl_layers_offered_and_a_kmz_opened"
+  },
+  {
+   "id": "W-LAY-5",
+   "date": "2026-11-28",
+   "rule": "A KMZ opens where a KML does (the drawing, the ward table): the first .kml inside, at most 100 MB unpacked; a file that is no zip refused.",
+   "test": "tests/test_water_dxf.py::test_the_gl_layers_offered_and_a_kmz_opened"
+  },
+  {
+   "id": "W-FIRE-2",
+   "date": "2026-12-01",
+   "rule": "The page's fire flow is tried at every junction (all screened at once, the weakest of each OZ solved in full); the design and the load case take each OZ's weakest in a fire, not the one weakest at the peak.",
+   "test": "tests/test_water_design.py::test_the_fire_is_tried_at_every_junction"
+  },
+  {
+   "id": "W-BRK-1",
+   "date": "2026-12-01",
+   "rule": "With the page's head for a main out (a constraint, off by default): each OZ's 40 mains with the largest peak flow that have another way round are tested closed one at a time; those leaving a junction below that head are designed for, again as the flows move; the final design tested once more and reported.",
+   "test": "tests/test_water_design.py::test_a_main_out_is_designed_for"
+  },
+  {
+   "id": "W-LAY-6",
+   "date": "2026-12-01",
+   "rule": "The layout's junctions / pipes take the page's prefixes (J- / P- unless given; a prefix that is no name falls back).",
+   "test": "tests/test_water_layout.py::test_the_layouts_own_name_prefixes"
+  },
+  {
+   "id": "W-OUT-3",
+   "date": "2026-12-01",
+   "rule": "The water drawing (DXF) of a DXF network: its texts 0.67 x the original drawing's (read once per drawing and kept), else from the pipe lengths; the page writes the zoning, the design or both and shows the layers' counts and the text height with where it came from.",
+   "test": "tests/test_water_dxf.py::test_the_dxf_export_text_height_from_the_drawing_kept_and_its_parts"
+  },
+  {
+   "id": "W-DPR-2",
+   "date": "2026-12-01",
+   "rule": "The water DPR's sheets move onto specs (water/rules/dpr_sheets/*.json through water/out/dpr/spec.py, the water program's own copy of the engine - with its own fonts, borders, framed pages and the page head) one group at a time, each step with 0 differences in every detail against the workbook before it (tools/dpr_golden.py water). On specs: the page head, the title pages, Cover, Certificate, Coverage, Index, Salient feature, all of more.py (ABS Com / Civil, Breakup, the Forms J and their signatures, Repair on Works, A.Ex. Staff, the six stage sheets, the 5-year O&M, Checklist), technical.py but the T sheet (projection: stays code for now, user 1-Dec-2026), distribution.py but unit_estimates (a template copy), tanks.py, civil.py, the E&M sheets (EM rates W, EM TS, EM, EM O&M) and the E&M design grids (EMD TW, TW Est, HP, CWR, PC, TR: a grid spec of blocks, a formula per zone column; @next / @cable / @ov / @margin stay code), all of tech.py (Wards, Town Wards, Ward Proj, Zone Pop, DMA Pop, Req, MB OHT, Static Head, Pipe Table, DMA Demand, Zone Summary, OHT Details, DMA HH, Zone HH; a page break per zone block, a note as high as its length, a two-row group header), the rising mains (RM Design, RM), the T sheet (2-Dec-2026, on the user's word: its cells; the charts stay code, placed by its rows), the unit estimates (2-Dec-2026: a template spec - which sheets, their names, the cells changed after the copy) - so every sheet of the water DPR (cells spanning and boxing a block as one, list rows' heights, placeholders in looks, a row joining a list of the context).",
+   "test": "tests/test_water_dpr_spec.py::test_a_framed_page_with_its_own_looks"
+  }
+ ]
+}

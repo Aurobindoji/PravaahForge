@@ -1,0 +1,308 @@
+{
+ "_readme": "Sheet 5 yr O&M (the E&M of the pumping stations for 5 years, Rs lakh) of the sewer DPR (spec.py). Context: O, pct, dlp_col (the column of the first year after the defect liability), dlp_next, blocks ([{name, em_total, elec, dg, op: SPS O&M rows}]). Gives row: mach_1, elec_1 ...",
+ "name": "5 yr O&M",
+ "sheet": [
+  "OPERATION AND MAINTENANCE OF THE PUMPING STATIONS FOR 5 YEARS (Rs. lakh)",
+  10
+ ],
+ "widths": {
+  "A": 6,
+  "B": 40,
+  "C": 12,
+  "D": 11,
+  "E": 11,
+  "F": 11,
+  "G": 11,
+  "H": 11,
+  "I": 14,
+  "J": 52
+ },
+ "header": [
+  3,
+  [
+   "S.No.",
+   "Particulars",
+   "Basic cost",
+   "1st year",
+   "2nd year",
+   "3rd year",
+   "4th year",
+   "5th year",
+   "Total of 5 years",
+   "Remark"
+  ]
+ ],
+ "flow": {
+  "row": 4,
+  "items": [
+   {
+    "each": "blocks",
+    "as": "b",
+    "items": [
+     {
+      "cells": [
+       [
+        "A",
+        "{b[name]}",
+        {
+         "font": "bold"
+        }
+       ]
+      ]
+     },
+     {
+      "key": "mach_{b_n}",
+      "cells": [
+       [
+        "B",
+        "Cost of machinery and SCADA automation"
+       ],
+       [
+        "C",
+        "={b[em_total]}",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "D",
+        "=ROUND(C{r}*{O[machinery_maintenance]},2)",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "E",
+        "=D{r}*(1+{O[inflation]})",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "F",
+        "=E{r}*(1+{O[inflation]})",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "G",
+        "=F{r}*(1+{O[inflation]})",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "H",
+        "=G{r}*(1+{O[inflation]})",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "I",
+        "=SUM({dlp_col}{r}:H{r})",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "J",
+        "maintenance {pct[machinery_maintenance]:g} % of the machinery, inflation {pct[inflation]:g} %; total from year {dlp_next} (defect liability)"
+       ]
+      ]
+     },
+     {
+      "key": "elec_{b_n}",
+      "cells": [
+       [
+        "B",
+        "Cost of electric bills per year"
+       ],
+       [
+        "C",
+        "='SPS O&M'!C{b[elec]}",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "D",
+        "=C{r}",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "E",
+        "=D{r}",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "F",
+        "=E{r}",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "G",
+        "=F{r}",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "H",
+        "=G{r}",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "I",
+        "=SUM(D{r}:H{r})",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "J",
+        "no inflation"
+       ]
+      ]
+     },
+     {
+      "key": "dg_{b_n}",
+      "cells": [
+       [
+        "B",
+        "Cost of diesel and lubrication for D.G. set"
+       ],
+       [
+        "C",
+        "='SPS O&M'!C{b[dg]}",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "D",
+        "=C{r}",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "E",
+        "=D{r}",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "F",
+        "=E{r}",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "G",
+        "=F{r}",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "H",
+        "=G{r}",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "I",
+        "=SUM(D{r}:H{r})",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "J",
+        "no inflation"
+       ]
+      ]
+     },
+     {
+      "key": "op_{b_n}",
+      "cells": [
+       [
+        "B",
+        "Operation cost"
+       ],
+       [
+        "C",
+        "='SPS O&M'!C{b[op]}",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "D",
+        "=C{r}",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "E",
+        "=D{r}*(1+{O[operation_increase]})",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "F",
+        "=E{r}*(1+{O[operation_increase]})",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "G",
+        "=F{r}*(1+{O[operation_increase]})",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "H",
+        "=G{r}*(1+{O[operation_increase]})",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "I",
+        "=SUM(D{r}:H{r})",
+        {
+         "fmt": "#,##0.00"
+        }
+       ],
+       [
+        "J",
+        "+{pct[operation_increase]:g} % a year"
+       ]
+      ]
+     },
+     {
+      "skip": 1
+     }
+    ]
+   }
+  ]
+ }
+}

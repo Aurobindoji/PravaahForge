@@ -1,0 +1,143 @@
+{
+ "_readme": "Sheet BREAKUP OF COST (Rs lakh) of the sewer DPR (spec.py). Context: rows ([{name, cell, E / F / G / H: the column of its sub head}]). Gives row: t (the sub total).",
+ "name": "BREAKUP OF COST",
+ "sheet": [
+  "BREAKUP OF COST (Rs. lakh)",
+  8
+ ],
+ "widths": {
+  "A": 6,
+  "B": 52,
+  "C": 16,
+  "D": 13,
+  "E": 13,
+  "F": 13,
+  "G": 13,
+  "H": 13
+ },
+ "header": [
+  4,
+  [
+   "S.N.",
+   "Sub Head",
+   "Total cost of work",
+   "Building",
+   "R.C.C.",
+   "Pipe Line",
+   "Machinery",
+   "Misc."
+  ]
+ ],
+ "flow": {
+  "row": 5,
+  "items": [
+   {
+    "each": "rows",
+    "cells": [
+     [
+      "A",
+      "{n}"
+     ],
+     [
+      "B",
+      "{item[name]}"
+     ],
+     [
+      "C",
+      "={item[cell]}",
+      {
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "E",
+      "=C{r}",
+      {
+       "fmt": "#,##0.00",
+       "when": "item[E]"
+      }
+     ],
+     [
+      "F",
+      "=C{r}",
+      {
+       "fmt": "#,##0.00",
+       "when": "item[F]"
+      }
+     ],
+     [
+      "G",
+      "=C{r}",
+      {
+       "fmt": "#,##0.00",
+       "when": "item[G]"
+      }
+     ],
+     [
+      "H",
+      "=C{r}",
+      {
+       "fmt": "#,##0.00",
+       "when": "item[H]"
+      }
+     ]
+    ]
+   },
+   {
+    "key": "t",
+    "cells": [
+     [
+      "B",
+      "SUB TOTAL",
+      {
+       "font": "bold"
+      }
+     ],
+     [
+      "C",
+      "=SUM(C5:C{p})",
+      {
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "D",
+      "=SUM(D5:D{p})",
+      {
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "E",
+      "=SUM(E5:E{p})",
+      {
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "F",
+      "=SUM(F5:F{p})",
+      {
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "G",
+      "=SUM(G5:G{p})",
+      {
+       "fmt": "#,##0.00"
+      }
+     ],
+     [
+      "H",
+      "=SUM(H5:H{p})",
+      {
+       "fmt": "#,##0.00"
+      }
+     ]
+    ]
+   }
+  ]
+ },
+ "box_table": 4
+}

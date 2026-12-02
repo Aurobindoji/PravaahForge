@@ -1,0 +1,260 @@
+{
+ "_readme": "Sheet ECONOMICS (Rs lakh) of the sewer DPR (spec.py). Context: yrs (the stages' years), P, fj (Form j compre's cells).",
+ "name": "ECONOMICS",
+ "sheet": [
+  "ECONOMICS",
+  5
+ ],
+ "widths": {
+  "A": 6,
+  "B": 60,
+  "C": 16,
+  "D": 16,
+  "E": 16
+ },
+ "header": [
+  4,
+  [
+   "S.No.",
+   "Description",
+   "{yrs[0]}",
+   "{yrs[1]}",
+   "{yrs[2]}"
+  ]
+ ],
+ "cells": [
+  [
+   "A5",
+   1
+  ],
+  [
+   "B5",
+   "Project cost without centage (Rs. lakh)"
+  ],
+  [
+   "C5",
+   "={fj[total]}-{fj[centage]}",
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "D5",
+   "={fj[total]}-{fj[centage]}",
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "E5",
+   "={fj[total]}-{fj[centage]}",
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "A6",
+   2
+  ],
+  [
+   "B6",
+   "Population covered"
+  ],
+  [
+   "C6",
+   "={P[pop][0]}",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "D6",
+   "={P[pop][1]}",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "E6",
+   "={P[pop][2]}",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "A7",
+   3
+  ],
+  [
+   "B7",
+   "No. of households"
+  ],
+  [
+   "C7",
+   "={P[hh][0]}",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "D7",
+   "={P[hh][1]}",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "E7",
+   "={P[hh][2]}",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "A8",
+   4
+  ],
+  [
+   "B8",
+   "Per capita cost (Rs.)"
+  ],
+  [
+   "C8",
+   "=C5*100000/C6",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "D8",
+   "=D5*100000/D6",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "E8",
+   "=E5*100000/E6",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "A9",
+   5
+  ],
+  [
+   "B9",
+   "Annual expenditure (Rs. lakh)"
+  ],
+  [
+   "C9",
+   "=INCOME!C12/100000",
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "D9",
+   "=INCOME!D12/100000",
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "E9",
+   "=INCOME!E12/100000",
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "A10",
+   6
+  ],
+  [
+   "B10",
+   "Proposed tariff per household per month (Rs.)"
+  ],
+  [
+   "C10",
+   "=INCOME!C9",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "D10",
+   "=INCOME!D9",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "E10",
+   "=INCOME!E9",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "A11",
+   7
+  ],
+  [
+   "B11",
+   "Income as per the proposed tariff (Rs. lakh)"
+  ],
+  [
+   "C11",
+   "=INCOME!C11/100000",
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "D11",
+   "=INCOME!D11/100000",
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "E11",
+   "=INCOME!E11/100000",
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "A12",
+   8
+  ],
+  [
+   "B12",
+   "Net profit / loss (Rs. lakh)"
+  ],
+  [
+   "C12",
+   "=C11-C9",
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "D12",
+   "=D11-D9",
+   {
+    "fmt": "#,##0.00"
+   }
+  ],
+  [
+   "E12",
+   "=E11-E9",
+   {
+    "fmt": "#,##0.00"
+   }
+  ]
+ ],
+ "box_table": 4
+}

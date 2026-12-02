@@ -1,0 +1,64 @@
+{
+ "_readme": "Sheet sor (the schedule of rates) of the sewer DPR (spec.py). Context: title, items ([[code (a number when it is one), description, unit, rate]]).",
+ "name": "sor",
+ "widths": {
+  "A": 12,
+  "B": 100,
+  "C": 8,
+  "D": 12
+ },
+ "aligns": {
+  "nowrap": {
+   "wrap_text": false
+  }
+ },
+ "header": [
+  3,
+  [
+   "Item No.",
+   "Description of item",
+   "Unit",
+   "Rate"
+  ]
+ ],
+ "cells": [
+  [
+   "A1",
+   "{title}",
+   {
+    "font": "big"
+   }
+  ]
+ ],
+ "repeat": [
+  {
+   "items": "items",
+   "row": 4,
+   "cells": [
+    [
+     "A",
+     "{item[0]}"
+    ],
+    [
+     "B",
+     "{item[1]}",
+     {
+      "align": "nowrap"
+     }
+    ],
+    [
+     "C",
+     "{item[2]}"
+    ],
+    [
+     "D",
+     "{item[3]}",
+     {
+      "fmt": "0.00"
+     }
+    ]
+   ]
+  }
+ ],
+ "freeze": "A4"
+}

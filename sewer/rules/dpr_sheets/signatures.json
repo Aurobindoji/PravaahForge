@@ -1,0 +1,163 @@
+{
+ "_readme": "The signature block below a Form J (spec.into: a flow written into a sheet from a row). Context: PR (Project's cells), em (Civil and E&M names), sfx (' (Civil) / (E&M)' or '').",
+ "name": "signatures",
+ "flow": {
+  "row": 1,
+  "items": [
+   {
+    "cells": [
+     [
+      "A",
+      "Prepared by"
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      "=IF({PR[ae]}=\"\",\"\",\"(\"&{PR[ae]}&\")\")&IF({PR[ae_em]}=\"\",\"\",\"/(\"&{PR[ae_em]}&\")\")",
+      {
+       "when": "em"
+      }
+     ],
+     [
+      "A",
+      "=IF({PR[ae]}=\"\",\"\",\"(\"&{PR[ae]}&\")\")",
+      {
+       "when": "!em"
+      }
+     ],
+     [
+      "D",
+      "=IF({PR[ee]}=\"\",\"\",\"(\"&{PR[ee]}&\")\")&IF({PR[ee_em]}=\"\",\"\",\"/(\"&{PR[ee_em]}&\")\")",
+      {
+       "when": "em"
+      }
+     ],
+     [
+      "D",
+      "=IF({PR[ee]}=\"\",\"\",\"(\"&{PR[ee]}&\")\")",
+      {
+       "when": "!em"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      "Assistant Engineer{sfx}"
+     ],
+     [
+      "D",
+      "Executive Engineer{sfx}"
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      ""
+     ],
+     [
+      "D",
+      ""
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      "Checked"
+     ],
+     [
+      "D",
+      "Recommended"
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      "=IF({PR[computer]}=\"\",\"\",\"(\"&{PR[computer]}&\")\")"
+     ],
+     [
+      "D",
+      "=IF({PR[se]}=\"\",\"\",\"(\"&{PR[se]}&\")\")&IF({PR[se_em]}=\"\",\"\",\"/(\"&{PR[se_em]}&\")\")",
+      {
+       "when": "em"
+      }
+     ],
+     [
+      "D",
+      "=IF({PR[se]}=\"\",\"\",\"(\"&{PR[se]}&\")\")",
+      {
+       "when": "!em"
+      }
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      "Computer"
+     ],
+     [
+      "D",
+      "Superintending Engineer{sfx}"
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      ""
+     ],
+     [
+      "D",
+      ""
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      "Approved"
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      "=IF({PR[ce]}=\"\",\"\",\"(\"&{PR[ce]}&\")\")"
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      "Chief Engineer"
+     ]
+    ]
+   },
+   {
+    "cells": [
+     [
+      "A",
+      "=\"\"&{PR[zone]}"
+     ]
+    ]
+   }
+  ]
+ }
+}

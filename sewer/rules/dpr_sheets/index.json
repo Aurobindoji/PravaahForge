@@ -1,0 +1,13 @@
+{
+ "_readme": "Sheet Index of the sewer DPR (spec.py). Context: entries = [(number, description, sheet name)] in the order of the workbook; the page numbers are yellow inputs.",
+ "name": "Index",
+ "sheet": ["INDEX", 5],
+ "widths": {"A": 8, "B": 70, "C": 34, "D": 10, "E": 10},
+ "header": [4, ["Sl. No.", "Particulars", "Sheet", "Page from", "Page to"]],
+ "repeat": [
+  {"items": "entries", "row": 5, "cells": [
+   ["A", "{item[0]}", {"border": "box"}], ["B", "{item[1]}", {"border": "box"}], ["C", "{item[2]}", {"border": "box"}],
+   ["D", null, {"fill": "yellow", "border": "box"}], ["E", null, {"fill": "yellow", "border": "box"}]
+  ]}
+ ]
+}

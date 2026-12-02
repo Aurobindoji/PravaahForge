@@ -1,0 +1,282 @@
+{
+ "_readme": "Sheet INCOME (Rs) of the sewer DPR (spec.py). Context: stage, P (Population's cells), E (the economics settings), tax_share, tax_pct, nontax_pct.",
+ "name": "INCOME",
+ "sheet": [
+  "STATEMENT OF ANNUAL INCOME (Rs.)",
+  5
+ ],
+ "widths": {
+  "A": 6,
+  "B": 70,
+  "C": 18,
+  "D": 18,
+  "E": 18
+ },
+ "header": [
+  4,
+  [
+   "S.N.",
+   "Particulars",
+   "{stage[0]}",
+   "{stage[1]}",
+   "{stage[2]}"
+  ]
+ ],
+ "cells": [
+  [
+   "A5",
+   1
+  ],
+  [
+   "B5",
+   "Population served"
+  ],
+  [
+   "C5",
+   "={P[pop][0]}",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "D5",
+   "={P[pop][1]}",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "E5",
+   "={P[pop][2]}",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "A6",
+   2
+  ],
+  [
+   "B6",
+   "Number of households (sewer connections)"
+  ],
+  [
+   "C6",
+   "={P[hh][0]}",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "D6",
+   "={P[hh][1]}",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "E6",
+   "={P[hh][2]}",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "A7",
+   3
+  ],
+  [
+   "B7",
+   "Number of taxable houses ({tax_pct:g} % of households)"
+  ],
+  [
+   "C7",
+   "={P[hh][0]}*{tax_share}",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "D7",
+   "={P[hh][1]}*{tax_share}",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "E7",
+   "={P[hh][2]}*{tax_share}",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "A8",
+   4
+  ],
+  [
+   "B8",
+   "Number of non-taxable houses ({nontax_pct:g} % of households)"
+  ],
+  [
+   "C8",
+   "={P[hh][0]}*{E[nontaxable_share]}",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "D8",
+   "={P[hh][1]}*{E[nontaxable_share]}",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "E8",
+   "={P[hh][2]}*{E[nontaxable_share]}",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "A9",
+   5
+  ],
+  [
+   "B9",
+   "Sewer charges per house per month (Rs.) - taxable"
+  ],
+  [
+   "C9",
+   "{E[tariff_per_month][0]}",
+   {
+    "fill": "yellow"
+   }
+  ],
+  [
+   "D9",
+   "{E[tariff_per_month][1]}",
+   {
+    "fill": "yellow"
+   }
+  ],
+  [
+   "E9",
+   "{E[tariff_per_month][2]}",
+   {
+    "fill": "yellow"
+   }
+  ],
+  [
+   "A10",
+   6
+  ],
+  [
+   "B10",
+   "Sewer charges per house per month (Rs.) - poor family (half)"
+  ],
+  [
+   "C10",
+   "=ROUND(C9/2,-1)"
+  ],
+  [
+   "D10",
+   "=ROUND(D9/2,-1)"
+  ],
+  [
+   "E10",
+   "=ROUND(E9/2,-1)"
+  ],
+  [
+   "A11",
+   7
+  ],
+  [
+   "B11",
+   "Hence total income (Rs. / year)",
+   {
+    "font": "bold"
+   }
+  ],
+  [
+   "A12",
+   8
+  ],
+  [
+   "B12",
+   "Annual recurring expenditure (Rs.)"
+  ],
+  [
+   "B13",
+   "Net profit (+) / loss (-)",
+   {
+    "font": "bold"
+   }
+  ],
+  [
+   "C11",
+   "=ROUND((C7*C9+C8*C10)*12,-3)",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "C12",
+   "='RECURRING EXP'!C10",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "C13",
+   "=C11-C12",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "D11",
+   "=ROUND((D7*D9+D8*D10)*12,-3)",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "D12",
+   "='RECURRING EXP'!D10",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "D13",
+   "=D11-D12",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "E11",
+   "=ROUND((E7*E9+E8*E10)*12,-3)",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "E12",
+   "='RECURRING EXP'!E10",
+   {
+    "fmt": "#,##0"
+   }
+  ],
+  [
+   "E13",
+   "=E11-E12",
+   {
+    "fmt": "#,##0"
+   }
+  ]
+ ],
+ "box_table": 4
+}
