@@ -2,17 +2,21 @@
   --bg: #fafafa; --panel: #ffffff; --text: #1f2933; --muted: #6b7280; --line: #d9dde3; --accent: #1565c0;
   --ok: #2e7d32; --err: #c62828;
 }
-@media (prefers-color-scheme: dark) {
-  :root { --bg: #15181d; --panel: #1d2128; --text: #e6e8eb; --muted: #9aa3ad; --line: #333a44; --accent: #64a7ff;
-          --ok: #81c784; --err: #ef9a9a; }
+@media (prefers-color-scheme: dark) {             /* Windows' choice, unless the page's button chose light */
+  :root:not([data-theme="light"]) { --bg: #15181d; --panel: #1d2128; --text: #e6e8eb; --muted: #9aa3ad; --line: #333a44;
+          --accent: #64a7ff; --ok: #81c784; --err: #ef9a9a; }
 }
+:root[data-theme="dark"] { --bg: #15181d; --panel: #1d2128; --text: #e6e8eb; --muted: #9aa3ad; --line: #333a44;
+          --accent: #64a7ff; --ok: #81c784; --err: #ef9a9a; color-scheme: dark; }
+:root[data-theme="light"] { color-scheme: light; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; font: 14px/1.45 system-ui, "Segoe UI", "Nirmala UI", sans-serif;
              background: var(--bg); color: var(--text); }
 body { display: flex; }
 #side { width: 340px; min-width: 280px; height: 100%; overflow: auto; background: var(--panel);
         border-right: 1px solid var(--line); padding: 12px 14px; }
-#map { flex: 1; height: 100%; }
+#mainwrap { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; }
+#map { flex: 1; min-height: 0; }
 header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 h1 { font-size: 17px; margin: 4px 0 10px; }
 h2 { font-size: 14px; margin: 14px 0 6px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
@@ -90,3 +94,41 @@ input.pre { width: 5em; }
 label.inl { min-width: 0; }
 #glbox code { font-size: 11px; }
 #glbox .warn { color: #c62828; }
+
+/* the simulation's draw-off pattern: 24 hours in six columns */
+.patgrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; }
+.patgrid label { min-width: 0; font-size: 11px; display: flex; flex-direction: column; }
+.patgrid input { width: 100%; box-sizing: border-box; }
+.row[hidden] { display: none; }                  /* a hidden row stays hidden (.row is a flex box) */
+#simbase { min-width: 9.5em; }
+
+/* the design's data table: a panel under the map */
+#tbl { height: 38vh; min-height: 160px; display: flex; flex-direction: column; border-top: 2px solid var(--line);
+       background: var(--panel); }
+#tbl[hidden] { display: none; }
+#tblbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 4px 8px; border-bottom: 1px solid var(--line); }
+#tblbar input[type=text] { flex: 0 1 200px; padding: 2px 6px; font-size: 12px; }
+#tblbar label { font-size: 12px; color: var(--muted); }
+#tblbar .grow { flex: 1; }
+#tbltabs { display: flex; gap: 3px; }
+#tblwrap { flex: 1; overflow: auto; }
+#tblt { border-collapse: collapse; table-layout: fixed; font-size: 12px; }
+#tblt th, #tblt td { border: 1px solid var(--line); padding: 0 5px; height: 23px; white-space: nowrap; overflow: hidden;
+                     text-overflow: ellipsis; text-align: right; }
+#tblt th.l, #tblt td.l { text-align: left; }
+#tblt th { position: sticky; top: 0; z-index: 1; background: var(--bg); font-weight: 600; cursor: pointer; }
+#tblt th.edh { text-decoration: underline dotted; }
+#tblt th .rsz { position: absolute; right: 0; top: 0; width: 6px; height: 100%; cursor: col-resize; }
+#tblt tr.trow { cursor: pointer; }
+#tblt tr.trow:hover td { background: rgba(127, 127, 127, .12); }
+#tblt tr.sel td { background: rgba(255, 214, 0, .3); }
+#tblt td.ed { box-shadow: inset 0 -2px 0 rgba(21, 101, 192, .35); }
+#tblt td.chg { background: #fff59d; color: #1f2933; }
+#tblt td input, #tblt td select { width: 100%; height: 21px; padding: 0 3px; font-size: 12px; border-radius: 3px; }
+
+/* find on the map (find.js) */
+.findbox { background: var(--panel); padding: 2px; }
+.findbox input { width: 210px; font-size: 13px; border: 0; outline: none; padding: 5px 7px; background: var(--panel); }
+#findres { max-height: 300px; overflow: auto; background: var(--panel); }
+#findres div { padding: 3px 7px; cursor: pointer; font-size: 12px; white-space: nowrap; }
+#findres div.on, #findres div:hover { background: rgba(255, 214, 0, .35); }

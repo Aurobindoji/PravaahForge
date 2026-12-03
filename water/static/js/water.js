@@ -10,6 +10,8 @@ import { editJunction, editPipe, forReq, joinPreview, loadProject, pageSource, r
   setSizes } from "./tools.js";
 import { hooks, kept as wardsKept, projection, restore as wardsRestore, wardTable } from "./wards.js";
 import { withDefaults } from "./mode.js";
+import { tableDesign } from "./table.js";
+import { findSource } from "./find.js";
 
 hooks(saveSoon, replaceWards);
 pageSource(wardsKept);
@@ -110,6 +112,10 @@ $("ohtadd").onclick = () => {
 
 map.on("click", e => { if (placing) placeOht(e.latlng); });
 
+// the OHTs in the find box (find.js): the page's, and the design's (proposed ones too)
+findSource(() => [...ohts.map(o => ({ name: o.name, kind: "OHT", ll: [o.lat, o.lng] })),
+  ...((lastDesign && lastDesign.outlets) || []).filter(o => o.latlng).map(o => ({ name: o.name, kind: "OHT", ll: o.latlng }))]);
+
 // ------------------------------------------------------------------------------------------------- the inputs
 const CONS = ["cases", "pmax", "dmin", "dmax", "hdpe_max", "hl", "stg", "margin", "brk"];
 let consVals = {};
@@ -146,6 +152,28 @@ $("wsbon").onchange = renderSb;
 $("peak").onchange = () => { $("peakv").hidden = $("peak").value !== "given"; };
 renderCons({});
 
+// the app's suggestions taken away (as the old app): all the proposed OHTs (their areas go to the neighbouring OZs) /
+// all the suggested tube wells (each OZ then takes the map's only); "bring back" undoes it. Used by the next run.
+let SUG = { oht_off: [], oht_off_all: false, tw_off: [], tw_off_all: false };
+function sugRender() {
+  const one = (kind, off) => html`<div class="row"><b>${t("sug_" + kind)}</b>: ${off
+    ? html`<span class="hint">${t("sug_" + kind + "_off")}</span> <button class="small" data-sug="${kind}" data-on="1">${t("sug_back")}</button>`
+    : html`<button class="small" data-sug="${kind}" data-on="0">${t("sug_" + kind + "_rm")}</button>`}</div>`;
+  const ohtOff = SUG.oht_off_all || SUG.oht_off.length > 0, twOff = SUG.tw_off_all || SUG.tw_off.length > 0;
+  render($("sugbox"), html`${one("oht", ohtOff)}${one("tw", twOff)}<div class="hint">${t("sug_hint")}</div>`);
+  $("sugbox").querySelectorAll("button[data-sug]").forEach(b => {
+    b.onclick = () => {
+      const k = b.dataset.sug;
+      if (b.dataset.on === "1") { SUG[k + "_off_all"] = false; SUG[k + "_off"] = []; }
+      else if (confirm(t("sug_" + k + "_q"))) SUG[k + "_off_all"] = true;
+      else return;
+      sugRender();
+      status(t("sug_rerun"));
+    };
+  });
+}
+sugRender();
+
 function ohtRows() {
   return ohts.map(o => ({ ...o, existing: o.existing ? "1" : "0", rebore: o.rebore ?? "", low_head: o.low_head || "vfd" }));
 }
@@ -178,7 +206,7 @@ function reqAsTyped() {
     load_by: v("wloadby"), projection: projection(), ward_table: wardTable(),
     oht_inflow: v("winflow"), near_m: v("wnearm"), fire_lps: v("wfirelps"), fire_min_m: v("wfiremin"),
     cons: consInputs(), tw_standby: sbInputs(),
-    simulate: $("simon").checked,
+    simulate: $("simon").checked, sug: JSON.parse(JSON.stringify(SUG)),
   };
 }
 
@@ -201,6 +229,10 @@ function setInputs(r, kept) {
   SB = (sb.rows && sb.rows.length ? sb.rows : SB_DEF).map(x => x.slice());
   renderSb();
   $("simon").checked = !!r.simulate && r.simulate !== "0";
+  const sg = r.sug || {};
+  SUG = { oht_off: Array.isArray(sg.oht_off) ? sg.oht_off : [], oht_off_all: !!sg.oht_off_all,
+    tw_off: Array.isArray(sg.tw_off) ? sg.tw_off : [], tw_off_all: !!sg.tw_off_all };
+  sugRender();
   ohts = (kept || r.ohts || []).map(o => ({ name: o.name, lat: +o.lat, lng: +o.lng, existing: ["1", 1, true].includes(o.existing),
     capacity_kl: o.capacity_kl === "" ? null : o.capacity_kl ?? null, staging_m: o.staging_m === "" ? null : o.staging_m ?? null,
     tubewells: o.tubewells === "" ? null : o.tubewells ?? null, rebore: o.rebore === "" ? null : o.rebore ?? null,
@@ -264,6 +296,7 @@ $("zrun").onclick = async () => {
     if (!z.ok) return status(z.log, "err");
     showZoning(z);
     lastDesignShown = null;
+    tableDesign(null);
     render($("dsum"), "");
     status(`${z.zones.length} OZ, ${z.dmas.length} DMA`, "ok");
   } finally { $("zrun").disabled = false; }
@@ -314,7 +347,9 @@ function showDesign(d) {
       .bindTooltip(esc(`${o.name}: ${t("staging")} ${o.staging_m ?? "-"} m, ${o.flow ?? ""} L/s`)).addTo(designLayer);
   }
   designSummary(d);
+  tableDesign(d);
   $("simbox").hidden = false;
+  simLoadInfo();
   izList();
 }
 
@@ -362,7 +397,8 @@ $("drun").onclick = async () => {
 // ------------------------------------------------------------------------------------------------- simulation
 // The designed network on the map, junctions coloured by their head, pipes by velocity or flow (the colour chosen);
 // an EPS has an hour slider and a player (hour by hour, after the last hour again from 0, until ⏸) - as the old app.
-const SIM = { res: null, hour: 0, timer: null, colour: "p", nodes: {}, pipes: {} };
+const SIM = { res: null, hour: 0, timer: null, colour: "p", nodes: {}, pipes: {},
+  info: null, pattern: null, extra: [], fires: [] };          // what the last design allows; the page's loads
 const V_SCALE = [[0.3, "#90caf9"], [1, "#43a047"], [2, "#fdd835"], [3, "#fb8c00"], [Infinity, "#d32f2f"]];
 const Q_SCALE = [[1, "#b3e5fc"], [5, "#4fc3f7"], [20, "#0288d1"], [50, "#01579b"], [Infinity, "#1a237e"]];
 
@@ -505,7 +541,12 @@ function ssaPanel(r) {
     <tr><td>${t("maxp")}</td><td>${s.max_p} m (${s.max_at})</td></tr>
     <tr><td>v max</td><td>${s.v_max} m/s</td></tr>
     <tr><td>${t("lown")}</td><td>${s.low_n}</td></tr>
-  </table>${colourButtons()}`);
+    ${r.extra_lps ? html`<tr><td>${t("simextralps")}</td><td>${r.extra_lps} L/s</td></tr>` : ""}
+  </table>
+  ${(r.fires || []).length ? html`<table class="lay"><tr><th>Fire</th><th>L/s</th><th>${t("simfirehead")}</th></tr>
+    ${r.fires.map(f => html`<tr><td>${f.node}</td><td>${f.lps}</td>
+      <td class="${f.ok === false ? "bad" : ""}">${f.p} ${f.p_peak != null ? html`<span class="hint">(${f.p_peak})</span>` : ""}${f.ok === true ? " ✓" : f.ok === false ? " ✕" : ""}</td></tr>`)}
+  </table>` : ""}${colourButtons()}`);
   wireColours();
   simColour();
 }
@@ -557,6 +598,105 @@ $("simmode").onchange = () => {
   const eps = $("simmode").value === "eps";
   $("simbase").hidden = eps;
   $("simhours").hidden = !eps;
+  document.querySelectorAll("#simbox .simssa").forEach(el => { el.hidden = eps; });
+  document.querySelectorAll("#simbox .simeps").forEach(el => { el.hidden = !eps; });
+  simBase();
+};
+
+// ---- the load inputs (as the old app's Simulation tab): an hour / a factor, the pattern, extra loads and fires
+function simBase() {
+  const eps = $("simmode").value === "eps", b = $("simbase").value;
+  $("simhour").hidden = eps || b !== "hour";
+  $("simfactor").hidden = eps || b !== "factor";
+}
+$("simbase").onchange = simBase;
+
+function simRows() {
+  for (const [box, list] of [["simextra", SIM.extra], ["simfire", SIM.fires]]) {
+    render($(box), list.length ? html`${list.map((x, i) => html`<div class="row">
+      <input type="text" list="simnodes" placeholder="junction" value="${x.node}" data-i="${i}" data-f="node" style="width:9em">
+      <input type="number" min="0" step="0.5" value="${x.lps}" data-i="${i}" data-f="lps" style="width:5em"> L/s
+      <button class="small" data-del="${i}">✕</button></div>`)}` : html`<div class="hint">${t("simnone")}</div>`);
+    $(box).querySelectorAll("input[data-f]").forEach(el => { el.oninput = () => { list[+el.dataset.i][el.dataset.f] = el.value; }; });
+    $(box).querySelectorAll("button[data-del]").forEach(b => { b.onclick = () => { list.splice(+b.dataset.del, 1); simRows(); }; });
+  }
+}
+
+function simHourOptions() {
+  const pat = SIM.pattern || [], keep = $("simhour").value;
+  render($("simhour"), html`${pat.map((f, h) => html`<option value="${h}">${String(h).padStart(2, "0")}:00 (× ${f})</option>`)}`);
+  $("simhour").value = keep || "19";
+}
+
+function simPatSum() {
+  const s = (SIM.pattern || []).reduce((a, b) => a + b, 0);
+  render($("simpatsum"), html`${t("simpatsum")} ${s.toFixed(2)}${Math.abs(s - 24) > 0.05 ? html` <b class="bad">(${t("simpatnot24")})</b>` : " ✓"}`);
+}
+
+function simPatEditor() {
+  render($("simpat"), html`<div class="patgrid">${(SIM.pattern || []).map((f, h) => html`<label class="hint">${h}-${h + 1}
+    <input type="number" min="0" max="10" step="0.05" value="${f}" data-h="${h}"></label>`)}</div>`);
+  $("simpat").querySelectorAll("input[data-h]").forEach(el => {
+    el.oninput = () => {
+      const v = parseFloat(el.value);
+      if (!Number.isNaN(v)) { SIM.pattern[+el.dataset.h] = v; simPatSum(); simHourOptions(); }
+    };
+  });
+  simPatSum();
+}
+
+function simPatChanged() {
+  const d = SIM.info && SIM.info.pattern;
+  return !!(d && SIM.pattern && SIM.pattern.some((v, h) => Math.abs(v - d[h]) > 1e-9));
+}
+
+function simInfoText() {
+  const r = SIM.info;
+  $("siminfo").textContent = r ? t("siminfo").replace("{made}", r.made || "-").replace("{tanks}", (r.tanks || []).length)
+    : t("simnodesign");
+}
+
+// what the last design allows (its stages, the pattern, the filling hours, the fire flow) - after a design is shown
+async function simLoadInfo() {
+  const name = $("pname").value.trim();
+  const r = name ? await get("/api/sim_info", { name }).catch(() => null) : null;
+  SIM.info = r && r.ok ? r : null;
+  $("simrun").disabled = !SIM.info;
+  simInfoText();
+  if (!SIM.info) return;
+  for (const o of $("simstage").options) o.disabled = o.value !== "ult" && !(r.stages || {})[o.value];
+  if ($("simstage").selectedOptions[0].disabled) $("simstage").value = "ult";
+  if (!SIM.pattern || SIM.pattern.length !== 24) SIM.pattern = r.pattern.slice();
+  $("siminflow").placeholder = (r.windows || []).map(w => `${w[0]}-${w[1]}`).join(", ");
+  render($("simnodes"), html`${((lastDesign && lastDesign.nodes) || []).slice(0, 20000).map(n => html`<option value="${n.label}">`)}`);
+  simHourOptions();
+  simPatEditor();
+  simRows();
+}
+
+function simReq() {
+  const rows = list => list.filter(x => String(x.node || "").trim()).map(x => ({ node: String(x.node).trim(), lps: x.lps }));
+  const q = { name: $("pname").value.trim(), mode: $("simmode").value, stage: $("simstage").value, extra: rows(SIM.extra) };
+  if (simPatChanged()) q.pattern = SIM.pattern;
+  if (q.mode === "ssa") Object.assign(q, { base: $("simbase").value, hour: $("simhour").value, factor: $("simfactor").value,
+    fires: rows(SIM.fires), min_m: $("simfiremin").value });
+  else Object.assign(q, { hours: $("simhours").value, inflow: $("siminflow").value.trim() });
+  return q;
+}
+
+$("simpatreset").onclick = () => {
+  if (!SIM.info) return;
+  SIM.pattern = SIM.info.pattern.slice();
+  simPatEditor();
+  simHourOptions();
+};
+$("simextraadd").onclick = () => { SIM.extra.push({ node: "", lps: 1 }); simRows(); };
+$("simfireadd").onclick = () => { SIM.fires.push({ node: "", lps: (SIM.info && SIM.info.fire_lps) || 10 }); simRows(); };
+$("simclear").onclick = () => {
+  simStop();
+  SIM.res = null;
+  simLayer.clearLayers();
+  render($("simout"), "");
 };
 
 $("simrun").onclick = async () => {
@@ -564,8 +704,7 @@ $("simrun").onclick = async () => {
   $("simrun").disabled = true;
   try {
     const mode = $("simmode").value;
-    const r = await post("/api/sim", { name: $("pname").value.trim(), mode, stage: $("simstage").value,
-      base: $("simbase").value, hours: $("simhours").value });
+    const r = await post("/api/sim", simReq());
     if (!r.ok) return status(r.log, "err");
     (mode === "eps" ? showEps : showSsa)(r);
     status(`${mode.toUpperCase()}: ${r.seconds} s`, "ok");
@@ -702,10 +841,13 @@ export async function showLast(name, dxf) {
   render($("dsum"), "");
   render($("simout"), "");
   lastZoning = lastDesignShown = lastIz = null;
+  tableDesign(null);
   $("simbox").hidden = true;
   $("izbox").hidden = true;
   $("drun").disabled = true;
   ohts = [];
+  SUG = { oht_off: [], oht_off_all: false, tw_off: [], tw_off_all: false };
+  sugRender();
   lastDesign = null;
   showBase(true);
   const [r, kept] = await Promise.all([get("/api/last", { name }), get("/api/lists", { name })]);
@@ -729,5 +871,8 @@ onLang(() => {
   if (lastZoning) zoneSummary(lastZoning);
   if (lastDesignShown) designSummary(lastDesignShown);
   if (SIM.res) (SIM.res.mode === "eps" ? epsPanel : ssaPanel)(SIM.res);
+  simInfoText();
+  if (SIM.info) { simRows(); simPatSum(); }
   if (lastIz) izShow(...lastIz);
+  sugRender();
 });

@@ -7,6 +7,8 @@ import { onLang, t, tr } from "./i18n.js";
 import { layers, map, showBase } from "./map.js";
 import { editManhole, editSewer, forReq, pageSource, saveSoon, setSizes } from "./tools.js";
 import { withDefaults } from "./mode.js";
+import { tableDesign } from "./table.js";
+import { findSource } from "./find.js";
 
 const $ = id => document.getElementById(id);
 const designLayer = L.layerGroup().addTo(map);
@@ -32,7 +34,7 @@ function status(msg, cls = "") {
 }
 
 // the page's zoning / design inputs: id -> the request's key (kept with the project, back on opening)
-const INPUTS = { stp: "stp", catalog: "catalog", lpcd: "sewage_lpcd", startdepth: "start_depth", popbase: "pop_initial",
+const INPUTS = { stp: "stp", catalog: "catalog", joint: "joint", lpcd: "sewage_lpcd", startdepth: "start_depth", popbase: "pop_initial",
   baseyear: "base_year", census: "census", popmeth: "pop_method", popfl: "floating_pct", zmode: "mode",
   maxdepth: "max_depth", bdrop: "bend_drop", mhsp: "mh_spacing", bangle: "bend_angle", maxz: "max_zones" };
 
@@ -51,6 +53,7 @@ export function restoreInputs(page) {
     if (v === undefined || v === null) continue;
     if (el.type === "checkbox") el.checked = !!v;
     else if (el.tagName !== "SELECT" || [...el.options].some(o => o.value === String(v))) el.value = v;
+    if (id === "catalog") fillJoints();               // the joints of the catalog given, before its joint is set
   }
 }
 
@@ -63,7 +66,9 @@ const SIMPLE = { sewage_lpcd: "108", start_depth: "0.7", census: "", pop_method:
   mode: "auto", max_depth: "", bend_drop: true, mh_spacing: "30", bend_angle: "20", max_zones: "8" };
 
 function req() {
-  return withDefaults(Object.assign({ name: $("pname").value.trim(), joint: "ss" }, inputs(), forReq()), SIMPLE);
+  const r = withDefaults(Object.assign({ name: $("pname").value.trim() }, inputs(), forReq()), SIMPLE);
+  if (!r.joint) r.joint = "ss";                         // a catalog without joints (DWC): the program's default
+  return r;
 }
 
 function costParts(o) {
@@ -120,7 +125,13 @@ function stageBox(stages) {
     <div class="hint">${t("stagenote")}</div>`;
 }
 
+// the design's manholes (the new ones too) and sewers in the find box (find.js)
+let designShown = null;
+findSource(() => (designShown ? [...(designShown.manholes || []).filter(m => m.latlng).map(m => ({ name: m.label, kind: "manhole", ll: m.latlng })),
+  ...(designShown.sewers || []).filter(x => x.pts && x.pts.length > 1).map(x => ({ name: x.label, kind: "sewer", pts: x.pts }))] : []));
+
 function showDesign(d) {
+  designShown = d;
   showBase(false);
   designLayer.clearLayers();
   designNodes.clearLayers();
@@ -156,6 +167,7 @@ function showDesign(d) {
   }
   nodesByZoom();
   designSummary(d);
+  tableDesign(d);
 }
 
 // the design's summary (drawn again on a language switch, the map as it is)
@@ -241,9 +253,23 @@ $("drun").onclick = async () => {
   } finally { $("drun").disabled = false; }
 };
 
+// the pipe catalogs, and the joints of the one chosen (a RCC catalog's Manning n is by its joint; S/S the default)
+let catalogs = [];
+function fillJoints() {
+  const c = catalogs.find(x => x.name === $("catalog").value), keep = $("joint").value;
+  const js = (c && c.joints) || [];
+  render($("joint"), js.length ? html`${js.map(j => html`<option value="${j}">${t("joint_" + j).startsWith("joint_") ? j : t("joint_" + j)}</option>`)}`
+    : html`<option value="">${t("joint_none")}</option>`);
+  $("joint").value = js.includes(keep) ? keep : js.includes("ss") ? "ss" : (js[0] || "");
+  $("joint").disabled = !js.length;
+}
+$("catalog").addEventListener("change", fillJoints);   // (saved by the inputs' own listener)
+
 export async function loadCatalogs() {
   const r = await get("/api/catalogs");
-  render($("catalog"), html`${(r.catalogs || []).map(c => html`<option value="${c.name}">${c.name}</option>`)}`);
+  catalogs = r.catalogs || [];
+  render($("catalog"), html`${catalogs.map(c => html`<option value="${c.name}">${c.name}</option>`)}`);
+  fillJoints();
 }
 
 // a project opened: its zoning / design made last, if any
@@ -257,6 +283,8 @@ export async function showLast(name) {
   render($("dsum"), "");
   render($("zexres"), "");
   lastZoning = lastZex = lastDesignShown = null;
+  designShown = null;
+  tableDesign(null);
   $("drun").disabled = true;
   $("zexport").disabled = true;
   const r = await get("/api/last", { name });
@@ -266,6 +294,7 @@ export async function showLast(name) {
 
 // a language switch: the options (the chosen one kept), the export's files and the design's summary again (the map as it is)
 onLang(() => {
+  fillJoints();
   if (lastZoning) optionsTable(lastZoning);
   if (lastZex) zexFiles(...lastZex);
   if (lastDesignShown) designSummary(lastDesignShown);

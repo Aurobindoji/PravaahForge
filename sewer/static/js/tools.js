@@ -9,6 +9,7 @@ import { esc, html, render } from "./html.js";
 import { isEn, onLang, t } from "./i18n.js";
 import { draw } from "./drawhelp.js";
 import { layers, map } from "./map.js";
+import { findSource } from "./find.js";
 
 const $ = id => document.getElementById(id);
 const drawnLayer = L.featureGroup().addTo(map);
@@ -134,12 +135,7 @@ function summary() {
   const ne = Object.keys(edits.conduits).length + Object.keys(edits.manholes).length + edits.trunk.length;
   render($("toolsum"), html`${Object.keys(KINDS).filter(k => c[k]).map(k => html`<span class="leg">${t("tk_" + k)}: ${c[k]}</span>`)}
     ${ne ? html`<span class="leg">${t("edits")}: ${ne} <button class="small" id="editsclear" title="${t("editsclear")}">✕</button></span>` : ""}`);
-  if ($("editsclear")) $("editsclear").onclick = () => {
-    if (!confirm(t("editsclearq"))) return;
-    edits = { conduits: {}, manholes: {}, trunk: [] };
-    showEdits();
-    saveSoon();
-  };
+  if ($("editsclear")) $("editsclear").onclick = () => { if (confirm(t("editsclearq"))) clearEdits(); };
 }
 
 // ---- a project opened: its drawing and edits back; the page's inputs to design.js (returned)
@@ -215,7 +211,30 @@ export function editManhole(m) {
   $("emil").onchange = upd;
 }
 
+// the edits as they are now / one changed / a trunk marked or not / all removed - for the data table (table.js)
+export const editsNow = () => edits;
+export function setEdit(group, label, field, value) {
+  const x = Object.assign({}, edits[group][label]);
+  if (value === null || value === undefined || value === "") delete x[field];
+  else x[field] = value;
+  if (Object.keys(x).length) edits[group][label] = x;
+  else delete edits[group][label];
+  showEdits();
+  saveSoon();
+}
+export function toggleTrunk(conduit) {
+  edits.trunk = edits.trunk.includes(conduit) ? edits.trunk.filter(x => x !== conduit) : edits.trunk.concat([conduit]);
+  showEdits();
+  saveSoon();
+}
+export function clearEdits() {
+  edits = { conduits: {}, manholes: {}, trunk: [] };
+  showEdits();
+  saveSoon();
+}
+
 function showEdits() {
+  document.dispatchEvent(new CustomEvent("edits-changed"));
   const rows = [
     ...Object.entries(edits.conduits).map(([k, v]) => ["c", k, [v.D ? v.D + " mm" : "", v.slope ? "1 in " + Math.round(1 / v.slope) : ""].filter(Boolean).join(", ")]),
     ...Object.entries(edits.manholes).map(([k, v]) => ["m", k, [v.gl != null ? "GL " + v.gl : "", v.invert != null ? "IL " + v.invert : ""].filter(Boolean).join(", ")]),
@@ -233,6 +252,12 @@ function showEdits() {
     };
   });
 }
+
+// the drawn features in the find box (find.js)
+findSource(() => drawnLayer.getLayers().map(l => {
+  const ll = KINDS[l.kind].shape === "polygon" ? l.getLatLngs()[0] : l.getLatLngs();
+  return { name: l.props.name, kind: t("tk_" + l.kind), pts: KINDS[l.kind].shape === "polygon" ? ll.concat([ll[0]]) : ll };
+}));
 
 // ---- the buttons
 document.querySelectorAll("[data-draw]").forEach(b => { b.onclick = () => startDraw(b.dataset.draw); });

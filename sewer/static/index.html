@@ -16,7 +16,7 @@
 <aside id="side">
   <header>
     <h1 data-t="title"></h1>
-    <span class="hbtns"><button id="mode" class="small"></button><button id="lang" class="small"></button></span>
+    <span class="hbtns"><button id="theme" class="small"></button><button id="mode" class="small"></button><button id="lang" class="small"></button></span>
   </header>
 
   <section>
@@ -97,6 +97,7 @@
     <h2 data-t="design"></h2>
     <div class="row"><label for="stp" data-t="stp"></label><input id="stp" type="text" maxlength="40"></div>
     <div class="row"><label for="catalog" data-t="catalog"></label><select id="catalog"></select></div>
+    <div class="row" id="jointrow"><label for="joint" data-t="joint" data-tt="jointtip"></label><select id="joint"></select></div>
     <div class="row"><label for="popbase" data-t="popbase"></label><input id="popbase" type="number" min="0" step="1"></div>
     <div class="row"><label for="baseyear" data-t="baseyear"></label><input id="baseyear" type="number" min="1900" max="2200" step="1" value="2027"></div>
     <div class="row adv"><label for="lpcd" data-t="lpcd"></label><input id="lpcd" type="number" min="1" step="1" value="108"></div>
@@ -139,6 +140,8 @@
     <div id="zexres"></div>
     <div class="row"><button id="drun" class="primary" data-t="dodesign" disabled></button></div>
     <div id="dsum"></div>
+    <div class="row" id="tblrow" hidden><button id="tblbtn" data-t="tblbtn" data-tt="tblbtntip"></button>
+      <span class="hint" id="tbledits"></span></div>
     <details id="editbox">
       <summary data-t="edits"></summary>
       <div class="hint" data-t="editclick"></div>
@@ -156,6 +159,24 @@
 
   <div id="status" class="status"></div>
 </aside>
-<main id="map"></main>
+<div id="mainwrap">
+  <main id="map"></main>
+  <div id="tbl" hidden>
+    <div id="tblbar">
+      <span id="tbltabs"></span>
+      <input type="text" id="tblq" data-tp="tb_find">
+      <label class="inl"><input type="checkbox" id="tblfail"> <span data-t="tb_fail"></span></label>
+      <span id="tblsum" class="hint"></span>
+      <span class="grow"></span>
+      <span class="hint" id="tblnedits"></span>
+      <button id="tblrun" class="small primary" data-t="tb_run" data-tt="tb_runtip"></button>
+      <button id="tblclear" class="small" data-t="tb_clear"></button>
+      <button id="tblwreset" class="small" data-t="tb_wreset" data-tt="tb_wresettip"></button>
+      <button id="tblcsv" class="small" data-t="tb_csv" data-tt="tb_csvtip"></button>
+      <button id="tblclose" class="small" data-tt="tb_close">✕</button>
+    </div>
+    <div id="tblwrap"><table id="tblt"><tbody></tbody></table></div>
+  </div>
+</div>
 </body>
 </html>

@@ -1,6 +1,7 @@
 // The sewer page: project, KML, layout. Each part of the page in its own module (ES modules, no build step).
 import { get, kmlText as fileText, post } from "./api.js";
 import { html, render } from "./html.js";
+import "./theme.js";
 import { applyTexts, isEn, onLang, setLang, t } from "./i18n.js";
 import { loadCatalogs, restoreInputs, showLast } from "./design.js";
 import { loadProject } from "./tools.js";

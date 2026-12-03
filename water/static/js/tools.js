@@ -8,6 +8,7 @@ import { esc, html, render } from "./html.js";
 import { isEn, onLang, t } from "./i18n.js";
 import { draw } from "./drawhelp.js";
 import { layers, map } from "./map.js";
+import { findSource } from "./find.js";
 
 const $ = id => document.getElementById(id);
 const drawnLayer = L.featureGroup().addTo(map);
@@ -176,7 +177,7 @@ function summary() {
   const ne = Object.keys(edits.pipes).length + Object.keys(edits.junctions).length;
   render($("toolsum"), html`${Object.keys(KINDS).filter(k => c[k]).map(k => html`<span class="leg">${t("tk_" + k)}: ${c[k]}</span>`)}
     ${ne ? html`<span class="leg">${t("edits")}: ${ne} <button class="small" id="editsclear">✕</button></span>` : ""}`);
-  if ($("editsclear")) $("editsclear").onclick = () => { edits = { pipes: {}, junctions: {} }; showEdits(); saveSoon(); };
+  if ($("editsclear")) $("editsclear").onclick = clearEdits;
 }
 
 // ---- a project opened: its drawing back on the map
@@ -248,7 +249,25 @@ export function editJunction(n) {
   $("ejpop").onchange = upd;
 }
 
+// the edits as they are now / one changed / all removed - for the data table (table.js)
+export const editsNow = () => edits;
+export function setEdit(group, label, field, value) {
+  const x = Object.assign({}, edits[group][label]);
+  if (value === null || value === undefined || value === "") delete x[field];
+  else x[field] = value;
+  if (Object.keys(x).length) edits[group][label] = x;
+  else delete edits[group][label];
+  showEdits();
+  saveSoon();
+}
+export function clearEdits() {
+  edits = { pipes: {}, junctions: {} };
+  showEdits();
+  saveSoon();
+}
+
 function showEdits() {
+  document.dispatchEvent(new CustomEvent("edits-changed"));
   const rows = [...Object.entries(edits.pipes).map(([k, v]) => [k, v.size]),
     ...Object.entries(edits.junctions).map(([k, v]) => [k, [v.gl != null ? "GL " + v.gl : "", v.pop != null ? t("pop") + " " + v.pop : ""].filter(Boolean).join(", ")])];
   render($("editlist"), rows.length ? html`<table class="lay">${rows.map(([k, v]) =>
@@ -291,6 +310,14 @@ export async function joinPreview(reqOf) {
     document.dispatchEvent(new CustomEvent("net-changed", { detail: e }));
   };
 }
+
+// the drawn features in the find box (find.js)
+findSource(() => drawnLayer.getLayers().map(l => {
+  const k = KINDS[l.kind];
+  if (k.shape === "point") return { name: l.props.name, kind: t("tk_" + l.kind), ll: l.getLatLng() };
+  const ll = k.shape === "polygon" ? l.getLatLngs()[0] : l.getLatLngs();
+  return { name: l.props.name, kind: t("tk_" + l.kind), pts: k.shape === "polygon" ? ll.concat([ll[0]]) : ll };
+}));
 
 // ---- the buttons
 document.querySelectorAll("[data-draw]").forEach(b => { b.onclick = () => startDraw(b.dataset.draw); });

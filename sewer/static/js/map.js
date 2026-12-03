@@ -45,10 +45,17 @@ export function showKml(text) {
   return n;
 }
 
+// the network's sewers and manholes as last drawn (for the find box: find.js)
+export const geom = { pipes: {}, nodes: {} };
+
 export function showLayout(lay) {
   showBase(true);
   network.clearLayers();
+  geom.pipes = {};
+  geom.nodes = {};
   if (!lay || !lay.network) return;
+  for (const n of lay.network.nodes) if (n.latlng) geom.nodes[n.name] = n.latlng;
+  for (const c of lay.network.conduits) if (c.latlngs.length > 1) geom.pipes[c.name] = c.latlngs;
   for (const c of lay.network.conduits) {
     if (c.latlngs.length > 1) {
       L.polyline(c.latlngs, { color: "#1565c0", weight: 2 })
@@ -76,6 +83,10 @@ export function showNet(d, onNode, fit, onPipe) {
   issueLayer.clearLayers();
   network.clearLayers();
   drawing.clearLayers();
+  geom.pipes = {};
+  geom.nodes = {};
+  for (const [name, n] of Object.entries(d.nodes || {})) if (n.latlng) geom.nodes[name] = n.latlng;
+  for (const c of d.conduits || []) if (c.pts.length > 1) geom.pipes[c.label] = c.pts;
   for (const c of d.conduits || []) {
     if (c.pts.length > 1) {
       L.polyline(c.pts, { renderer: canvas, color: "#1565c0", weight: 2.5 })

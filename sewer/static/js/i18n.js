@@ -198,6 +198,63 @@ const TEXTS = {
   dxfroadslocal: ["सड़कों से layout नक्शे पर बनता है - coordinate system (UTM) चुनें।", "The road layout is made on the map - choose a coordinate system (UTM)."],
   dxfroadsok: ["Drawing से {roads} सड़कें और {spots} GL बिंदु नक्शे पर - अब STP / boundary जोड़ें और 'Layout बनाएँ' (GL: spot levels)।", "{roads} roads and {spots} GL points of the drawing on the map - now add the STP / boundary and 'Make layout' (GL: spot levels)."],
   dxfroadsfar: ["({far} दूर के level छोड़े)", "({far} far levels left out)"],
+  // the design's data table (table.js)
+  tblbtn: ["☷ Sewer / manhole तालिका", "☷ Sewer / manhole table"],
+  tblbtntip: ["Design के हर sewer / manhole की तालिका: जाँच, खोज, बदलाव, CSV", "Every sewer / manhole of the design: checks, find, changes, CSV"],
+  tb_conduits: ["Conduits", "Conduits"],
+  tb_manholes: ["Manholes", "Manholes"],
+  tb_from: ["से", "From"],
+  tb_to: ["तक", "To"],
+  tb_smin: ["न्यूनतम 1 in", "Min 1 in"],
+  tb_vinit: ["v आधार वर्ष", "v base year"],
+  tb_vmid: ["v +15 वर्ष", "v +15 years"],
+  tb_depthup: ["गहराई u/s", "Depth u/s"],
+  tb_depthdn: ["गहराई d/s", "Depth d/s"],
+  tb_checks: ["जाँच", "Checks"],
+  tb_flags: ["सूचना", "Flags"],
+  tb_trunktip: ["Click = यह sewer trunk / outfall sewer (घरों के connection नहीं): इसके manholes व्यास के अनुसार 60 / 90 / 120 / 150 m दूरी पर; दोबारा click = हटाएँ। अगले design में लगेगा",
+    "Click = this sewer is a trunk / outfall sewer (no house connections): its manholes 60 / 90 / 120 / 150 m apart by its diameter; click again = not trunk. Used by the next design"],
+  tb_pieces: ["टुकड़े (नए MH से)", "Pieces (new MH)"],
+  tb_newmh: ["नया MH", "New MH"],
+  tb_newmhtip: ["मोड़ पर / दूरी के लिए डाला गया नया manhole - उसका GL sewer के साथ interpolate किया है; survey का GL हो तो 'GL m' में भरें",
+    "A new manhole put in at a bend / for the spacing - its GL is interpolated along the sewer; give the survey GL in 'GL m'"],
+  tb_bend: ["मोड़", "bend"],
+  tb_spacing: ["दूरी", "spacing"],
+  tb_invert: ["Invert (जाने वाला) m", "Invert (outgoing) m"],
+  tb_depth: ["गहराई m", "Depth m"],
+  tb_ins: ["आने वाले", "Incoming"],
+  tb_outs: ["जाने वाले", "Outgoing"],
+  tb_find: ["खोजें: sewer / manhole", "Find: sewer / manhole"],
+  tb_fail: ["सिर्फ़ fail वाले", "Failing only"],
+  tb_rows: ["पंक्तियाँ", "rows"],
+  tb_allok: ["सब जाँचें ठीक", "all checks pass"],
+  tb_run: ["बदलाव के साथ design दोबारा", "Design again with the changes"],
+  tb_runtip: ["तालिका में किए बदलावों के साथ चुने option का Design फिर से चलाएँ", "Run the chosen option's Design again with the changes made in the table"],
+  tb_clear: ["सब बदलाव हटाएँ", "Remove all changes"],
+  tb_wreset: ["⇔ बराबर चौड़ाई", "⇔ Equal widths"],
+  tb_wresettip: ["सब columns की चौड़ाई फिर से बराबर", "All columns the same width again"],
+  tb_csv: ["⇩ CSV", "⇩ CSV"],
+  tb_csvtip: ["दिख रही पंक्तियाँ CSV file में", "The rows shown, as a CSV file"],
+  tb_close: ["तालिका बंद करें", "Close the table"],
+  tb_rsz: ["खींचकर चौड़ाई बदलें; double-click = पूरा text दिखे इतना चौड़ा", "Drag to change the width; double-click = wide enough for the whole text"],
+  tb_edittip: ["इस column के cell पर click करके बदलें (पीला = बदला हुआ)", "Click a cell of this column to change it (yellow = changed)"],
+  tb_changed: ["बदला हुआ - design में:", "changed - in the design:"],
+  tb_nedits: ["{n} बदलाव (अगले design में लगेंगे)", "{n} change(s) (used by the next design)"],
+  // find on the map (find.js)
+  find_ph: ["नक्शे पर खोजें: नाम…", "Find on the map: name…"],
+  find_tip: ["Manhole, sewer या खींची / KML की चीज़ का नाम (या उसका हिस्सा) - Enter / click से वहाँ पहुँचें; नक्शे पर mouse हो तो Ctrl+F",
+    "Name (or part) of a manhole, sewer or a drawn / KML feature - Enter / click goes there; Ctrl+F with the mouse over the map"],
+  find_none: ["कुछ नहीं मिला", "nothing found"],
+  // light / dark (theme.js)
+  theme_auto: ["रंग: Windows के अनुसार - click = हल्का", "Colours: as Windows - click = light"],
+  theme_light: ["रंग: हल्का - click = गहरा", "Colours: light - click = dark"],
+  theme_dark: ["रंग: गहरा - click = Windows के अनुसार", "Colours: dark - click = as Windows"],
+  // the joint of the pipes (design.js)
+  joint: ["Joint", "Joint"],
+  jointtip: ["Pipes के joint का प्रकार - RCC catalog में Manning n उसी से", "The pipes' joint - a RCC catalog's Manning n is by it"],
+  joint_ss: ["S/S (spigot-socket)", "S/S (spigot-socket)"],
+  joint_collar: ["Collar", "Collar"],
+  joint_none: ["— (इस catalog में नहीं)", "— (not in this catalog)"],
 };
 
 let EN = false;
@@ -236,5 +293,6 @@ export function setLang(en) {
 export function applyTexts(root = document) {
   root.querySelectorAll("[data-t]").forEach(el => { el.textContent = t(el.dataset.t); });
   root.querySelectorAll("[data-tt]").forEach(el => { el.title = t(el.dataset.tt); });
+  root.querySelectorAll("[data-tp]").forEach(el => { el.placeholder = t(el.dataset.tp); });
   document.documentElement.lang = EN ? "en" : "hi";
 }
