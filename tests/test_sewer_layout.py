@@ -104,3 +104,33 @@ def test_the_layouts_own_name_prefixes(kml):
     r = layout.run("prefixed", kml, spacing=30, node_prefix="1 x", pipe_prefix="")
     assert all(n["name"].startswith("MH-") for n in r["network"]["nodes"])
     assert all(c["name"].startswith("CO-") for c in r["network"]["conduits"])
+
+
+def test_the_layout_gives_its_drawing_and_the_map_boundary(kml):
+    """As the old sewer app: "Make layout" writes <name>_layout.dxf (every manhole and sewer, by name) and
+    <name>_boundary.kml (the named project boundary) in the project's output folder; a drawing without a polygon
+    takes an old boundary file away."""
+    import os
+    import xml.etree.ElementTree as ET
+
+    import ezdxf
+
+    from sewer.core import geo
+    from sewer.data import project
+    from sewer.run import layout
+    r = layout.run("outs", kml, spacing=30)
+    assert r["files"] == ["outs_layout.dxf", "outs_boundary.kml"]
+    folder = os.path.join(project.output_root(), "outs")
+    texts = {e.dxf.text for e in ezdxf.readfile(os.path.join(folder, "outs_layout.dxf")).modelspace().query("TEXT")}
+    assert {n["name"] for n in r["network"]["nodes"]} <= texts                  # a sewer's: "CO-1/-mm/- L=26.7"
+    assert {c["name"] for c in r["network"]["conduits"]} <= {s.split("/")[0] for s in texts}
+    b = geo.parse_kml(open(os.path.join(folder, "outs_boundary.kml"), encoding="utf-8").read())["polygons"]
+    want = [f for f in geo.parse_kml(kml)["polygons"] if "boundary" in f["name"].lower()]
+    assert len(b) == len(want) == 1 and b[0]["coords"][0][:2] == pytest.approx(want[0]["coords"][0][:2], abs=1e-6)
+    # the same drawing without its polygons: no boundary, the old file gone
+    root = ET.fromstring(kml)
+    for parent in root.iter():
+        for pm in [c for c in parent if c.tag.endswith("Placemark") and any(g.tag.endswith("Polygon") for g in c.iter())]:
+            parent.remove(pm)
+    r = layout.run("outs", ET.tostring(root, encoding="unicode"), gl_mode="flat", flat_gl=80, spacing=30)
+    assert r["files"] == ["outs_layout.dxf"] and not os.path.isfile(os.path.join(folder, "outs_boundary.kml"))

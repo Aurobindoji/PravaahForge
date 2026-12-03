@@ -4,7 +4,7 @@ import { esc } from "./html.js";
 
 export const map = L.map("map", { zoomControl: true }).setView([25.33, 82.99], 14);
 
-const bases = {
+export const bases = {
   "OpenStreetMap": L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
     { maxZoom: 19, attribution: "© OpenStreetMap contributors" }),
   "Satellite (Google)": L.tileLayer("https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}",

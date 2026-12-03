@@ -154,7 +154,21 @@ function counts() {
   group.eachLayer(l => { c[l.kind] = (c[l.kind] || 0) + 1; });
   render($("drawinfo"), html`${Object.keys(KINDS).filter(k => c[k]).map(k => html`<span class="leg">${t("dk_" + k)}: ${c[k]}</span>`)}
     ${dirty ? html`<span class="leg bad">${t("dk_changed")}</span>` : ""}`);
+  if ($("dkget")) $("dkget").disabled = !group.getLayers().length;
 }
+
+// ---- the drawing downloaded as a KML file (the opened KML as it is while unchanged)
+if ($("dkget")) $("dkget").onclick = () => {
+  if (!group.getLayers().length) return;
+  stop();
+  if (selected && selected.editing && selected.editing.enabled && selected.editing.enabled()) { selected.editing.disable(); touched(); }
+  const name = ($("pname").value.trim() || "project").replace(/[\\/:*?"<>|]+/g, "_");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text()], { type: "application/vnd.google-earth.kml+xml" }));
+  a.download = `${name}_drawing.kml`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
 
 function select(l) {
   if (selected && selected !== l && selected.editing && selected.editing.enabled && selected.editing.enabled()) { selected.editing.disable(); touched(); }

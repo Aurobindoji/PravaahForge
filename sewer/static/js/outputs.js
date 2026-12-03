@@ -10,6 +10,8 @@ const $ = id => document.getElementById(id);
 
 // kind: its names, the file pattern (path in the output folder), the button that makes it, every file or the newest
 const KINDS = [
+  { hi: "Layout - drawing (DXF)", en: "Layout - drawing (DXF)", re: /_layout\.dxf$/, make: "mklayout" },
+  { hi: "नक्शे की boundary (KML)", en: "Map boundary (KML)", re: /_boundary\.kml$/, make: "mklayout" },
   { hi: "Zoning options - workbook, लागत, zone सीमाएँ, नक्शे", en: "Zoning options - workbook, costs, zone boundaries, maps",
     re: /_zoning_\d{8}_\d{4}(\.xlsx|_costs\.xlsx|_zone_boundaries\.dxf|_\d{2}_[^/]*\.(dxf|png)|_GL[^/]*\.png)$/, make: "zrun", all: true },
   { hi: "चुने option के zones - DXF + KML + Excel", en: "The chosen option's zones - DXF + KML + Excel",

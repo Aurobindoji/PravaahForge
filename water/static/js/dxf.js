@@ -67,6 +67,8 @@ function draw(d, fit) {
   $("netsug").disabled = !Object.keys(d.suggest || {}).length;
   render($("netlabels"), html`${t("nt_labels")} (${d.label_levels || 0})`);
   render($("netsug"), html`${t("nt_sug")} (${Object.keys(d.suggest || {}).length})`);
+  $("netrejoin").hidden = !d.cuts;                    // only when an earlier repair cut loops (<junction>-C1 ...)
+  render($("netrejoin"), html`${t("nt_rejoin")} (${d.cuts || 0})`);
   prefixFill();
 }
 
@@ -254,6 +256,11 @@ function pipeForm(c, latlng) {
 document.querySelectorAll("[data-mode]").forEach(b => { b.onclick = () => setMode(b.dataset.mode); });
 $("netlabels").onclick = () => edit([{ op: "gl_from_labels" }]);
 $("netsug").onclick = () => { if (confirm(t("nt_sugq"))) edit([{ op: "apply_suggestions" }]); };
+// the loop cut heads of an earlier auto repair merged back into their junctions - a water network's loops are wanted
+$("netrejoin").onclick = () => {
+  const n = (NET && NET.cuts) || 0;
+  if (n && confirm(t("nt_rejoinq").replace("{n}", n))) edit([{ op: "rejoin_cuts" }], t("nt_rejoinok").replace("{n}", n));
+};
 void MODES;
 
 $("dxffile").onchange = async e => {

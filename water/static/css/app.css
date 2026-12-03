@@ -132,3 +132,40 @@ label.inl { min-width: 0; }
 #findres { max-height: 300px; overflow: auto; background: var(--panel); }
 #findres div { padding: 3px 7px; cursor: pointer; font-size: 12px; white-space: nowrap; }
 #findres div.on, #findres div:hover { background: rgba(255, 214, 0, .35); }
+
+/* maps from a URL (basemaps.js) */
+.urlmaps { background: var(--panel); color: var(--text); }
+.urlmaps > a#umbtn { width: auto; padding: 0 8px; font-size: 12px; white-space: nowrap; background: var(--panel); color: var(--text); }
+#umbox { width: 320px; padding: 6px 8px; font-size: 12px; max-height: 70vh; overflow: auto; }
+#umbox .row label { min-width: 90px; }
+#umbox input[type="text"] { width: 100%; }
+#umbox input[type="number"] { width: 70px; }
+#umbox a[data-ex] { display: inline; width: auto; height: auto; line-height: inherit; border: 0; background: none;
+  color: var(--accent); text-decoration: underline; margin-right: 6px; }
+
+/* help (help.js): the tour and the guide */
+#tourblock { position: fixed; inset: 0; z-index: 3000; display: none; }
+body.touring #tourblock, body.touring #tourlit, body.touring #tourcard { display: block; }
+.tourdim { position: fixed; background: rgba(0, 0, 0, .55); }
+#tourlit { position: fixed; z-index: 3001; display: none; border: 2px solid #ffd600; border-radius: 6px; pointer-events: none;
+  box-shadow: 0 0 0 4px rgba(255, 214, 0, .25); }
+#tourcard { position: fixed; z-index: 3002; display: none; background: var(--panel); color: var(--text); border: 1px solid var(--line);
+  border-radius: 8px; padding: 10px 12px; box-shadow: 0 6px 24px rgba(0, 0, 0, .35); }
+#tourcard h3 { margin: 2px 0 6px; font-size: 15px; }
+#tourcard p { margin: 0 0 10px; font-size: 13px; line-height: 1.45; }
+#tourcard .tc-n { font-size: 11px; color: var(--muted); }
+#tourcard .tc-act { display: flex; gap: 6px; align-items: center; }
+#tourcard .grow { flex: 1; }
+#guide { position: fixed; inset: 0; z-index: 2500; background: rgba(0, 0, 0, .45); display: flex; align-items: center; justify-content: center; }
+#guide[hidden] { display: none; }
+#guide .gbox { background: var(--panel); color: var(--text); width: min(820px, 94vw); height: min(88vh, 900px); border-radius: 8px;
+  display: flex; flex-direction: column; box-shadow: 0 8px 30px rgba(0, 0, 0, .4); }
+#guide .ghead { display: flex; gap: 6px; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--line); font-size: 15px; }
+#guide .ghead .grow { flex: 1; }
+#guide .gbody { overflow: auto; padding: 6px 18px 18px; font-size: 13px; line-height: 1.5; }
+#guide h3 { margin: 18px 0 6px; font-size: 14px; border-bottom: 1px solid var(--line); padding-bottom: 3px; }
+#guide .gtoc a { color: var(--accent); }
+#guide ol li { margin: 3px 0; }
+#guide table.gfields { border-collapse: collapse; margin: 6px 0 4px; width: 100%; }
+#guide table.gfields td { border-bottom: 1px solid var(--line); padding: 3px 6px; vertical-align: top; }
+#guide table.gfields td:first-child { width: 34%; }

@@ -2,6 +2,8 @@
 import { get, kmlText as fileText, post } from "./api.js";
 import { html, render } from "./html.js";
 import "./theme.js";
+import "./basemaps.js";
+import "./help.js";
 import { applyTexts, isEn, setLang, t } from "./i18n.js";
 import { openNet } from "./dxf.js";
 import { showLayout } from "./map.js";

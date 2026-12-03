@@ -103,6 +103,7 @@ function placeOht(latlng) {
 }
 
 $("ohtadd").onclick = () => {
+  simPickStop();                                      // picking a load / fire junction ends
   placing = !placing;
   mapMode.taker = placing ? placeOht : null;          // a click on the network's junction / pipe places it too
   $("ohtadd").classList.toggle("primary", placing);
@@ -327,7 +328,7 @@ function showDesign(d) {
     L.polyline(pts, { renderer: canvas, color: p.closed ? "#9e9e9e" : col(p.size), weight: p.closed ? 2 : 3, dashArray: p.closed ? "4 4" : null })
       .bindTooltip(esc(`${p.label}: ${p.size || "-"}, ${p.length} m, ${p.flow} L/s, ${p.v} m/s, ${p.hl_km} m/km` +
         `${p.closed ? " (" + t("closedv") + ")" : ""}${p.checks && p.checks.length ? " ⚠ " + p.checks.join("; ") : ""}`), { sticky: true })
-      .on("click", () => { $("editbox").open = true; editPipe(p); })
+      .on("click", () => { if (mapMode.taker) return; $("editbox").open = true; editPipe(p); })   // placing / picking: the map's
       .addTo(designLayer);
   }
   const s = d.summary;
@@ -338,7 +339,7 @@ function showDesign(d) {
     L.circleMarker(n.latlng, low ? { renderer: canvas, radius: 4, color: "#c62828", fillOpacity: 1 }
       : { renderer: canvas, radius: 2.5, color: "#455a64", weight: 1, fillColor: "#eceff1", fillOpacity: 1 })
       .bindTooltip(esc(`${n.label}: ${n.p} m${n.checks.length ? " ⚠ " + n.checks.join("; ") : ""}`))
-      .on("click", () => { $("editbox").open = true; editJunction(n); })
+      .on("click", () => { if (mapMode.taker) return; $("editbox").open = true; editJunction(n); })
       .addTo(low ? designLayer : designNodes);
   }
   nodesByZoom();
@@ -398,7 +399,7 @@ $("drun").onclick = async () => {
 // The designed network on the map, junctions coloured by their head, pipes by velocity or flow (the colour chosen);
 // an EPS has an hour slider and a player (hour by hour, after the last hour again from 0, until ⏸) - as the old app.
 const SIM = { res: null, hour: 0, timer: null, colour: "p", nodes: {}, pipes: {},
-  info: null, pattern: null, extra: [], fires: [] };          // what the last design allows; the page's loads
+  info: null, pattern: null, extra: [], fires: [], pick: null };   // what the last design allows; the page's loads; pick: "extra" / "fires" while picking on the map
 const V_SCALE = [[0.3, "#90caf9"], [1, "#43a047"], [2, "#fdd835"], [3, "#fb8c00"], [Infinity, "#d32f2f"]];
 const Q_SCALE = [[1, "#b3e5fc"], [5, "#4fc3f7"], [20, "#0288d1"], [50, "#01579b"], [Infinity, "#1a237e"]];
 
@@ -463,7 +464,8 @@ function simDraw(r) {
     const pt = geom.nodes[lab] || ll[lab];
     if (!pt) return;
     SIM.nodes[lab] = { i, mk: L.circleMarker(pt, { renderer: canvas, radius: 4.5, color: "#263238", weight: 1,
-      fillColor: "#b0bec5", fillOpacity: 1 }).bindTooltip(() => nodeTip(lab, i)).addTo(simLayer) };
+      fillColor: "#b0bec5", fillOpacity: 1 }).bindTooltip(() => nodeTip(lab, i))
+      .on("click", e => { if (!mapMode.taker) simPopup(lab, e.latlng); }).addTo(simLayer) };
   });
 }
 
@@ -692,6 +694,65 @@ $("simpatreset").onclick = () => {
 };
 $("simextraadd").onclick = () => { SIM.extra.push({ node: "", lps: 1 }); simRows(); };
 $("simfireadd").onclick = () => { SIM.fires.push({ node: "", lps: (SIM.info && SIM.info.fire_lps) || 10 }); simRows(); };
+
+// ---- a load / fire added from the map: "📍 pick" then a click near a junction of the last design, or a simulated
+// junction's popup (its head, and "load here" / "fire here" - as the old app)
+function simAdd(kind, node) {
+  if (kind === "fires") SIM.fires.push({ node, lps: (SIM.info && SIM.info.fire_lps) || 10 });
+  else SIM.extra.push({ node, lps: 1 });
+  simRows();
+  $(kind === "fires" ? "simfirebox" : "simloadbox").open = true;
+  status(`${t(kind === "fires" ? "simfire" : "simextra")}: ${t("simadded")} ${node}`, "ok");
+}
+
+function simPickStop() {
+  if (!SIM.pick) return;
+  SIM.pick = null;
+  if (mapMode.taker === simPickAt) mapMode.taker = null;
+  for (const id of ["simextrapick", "simfirepick"]) $(id).classList.remove("primary");
+  map.getContainer().style.cursor = "";
+}
+
+function simPickAt(latlng) {
+  const at = map.latLngToContainerPoint(latlng);
+  let best = null, bd = 20;                                   // px: the nearest junction within 20 px of the click
+  for (const n of (lastDesign && lastDesign.nodes) || []) {
+    if (!n.latlng) continue;
+    const d = at.distanceTo(map.latLngToContainerPoint(n.latlng));
+    if (d < bd) { bd = d; best = n.label; }
+  }
+  if (!best) return status(t("simpicknone"), "err");
+  simAdd(SIM.pick, best);                                     // the mode stays on for the next junction
+}
+
+function simPickStart(kind) {
+  const again = SIM.pick === kind;
+  simPickStop();
+  if (again || !lastDesign) return;
+  if (placing) { placing = false; $("ohtadd").classList.remove("primary"); }
+  SIM.pick = kind;
+  mapMode.taker = simPickAt;
+  $(kind === "fires" ? "simfirepick" : "simextrapick").classList.add("primary");
+  map.getContainer().style.cursor = "crosshair";
+  status(t("simpickhint"));
+}
+$("simextrapick").onclick = () => simPickStart("extra");
+$("simfirepick").onclick = () => simPickStart("fires");
+map.on("click", e => { if (SIM.pick) simPickAt(e.latlng); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") simPickStop(); });
+
+function simPopup(lab, latlng) {
+  const x = SIM.nodes[lab], v = vals(), r = SIM.res;
+  const p = x && v && v.P[x.i] != null ? v.P[x.i] : null;
+  const el = document.createElement("div");
+  render(el, html`<b>${lab}</b><br>${p != null
+    ? html`${t("simpophead")} <b>${p} m</b>${r.mode === "eps" ? html` <span class="hint">(${hourName(SIM.hour)})</span>` : ""}`
+    : html`<span class="hint">${t("simrunfirst")}</span>`}
+    <div class="row" style="margin-top:4px"><button class="small" data-a="extra">${t("simloadhere")}</button>
+    ${$("simmode").value === "ssa" ? html`<button class="small" data-a="fires">${t("simfirehere")}</button>` : ""}</div>`);
+  el.querySelectorAll("button[data-a]").forEach(b => { b.onclick = () => { map.closePopup(); simAdd(b.dataset.a, lab); }; });
+  L.popup({ maxWidth: 280 }).setLatLng(latlng).setContent(el).openOn(map);
+}
 $("simclear").onclick = () => {
   simStop();
   SIM.res = null;
@@ -848,6 +909,7 @@ export async function showLast(name, dxf) {
   ohts = [];
   SUG = { oht_off: [], oht_off_all: false, tw_off: [], tw_off_all: false };
   sugRender();
+  simPickStop();
   lastDesign = null;
   showBase(true);
   const [r, kept] = await Promise.all([get("/api/last", { name }), get("/api/lists", { name })]);

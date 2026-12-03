@@ -2,7 +2,7 @@
 from water.net import repair
 from .common import _UNDO
 from .coords import converters
-from .problems import issues
+from .problems import cut_pairs, issues
 from .suggest import label_levels, suggestions
 from .texts import _tuples
 
@@ -45,7 +45,8 @@ def page_data(st, full=True, touched=None):
            "local": not st.get("epsg"), "epsg": st.get("epsg"), "dxf": st["dxf"],
            "suggest": {n: [s["label"], s["d"], s["gl"]["value"] if s["gl"] else None, p[0], p[1]]
                        for (n, s), p in zip(sug.items(), sl)},
-           "label_levels": len(label_levels(st))}
+           "label_levels": len(label_levels(st)),
+           "cuts": len(cut_pairs(net))}                        # loop cut heads of an earlier repair ("join back")
     if full:
         # nodes in drawing order; lat / lon of all of them in one transform
         names = [n for n in net["nodes"] if net["nodes"][n].get("xy")]

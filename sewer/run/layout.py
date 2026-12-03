@@ -60,7 +60,40 @@ def run(name, kml, gl_mode="spots", flat_gl=None, snap=1.0, spacing=30.0, node_p
                                                                   "snap": snap, "spacing": spacing,
                                                                   "node_prefix": np_, "pipe_prefix": pp_}})
     project.save(nm, network_file="network.json")
-    return dict(result(nm), ok=True)
+    files = outputs(nm, r)
+    return dict(result(nm), ok=True, files=files)
+
+
+def outputs(nm, r):
+    """The layout's two outputs in the project's output folder (as the old app): <name>_layout.dxf - the manholes and
+    sewers with their names and GLs - and <name>_boundary.kml - the project boundary (the wards when none is named;
+    an old one taken away when the drawing has none). Their file names back; a failure here never undoes the layout."""
+    from sewer.out import cad
+    folder = os.path.join(project.output_root(), nm)
+    os.makedirs(folder, exist_ok=True)
+    out = []
+    net = r["network"]
+    try:
+        dnodes = {n: {"xy": v["xy"], "gl": v.get("ground"), "il": None, "outfall": False} for n, v in net["nodes"].items()}
+        dconds = [{"label": k["label"], "pts": k["vertices"], "D": None, "slope": None, "length": k["length_m"],
+                   "start": k["start_node"], "stop": k["stop_node"], "dir": None} for k in net["conduits"]]
+        f_dxf = os.path.join(folder, f"{nm}_layout.dxf")
+        cad.write_dxf(f_dxf, dnodes, dconds, cad.default_text_height(net))
+        out.append(os.path.basename(f_dxf))
+    except Exception as e:                                       # noqa: BLE001 - told, the layout stays
+        out.append(f"layout DXF: {type(e).__name__}: {e}")
+    f_b = os.path.join(folder, f"{nm}_boundary.kml")
+    polys = [p for p in r.get("boundary_ll") or [] if len(p) >= 3]
+    if polys:
+        ring = lambda p: " ".join(f"{x:.7f},{y:.7f},0" for x, y in (p + [p[0]] if p[0] != p[-1] else p))  # noqa: E731
+        store.write_text(f_b, '<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document>'
+                         + "".join("<Placemark><name>Project boundary</name><Polygon><outerBoundaryIs><LinearRing><coordinates>"
+                                   + ring(p) + "</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark>" for p in polys)
+                         + "</Document></kml>\n")
+        out.append(os.path.basename(f_b))
+    elif os.path.isfile(f_b):
+        os.remove(f_b)
+    return out
 
 
 def _mm(net):

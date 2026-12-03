@@ -2,6 +2,8 @@
 import { get, kmlText as fileText, post } from "./api.js";
 import { html, render } from "./html.js";
 import "./theme.js";
+import "./basemaps.js";
+import "./help.js";
 import { applyTexts, isEn, onLang, setLang, t } from "./i18n.js";
 import { loadCatalogs, restoreInputs, showLast } from "./design.js";
 import { loadProject } from "./tools.js";
@@ -109,8 +111,10 @@ $("mklayout").onclick = async () => {
     loadProject(r.name, await get("/api/lists", { name: r.name }));
     showLayout(r);
     showSummary(r);
-    status(`${t("manholes")} ${r.summary.manholes}, ${t("sewers")} ${r.summary.sewers}`, "ok");
+    status(`${t("manholes")} ${r.summary.manholes}, ${t("sewers")} ${r.summary.sewers}`
+      + ((r.files || []).length ? ` · Outputs: ${r.files.join(", ")}` : ""), "ok");
     refreshList();
+    if ($("outbox").open) refreshOutputs();
   } finally { $("mklayout").disabled = false; }
 };
 

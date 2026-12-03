@@ -112,5 +112,8 @@ def layout_from_kml(kml, gl_mode="spots", flat_gl=None, snap=1.0, spacing=30.0, 
     summary = {"manholes": len(net["nodes"]), "sewers": len(net["conduits"]),
                "length_m": round(sum(c["length_m"] for c in net["conduits"]), 1), "gl": gls,
                "boundary": "named" if named else ("wards" if polys else "none")}
+    # the boundary's polygons in lon / lat for the map boundary KML (as the old app wrote it: every named one, else
+    # every polygon - the wards)
+    bnd_ll = [[(c[0], c[1]) for c in f["coords"]] for f in (named or polys)]
     return {"network": net, "crs": {"epsg": epsg}, "population": population, "population_rows": rows,
-            "marks": marks, "summary": summary}
+            "marks": marks, "summary": summary, "boundary_ll": bnd_ll}

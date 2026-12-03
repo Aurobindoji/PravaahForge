@@ -16,7 +16,7 @@
 <aside id="side">
   <header>
     <h1 data-t="title"></h1>
-    <span class="hbtns"><button id="theme" class="small"></button><button id="mode" class="small"></button><button id="lang" class="small"></button></span>
+    <span class="hbtns"><button id="guidebtn" class="small">?</button><button id="tourbtn" class="small">▶</button><button id="theme" class="small"></button><button id="mode" class="small"></button><button id="lang" class="small"></button></span>
   </header>
 
   <section>
@@ -67,7 +67,8 @@
         <button class="small" data-mode="place" data-t="md_place"></button>
       </div>
       <div class="hint" id="nethint"></div>
-      <div class="row"><button class="small" id="netlabels"></button><button class="small" id="netsug"></button></div>
+      <div class="row"><button class="small" id="netlabels"></button><button class="small" id="netsug"></button>
+        <button class="small" id="netrejoin" data-tt="nt_rejointip" hidden></button></div>
       <div id="issues"></div>
     </div>
   </section>
@@ -88,6 +89,7 @@
       <button class="small" data-dk="ward" data-t="dk_ward"></button>
       <button class="small" data-dk="spot" data-t="dk_spot"></button>
       <button class="small" data-dk="point" data-t="dk_point"></button>
+      <button class="small" id="dkget" data-t="dk_get" data-tt="dk_gettip" disabled></button>
     </div>
     <div class="hint" id="drawhint"></div>
     <div id="drawform"></div>
@@ -233,10 +235,13 @@
       <div class="row"><button id="simpatreset" class="small" data-t="simpatreset"></button><span class="hint" id="simpatsum"></span></div></details>
     <details id="simloadbox"><summary data-t="simextra"></summary>
       <div id="simextra"></div>
-      <div class="row"><button id="simextraadd" class="small" data-t="simextraadd"></button></div></details>
+      <div class="row"><button id="simextraadd" class="small" data-t="simextraadd"></button>
+        <button id="simextrapick" class="small" data-t="simpick"></button></div></details>
     <details id="simfirebox" class="simssa"><summary data-t="simfire"></summary>
       <div id="simfire"></div>
       <div class="row"><button id="simfireadd" class="small" data-t="simfireadd"></button>
+        <button id="simfirepick" class="small" data-t="simpick"></button></div>
+      <div class="row">
         <label for="simfiremin" data-t="simfiremin"></label><input id="simfiremin" type="number" min="0" max="100" step="0.5"></div></details>
     <datalist id="simnodes"></datalist>
     <div class="row"><label for="simlo" data-t="simlo"></label><input id="simlo" type="number" min="0" step="0.5" value="17"></div>
