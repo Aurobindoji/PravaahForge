@@ -6,12 +6,13 @@ import { get, post } from "./api.js";
 import { esc, html, render } from "./html.js";
 import { isEn, onLang, t } from "./i18n.js";
 import { geom, layers, map, mapMode, showBase } from "./map.js";
-import { editJunction, editPipe, forReq, joinPreview, loadProject, pageSource, replaceWards, saveSoon, savedOhts, setExtra,
-  setSizes } from "./tools.js";
+import { editJunction, editPipe, forReq, joinPreview, loadProject, pageSource, placePoints, replaceWards, saveSoon, savedOhts,
+  setExtra, setSizes } from "./tools.js";
 import { hooks, kept as wardsKept, projection, restore as wardsRestore, wardTable } from "./wards.js";
 import { withDefaults } from "./mode.js";
 import { tableDesign } from "./table.js";
 import { findSource } from "./find.js";
+import { chart, group, range } from "./simchart.js";
 
 hooks(saveSoon, replaceWards);
 pageSource(wardsKept);
@@ -285,7 +286,49 @@ function zoneSummary(z) {
       <td>${x.cwr_kl ?? ""}</td><td>${x.tubewells ?? ""}${x.tubewells_new ? ` +${x.tubewells_new}` : ""}</td><td>${x.dma_count ?? ""}</td></tr>`)}
   </table>
   <div class="hint">${t("pop")} ${z.population} · ${z.dmas.length} DMA · ${(z.closed || []).length} ${t("closedv")}${z.unserved ? ` · ${z.unserved} ${t("unserved")}` : ""}</div>
-  ${flagsHtml(z.flags)}`);
+  ${flagsHtml(z.flags)}
+  ${placeable(z).length ? html`<div class="row"><button class="small" id="placeoht" title="${t("placeohttip")}">${t("placeoht").replace("{n}", placeable(z).length)}</button></div>` : ""}`);
+  if ($("placeoht")) $("placeoht").onclick = () => placeOhts(z);
+}
+
+// the zoning's proposed OHTs made the page's own (as the old app): new tanks at those places - capacity / staging
+// empty (the design's), to be dragged to land that is available; the next zoning takes them as given
+const placeable = z => (z.proposed || []).filter(p => p.latlng && !ohts.some(o => o.name === p.name));
+function placeOhts(z) {
+  const add = placeable(z);
+  for (const p of add) {
+    ohts.push({ name: p.name, lat: +(+p.latlng[0]).toFixed(7), lng: +(+p.latlng[1]).toFixed(7), existing: false,
+      capacity_kl: null, staging_m: null, tubewells: null });
+  }
+  drawOhts();
+  render($("placeoht").parentElement, html`<div class="hint">✔ ${t("placeohtok").replace("{n}", add.length)}</div>`);
+  status(t("placeohtok").replace("{n}", add.length), "ok");
+}
+
+// the design's suggested PRVs / tube wells (the shortfall's sites and those of the OHTs given) made the page's own
+function designPlaceable(d) {
+  const r = d.rising || {}, done = d.placedOnMap || {};          // placed once from this design: not offered again
+  return { prv: done.prv ? [] : (d.prv_suggest || []).filter(g => g.latlng).map(g => g.latlng),
+    tw: done.tw ? [] : (r.tws || []).filter(x => !x.placed && !x.auto && x.latlng).map(x => x.latlng)
+      .concat((r.needed || []).filter(x => x.latlng).map(x => x.latlng)) };
+}
+function designPlaceButtons(d) {
+  const p = designPlaceable(d);
+  return html`${p.prv.length ? html`<button class="small" id="placeprv" title="${t("placeprvtip")}">${t("placeprv").replace("{n}", p.prv.length)}</button>` : ""}
+    ${p.tw.length ? html`<button class="small" id="placetw" title="${t("placetwtip")}">${t("placetw").replace("{n}", p.tw.length)}</button>` : ""}`;
+}
+function designPlaceWire(d) {
+  const p = designPlaceable(d);
+  for (const [id, kind] of [["placeprv", "prv"], ["placetw", "tw"]]) {
+    if (!$(id)) continue;
+    $(id).onclick = () => {
+      const n = placePoints(kind, p[kind]);
+      d.placedOnMap = Object.assign(d.placedOnMap || {}, { [kind]: true });
+      const msg = t(kind === "prv" ? "placeprvok" : "placetwok").replace("{n}", n);
+      $(id).replaceWith(Object.assign(document.createElement("div"), { className: "hint", textContent: "✔ " + msg }));
+      status(msg, "ok");
+    };
+  }
 }
 
 $("zrun").onclick = async () => {
@@ -328,7 +371,11 @@ function showDesign(d) {
     L.polyline(pts, { renderer: canvas, color: p.closed ? "#9e9e9e" : col(p.size), weight: p.closed ? 2 : 3, dashArray: p.closed ? "4 4" : null })
       .bindTooltip(esc(`${p.label}: ${p.size || "-"}, ${p.length} m, ${p.flow} L/s, ${p.v} m/s, ${p.hl_km} m/km` +
         `${p.closed ? " (" + t("closedv") + ")" : ""}${p.checks && p.checks.length ? " ⚠ " + p.checks.join("; ") : ""}`), { sticky: true })
-      .on("click", () => { if (mapMode.taker) return; $("editbox").open = true; editPipe(p); })   // placing / picking: the map's
+      .on("click", e => {                               // placing / picking: the map's; a simulation shown: its popup first
+        if (mapMode.taker) return;
+        if (simShown(SIM.pipes, p.label)) return simPipePopup(p.label, e.latlng, () => { $("editbox").open = true; editPipe(p); });
+        $("editbox").open = true; editPipe(p);
+      })
       .addTo(designLayer);
   }
   const s = d.summary;
@@ -339,7 +386,11 @@ function showDesign(d) {
     L.circleMarker(n.latlng, low ? { renderer: canvas, radius: 4, color: "#c62828", fillOpacity: 1 }
       : { renderer: canvas, radius: 2.5, color: "#455a64", weight: 1, fillColor: "#eceff1", fillOpacity: 1 })
       .bindTooltip(esc(`${n.label}: ${n.p} m${n.checks.length ? " ⚠ " + n.checks.join("; ") : ""}`))
-      .on("click", () => { if (mapMode.taker) return; $("editbox").open = true; editJunction(n); })
+      .on("click", e => {
+        if (mapMode.taker) return;
+        if (simShown(SIM.nodes, n.label)) return simPopup(n.label, e.latlng, () => { $("editbox").open = true; editJunction(n); });
+        $("editbox").open = true; editJunction(n);
+      })
       .addTo(low ? designLayer : designNodes);
   }
   nodesByZoom();
@@ -381,7 +432,9 @@ function designSummary(d) {
     <tr><th></th><th>×</th><th>L/s</th><th>${t("minp")}</th><th>${t("maxp")}</th><th>v max</th></tr>
     ${d.load_cases.map(c => html`<tr><td>${c.case}</td><td>${c.factor}</td><td>${c.demand_lps}</td><td>${c.min_p}</td><td>${c.max_p}</td><td>${c.v_max}</td></tr>`)}
   </table></details>` : ""}
+  <div class="row">${designPlaceButtons(d)}</div>
   <div class="hint">${t("files")}: ${Object.values(d.files || {}).map(f => String(f).split(/[\\/]/).pop()).join(", ")}</div>`);
+  designPlaceWire(d);
 }
 
 $("drun").onclick = async () => {
@@ -458,7 +511,8 @@ function simDraw(r) {
     const pts = geom.pipes[lab] || (ends[lab] || []).map(n => ll[n] || geom.nodes[n]).filter(Boolean);
     if (pts.length < 2) return;
     SIM.pipes[lab] = { i, line: L.polyline(pts, { renderer: canvas, color: "#90a4ae", weight: 3 })
-      .bindTooltip(() => pipeTip(lab, i), { sticky: true }).addTo(simLayer) };
+      .bindTooltip(() => pipeTip(lab, i), { sticky: true })
+      .on("click", e => { if (!mapMode.taker) simPipePopup(lab, e.latlng); }).addTo(simLayer) };
   });
   r.nodes.forEach((lab, i) => {
     const pt = geom.nodes[lab] || ll[lab];
@@ -508,6 +562,7 @@ function simHour(h) {
       <span class="hint">(+${x.in_kl} / −${x.out_kl} KL${x.short_kl ? ", " + t("short") + " " + x.short_kl : ""})</span></td></tr>`)}
   </table>`);
   $("simout").querySelectorAll("tr[data-h]").forEach(tr => tr.classList.toggle("now", +tr.dataset.h === SIM.hour));
+  epsCharts();
   simColour();
 }
 
@@ -567,6 +622,7 @@ function epsPanel(r) {
     <input id="simslider" type="range" min="0" max="${r.n_hours - 1}" value="0" style="flex:1">
     <span id="simhourlbl" class="hint"></span></div>
   <div id="simhourbox"></div>
+  <div id="simcharts"></div>
   ${colourButtons()}
   <details><summary>${t("hours")} (${r.n_hours})</summary><div class="scroll"><table class="lay">
     <tr><th>h</th><th>×</th><th>L/s</th><th>${t("minp")}</th><th>${t("maxp")}</th>${Object.keys(r.tanks).map(k => html`<th>${k} %</th>`)}</tr>
@@ -641,10 +697,46 @@ function simPatEditor() {
   $("simpat").querySelectorAll("input[data-h]").forEach(el => {
     el.oninput = () => {
       const v = parseFloat(el.value);
-      if (!Number.isNaN(v)) { SIM.pattern[+el.dataset.h] = v; simPatSum(); simHourOptions(); }
+      if (!Number.isNaN(v)) { SIM.pattern[+el.dataset.h] = v; simPatSum(); simHourOptions(); patChart(); }
     };
   });
   simPatSum();
+  patChart();
+}
+
+// ---- the charts (simchart.js, as the old app): the pattern; through an EPS the OHTs' water, the network's lowest /
+// highest head and the demand, hour by hour, the hour shown marked; a junction's head / a pipe's flow in its popup
+const TANK_COL = ["#1565c0", "#ef6c00", "#2e7d32", "#8e24aa", "#c62828", "#00838f", "#6d4c41", "#ad1457", "#9e9d24", "#37474f"];
+function chartBox(title, svg) {
+  const d = document.createElement("div");
+  d.className = "chartbox";
+  const h = document.createElement("div");
+  h.className = "hint";
+  h.textContent = title;
+  d.append(h, svg);
+  return d;
+}
+function patChart() {
+  const pat = SIM.pattern || [];
+  if (!$("simpat") || !pat.length) return;
+  let box = $("simpatchart");
+  if (!box) { box = document.createElement("div"); box.id = "simpatchart"; $("simpat").append(box); }
+  box.replaceChildren(chartBox(t("ch_pattern"), chart([{ name: t("ch_factor"), color: "#6a1b9a", values: pat }], 0,
+    Math.max(3, ...pat), "× avg", 1, null, h => `${String(h).padStart(2, "0")}:00 - ${String(h + 1).padStart(2, "0")}:00`)));
+}
+function epsCharts() {
+  const r = SIM.res, box = $("simcharts");
+  if (!r || r.mode !== "eps" || !box) return;
+  const names = Object.keys(r.tanks || {}), rh = lowHead();
+  const lvl = group(names.map((n, i) => ({ name: n, color: TANK_COL[i % TANK_COL.length],
+    values: r.hours.map(x => (x.tanks[n] || {}).full_pct ?? null) })), 0.5);
+  const pmin = r.hours.map(x => x.min_p), pmax = r.hours.map(x => x.max_p), dem = r.hours.map(x => x.demand_lps);
+  const [plo, phi] = range(pmin.concat(pmax, [rh]), 0.05), [dlo, dhi] = range(dem, 0.1, true);
+  box.replaceChildren(
+    chartBox(t("ch_tanks"), chart(lvl, 0, 100, "%", null, SIM.hour, hourName)),
+    chartBox(t("ch_heads").replace("{m}", rh), chart([{ name: t("ch_lowest"), color: "#c62828", values: pmin },
+      { name: t("ch_highest"), color: "#1565c0", values: pmax }], plo, phi, "m", rh, SIM.hour, hourName)),
+    chartBox(t("ch_demand"), chart([{ name: t("demand"), color: "#6a1b9a", values: dem }], dlo, dhi, "L/s", null, SIM.hour, hourName)));
 }
 
 function simPatChanged() {
@@ -741,7 +833,19 @@ $("simfirepick").onclick = () => simPickStart("fires");
 map.on("click", e => { if (SIM.pick) simPickAt(e.latlng); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") simPickStop(); });
 
-function simPopup(lab, latlng) {
+// a simulation on the map: a click on the design's junction / pipe opens the simulation's popup (its values, chart,
+// load / fire), whose "✎ Change" opens the design's form (the design's dots lie over the simulation's when zoomed in)
+const simShown = (set, lab) => !!(SIM.res && set[lab] && map.hasLayer(simLayer));
+function editButton(el, onEdit) {
+  if (!onEdit) return;
+  const b = document.createElement("button");
+  b.className = "small";
+  b.textContent = "✎ " + t("ch_edit");
+  b.onclick = () => { map.closePopup(); onEdit(); };
+  el.append(b);
+}
+
+function simPopup(lab, latlng, onEdit) {
   const x = SIM.nodes[lab], v = vals(), r = SIM.res;
   const p = x && v && v.P[x.i] != null ? v.P[x.i] : null;
   const el = document.createElement("div");
@@ -751,7 +855,27 @@ function simPopup(lab, latlng) {
     <div class="row" style="margin-top:4px"><button class="small" data-a="extra">${t("simloadhere")}</button>
     ${$("simmode").value === "ssa" ? html`<button class="small" data-a="fires">${t("simfirehere")}</button>` : ""}</div>`);
   el.querySelectorAll("button[data-a]").forEach(b => { b.onclick = () => { map.closePopup(); simAdd(b.dataset.a, lab); }; });
-  L.popup({ maxWidth: 280 }).setLatLng(latlng).setContent(el).openOn(map);
+  if (x && r && r.mode === "eps") {
+    const vs = r.P.map(row => row[x.i]), rh = lowHead(), [lo, hi] = range(vs.concat([rh]), 0.1);
+    el.append(chartBox(t("ch_nodehead"), chart([{ name: lab, color: "#1565c0", values: vs }], lo, hi, "m", rh, SIM.hour, hourName)));
+  }
+  editButton(el, onEdit);
+  L.popup({ maxWidth: 360 }).setLatLng(latlng).setContent(el).openOn(map);
+}
+
+// a pipe of the simulation clicked: its flow / velocity now; through an EPS its flow's curve
+function simPipePopup(lab, latlng, onEdit) {
+  const x = SIM.pipes[lab], v = vals(), r = SIM.res;
+  if (!x || !v) return;
+  const el = document.createElement("div");
+  render(el, html`<b>${lab}</b><br>${t("ch_flow")} <b>${Math.abs(v.Q[x.i] ?? 0)} L/s</b>, v ${v.V[x.i] ?? "-"} m/s${r.mode === "eps"
+    ? html` <span class="hint">(${hourName(SIM.hour)})</span>` : ""}`);
+  if (r.mode === "eps") {
+    const q = r.Q.map(row => Math.abs(row[x.i] ?? 0)), [lo, hi] = range(q, 0.1, true);
+    el.append(chartBox(t("ch_pipeflow"), chart([{ name: lab, color: "#0288d1", values: q }], lo, hi, "L/s", null, SIM.hour, hourName)));
+  }
+  editButton(el, onEdit);
+  L.popup({ maxWidth: 360 }).setLatLng(latlng).setContent(el).openOn(map);
 }
 $("simclear").onclick = () => {
   simStop();
@@ -891,7 +1015,37 @@ $("rfile").onchange = async e => {
   rates({ act: "import", file: f.name, b64: btoa(bin) });
 };
 post("/api/rates", { act: "status" }).then(r => r.ok && rateStatus(r.status));
-$("xkml").onclick = () => exportTo("/api/export_kml", { fmt: "kml" });
+// the project's map for Google Earth (as the old app): the parts ticked (kept in this browser), KML or KMZ
+const MAP_PARTS = ["network", "junctions", "tanks", "tubewells", "bulk", "prv", "zones", "dma", "valves", "wards", "barriers"];
+let mapParts;
+try { mapParts = JSON.parse(localStorage.getItem("reborn.water.mapparts") || "null"); } catch (e) { mapParts = null; }
+if (!Array.isArray(mapParts)) mapParts = MAP_PARTS.filter(p => p !== "junctions");      // junctions: very many - asked for
+let mapFmt = localStorage.getItem("reborn.water.mapfmt") === "kml" ? "kml" : "kmz";
+function mapBox() {
+  render($("xkmlbox"), html`<div class="box"><b>${t("mp_head")}</b>
+    <div class="mapparts">${MAP_PARTS.map(p => html`<label class="inl"><input type="checkbox" data-mp="${p}"${mapParts.includes(p) ? html` checked` : ""}> ${t("mp_" + p)}</label>`)}</div>
+    <div class="row"><label for="mapfmt">File</label><select id="mapfmt"><option value="kmz"${mapFmt === "kmz" ? html` selected` : ""}>KMZ</option>
+      <option value="kml"${mapFmt === "kml" ? html` selected` : ""}>KML</option></select>
+      <button class="small primary" id="mapget">${t("mp_get")}</button></div>
+    <div class="hint">${t("mp_hint")}</div></div>`);
+  $("xkmlbox").querySelectorAll("[data-mp]").forEach(i => {
+    i.onchange = () => {
+      mapParts = [...$("xkmlbox").querySelectorAll("[data-mp]:checked")].map(x => x.dataset.mp);
+      try { localStorage.setItem("reborn.water.mapparts", JSON.stringify(mapParts)); } catch (e) { /* not kept */ }
+    };
+  });
+  $("mapfmt").onchange = () => { mapFmt = $("mapfmt").value; try { localStorage.setItem("reborn.water.mapfmt", mapFmt); } catch (e) { /* not kept */ } };
+  $("mapget").onclick = () => {
+    if (!mapParts.length) return status(t("mp_none"), "err");
+    exportTo("/api/export_kml", { fmt: mapFmt, parts: mapParts });
+  };
+}
+$("xkml").onclick = () => {
+  const box = $("xkmlbox");
+  if (box.hidden) mapBox();
+  box.hidden = !box.hidden;
+};
+onLang(() => { if (!$("xkmlbox").hidden) mapBox(); });
 
 // a project opened: its zoning / design made last, if any (the OHTs and inputs as they were given)
 export async function showLast(name, dxf) {

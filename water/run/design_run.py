@@ -478,7 +478,7 @@ def _rising(stem, req, wnet, z, ohts, res, crit):
             res["checks"].append({"check": "rising main class", "ok": True, "note": True, "ref": crit["di_k9"]["ref"],
                                   "detail": s, "check_hi": "rising main की class",
                                   "detail_hi": f"{len(k9)} DI mains K9 में: K-7 की AOP 0.8 / MOP 1.25 MPa head / head + surge "
-                                               f"से पार (DPR D5 में K9 की UPJN rate, M.193)"})
+                                               f"से पार (DPR D5 में K9 की rate, M.193)"})
         bad = [t for t in done if not t["surge_ok"]]
         if bad:
             s = "; ".join((f"{t['name']} {t['size']}: head {t['head_m']:g} m > AOP {t['aop_m']:g} m" if t["head_m"] > t["aop_m"]

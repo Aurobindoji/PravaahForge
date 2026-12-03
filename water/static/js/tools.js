@@ -81,6 +81,17 @@ function addFeature(kind, layer, props) {
   return layer;
 }
 
+// the design's suggestions made the page's own (as the old app's "Place the suggested PRVs / tube wells"): a point of
+// that kind at each place, named on from those drawn, kept with the project; they can then be moved / changed
+export function placePoints(kind, latlngs) {
+  const k = KINDS[kind];
+  if (!k || k.shape !== "point") return 0;
+  let n = drawnLayer.getLayers().filter(l => l.kind === kind).length;
+  for (const ll of latlngs) addFeature(kind, shapeOf(kind, ll), k.defaults(++n));
+  if (latlngs.length) saveSoon();
+  return latlngs.length;
+}
+
 function select(layer) {
   if (selected && selected.editing && selected.editing.enabled && selected.editing.enabled() && selected !== layer) {
     selected.editing.disable();

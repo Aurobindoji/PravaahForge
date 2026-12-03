@@ -37,6 +37,20 @@ def test_start_page_local_only_under_its_csp(srv):
     assert _get(srv, "/api/open?module=other")[0] == 400
 
 
+def test_open_answer_readable_only_by_the_programs_pages(srv):
+    """The '↗ Sewer' / '↗ Water' button: the other program's page may read /api/open's answer; no other origin."""
+    def origin_of(o):
+        c = http.client.HTTPConnection("127.0.0.1", srv, timeout=10)
+        c.request("GET", "/api/open?module=other", headers={"Host": f"127.0.0.1:{srv}", "Origin": o})
+        r = c.getresponse()
+        r.read()
+        return r.getheader("Access-Control-Allow-Origin")
+    assert origin_of("http://127.0.0.1:8776") == "http://127.0.0.1:8776"
+    assert origin_of("http://localhost:8775") == "http://localhost:8775"
+    for bad in ("http://evil.example", "http://127.0.0.1:8774", "http://127.0.0.1:87760", "https://127.0.0.1:8775"):
+        assert origin_of(bad) is None, bad
+
+
 def test_ui_choice_kept_only_known_values(srv):
     import json
     assert json.loads(_get(srv, "/api/ui?lang=en&theme=pink")[2]) == {"ok": True, "lang": "en", "theme": "system"}

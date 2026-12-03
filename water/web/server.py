@@ -249,8 +249,13 @@ class Handler(BaseHTTPRequestHandler):
         os.replace(path + ".part", path)
         return self._send(200, {"ok": True, "path": path, "mb": round(n / 1048576, 1)})
 
-    def _post_save(self, req):
-        doc = project.save_drawing(req.get("name"), str(req.get("kml") or ""))
+    def _post_save(self, req):                          # the map's drawing kept as it is, without making the layout
+        kml = str(req.get("kml") or "")
+        old = project.load(req.get("name"))
+        if old and (old.get("inputs") or {}).get("source") == "dxf":   # a DXF network's project is not made a KML one
+            return {"ok": False, "log": "इस नाम का DXF project है - drawing दूसरे नाम से सहेजें / a DXF project has this "
+                                        "name - save the drawing under another name"}
+        doc = project.save_drawing(req.get("name"), kml)
         return {"ok": True, "name": doc["name"]}
 
     def _post_layout(self, req):
@@ -258,6 +263,12 @@ class Handler(BaseHTTPRequestHandler):
                           flat_gl=req.get("flat_gl"), snap=float(req.get("snap") or 1.0),
                           spacing=float(req.get("spacing") if req.get("spacing") not in (None, "") else 30.0),
                           node_prefix=req.get("node_prefix"), pipe_prefix=req.get("pipe_prefix"))
+
+    def _post_layout_gl(self, req):                     # a layout's GLs given on the page / filled along the pipes
+        gls = req.get("gls") or {}
+        if not isinstance(gls, dict):
+            return {"ok": False, "log": "gls: {junction: m}"}
+        return layout.set_gl(req.get("name"), {str(k): v for k, v in gls.items()}, bool(req.get("fill")))
 
     def _post_dxf_layers(self, req):
         return dxfnet.layers(req.get("path"))
@@ -324,7 +335,11 @@ class Handler(BaseHTTPRequestHandler):
 
     def _post_export_kml(self, req):
         nm = project.safe_name(req.get("name"))
-        path, n = kmlmap.export(nm, None, fmt=req.get("fmt") or "kml")
+        parts = req.get("parts")                        # the parts ticked on the page (else the usual ones)
+        parts = [p for p in parts if p in kmlmap.PARTS] if isinstance(parts, list) else kmlmap.DEFAULT
+        if not parts:
+            return {"ok": False, "log": "कम से कम एक चीज़ चुनें / tick at least one part"}
+        path, n = kmlmap.export(nm, None, parts=parts, fmt=req.get("fmt") or "kml")
         return {"ok": True, "path": path, "counts": n}
 
     def _post_dpr(self, req):                           # the last design's DPR workbook, written once and opened
@@ -386,7 +401,8 @@ class Handler(BaseHTTPRequestHandler):
             "/api/city_wards_xlsx": _post_city_wards_xlsx, "/api/city_wards_import": _post_city_wards_import,
             "/api/lists": _post_lists, "/api/join_plan": _post_join_plan, "/api/intze_list": _post_intze_list, "/api/intze": _post_intze, "/api/dpr": _post_dpr, "/api/rates": _post_rates, "/api/open": _post_open, "/api/zoning": _post_zoning, "/api/design": _post_design, "/api/sim": _post_sim,
             "/api/export_dxf": _post_export_dxf, "/api/export_kml": _post_export_kml,
-            "/api/save": _post_save, "/api/layout": _post_layout, "/api/dxf_layers": _post_dxf_layers,
+            "/api/save": _post_save, "/api/layout": _post_layout, "/api/layout_gl": _post_layout_gl,
+            "/api/dxf_layers": _post_dxf_layers,
             "/api/dxf_preview": _post_dxf_preview, "/api/dxf_roads": _post_dxf_roads, "/api/dxf_netpreview": _post_dxf_netpreview,
             "/api/dxf_import": _post_dxf_import, "/api/net_edit": _post_net_edit, "/api/net_undo": _post_net_undo,
             "/api/net_repair": _post_net_repair, "/api/net_place": _post_net_place,

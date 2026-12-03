@@ -64,6 +64,19 @@ def run(name, kml, gl_mode="spots", flat_gl=None, snap=1.0, spacing=30.0, node_p
     return dict(result(nm), ok=True, files=files)
 
 
+def _layout_dxf(nm, net):
+    """<name>_layout.dxf: the layout's manholes and sewers with their names and GLs; its file name back."""
+    from sewer.out import cad
+    folder = os.path.join(project.output_root(), nm)
+    os.makedirs(folder, exist_ok=True)
+    dnodes = {n: {"xy": v["xy"], "gl": v.get("ground"), "il": None, "outfall": False} for n, v in net["nodes"].items()}
+    dconds = [{"label": k["label"], "pts": k["vertices"], "D": None, "slope": None, "length": k["length_m"],
+               "start": k["start_node"], "stop": k["stop_node"], "dir": None} for k in net["conduits"]]
+    f_dxf = os.path.join(folder, f"{nm}_layout.dxf")
+    cad.write_dxf(f_dxf, dnodes, dconds, cad.default_text_height(net))
+    return os.path.basename(f_dxf)
+
+
 def outputs(nm, r):
     """The layout's two outputs in the project's output folder (as the old app): <name>_layout.dxf - the manholes and
     sewers with their names and GLs - and <name>_boundary.kml - the project boundary (the wards when none is named;
@@ -74,12 +87,7 @@ def outputs(nm, r):
     out = []
     net = r["network"]
     try:
-        dnodes = {n: {"xy": v["xy"], "gl": v.get("ground"), "il": None, "outfall": False} for n, v in net["nodes"].items()}
-        dconds = [{"label": k["label"], "pts": k["vertices"], "D": None, "slope": None, "length": k["length_m"],
-                   "start": k["start_node"], "stop": k["stop_node"], "dir": None} for k in net["conduits"]]
-        f_dxf = os.path.join(folder, f"{nm}_layout.dxf")
-        cad.write_dxf(f_dxf, dnodes, dconds, cad.default_text_height(net))
-        out.append(os.path.basename(f_dxf))
+        out.append(_layout_dxf(nm, net))
     except Exception as e:                                       # noqa: BLE001 - told, the layout stays
         out.append(f"layout DXF: {type(e).__name__}: {e}")
     f_b = os.path.join(folder, f"{nm}_boundary.kml")
@@ -94,6 +102,39 @@ def outputs(nm, r):
     elif os.path.isfile(f_b):
         os.remove(f_b)
     return out
+
+
+def set_gl(name, gls=None, fill=False):
+    """A layout's ground levels after it is made (a layout made with GL "none", or a level to correct): the manholes'
+    GLs given on the page ({manhole: m}; empty = none) and / or the missing ones filled along the sewers between known
+    levels (repair.fill_gl - a manhole of a part with no level at all stays empty). Kept in network.json, so the next
+    zoning / design reads them. -> the layout as result() gives it, with log (how many filled / left)."""
+    from sewer.net import repair
+    nm = project.safe_name(name)
+    p = project.path(nm, "network.json")
+    if not os.path.isfile(p):
+        return {"ok": False, "log": "पहले Layout बनाएँ / make the layout first"}
+    net, crs, meta = schema.load_network(p)
+    given = 0
+    for n, v in (gls or {}).items():
+        if n not in net["nodes"]:
+            continue
+        if v in (None, ""):
+            net["nodes"][n].update(ground=None, gl_source="")
+        else:
+            g = float(v)
+            if not -500 < g < 9000:
+                return {"ok": False, "log": f"{n}: GL {g:g} m ठीक नहीं / not a ground level"}
+            net["nodes"][n].update(ground=round(g, 3), gl_source="given on the page")
+        given += 1
+    log = []
+    if fill:
+        repair.fill_gl(net, log)
+    schema.save_network(p, net, crs, meta)
+    _layout_dxf(nm, net)                                         # its drawing shows the GLs: written again
+    filled = sum(1 for r in log if r["repair"].startswith("ground level interpolated"))
+    left = sum(1 for v in net["nodes"].values() if v.get("ground") is None)
+    return dict(result(nm), ok=True, given=given, filled=filled, left=left)
 
 
 def _mm(net):
@@ -128,4 +169,5 @@ def result(name):
                       "latlngs": ll[i:j] if epsg else []})
         i = j
     return {"name": nm, "network": {"nodes": nodes, "conduits": conds}, "summary": lay.get("summary"),
-            "marks": lay.get("marks") or [], "population": lay.get("population") or {}}
+            "marks": lay.get("marks") or [], "population": lay.get("population") or {},
+            "no_gl": sum(1 for v in net["nodes"].values() if v.get("ground") is None)}

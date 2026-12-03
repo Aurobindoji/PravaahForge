@@ -64,6 +64,38 @@ def run(name, kml, gl_mode="spots", flat_gl=None, snap=1.0, spacing=30.0, node_p
     return dict(result(nm), ok=True)
 
 
+def set_gl(name, gls=None, fill=False):
+    """A layout's ground levels after it is made (a layout made with GL "none", or a level to correct): the junctions'
+    GLs given on the page ({junction: m}; empty = none) and / or the missing ones filled along the pipes between known
+    levels (repair.fill_gl - a junction of a part with no level at all stays empty). Kept in network.json, so the next
+    zoning / design reads them. -> the layout as result() gives it, with log (how many filled / left)."""
+    from water.net import repair
+    nm = project.safe_name(name)
+    p = project.path(nm, "network.json")
+    if not os.path.isfile(p):
+        return {"ok": False, "log": "पहले Layout बनाएँ / make the layout first"}
+    net, crs, meta = schema.load_network(p)
+    given = 0
+    for n, v in (gls or {}).items():
+        if n not in net["nodes"]:
+            continue
+        if v in (None, ""):
+            net["nodes"][n].update(ground=None, gl_source="")
+        else:
+            g = float(v)
+            if not -500 < g < 9000:
+                return {"ok": False, "log": f"{n}: GL {g:g} m ठीक नहीं / not a ground level"}
+            net["nodes"][n].update(ground=round(g, 3), gl_source="given on the page")
+        given += 1
+    log = []
+    if fill:
+        repair.fill_gl(net, log)
+    schema.save_network(p, net, crs, meta)
+    filled = sum(1 for r in log if r["repair"].startswith("ground level interpolated"))
+    left = sum(1 for v in net["nodes"].values() if v.get("ground") is None)
+    return dict(result(nm), ok=True, given=given, filled=filled, left=left)
+
+
 def _mm(net):
     """The layout to the millimetre (as the old app kept it, so that a design from it is the same)."""
     r3 = lambda v: None if v is None else round(float(v), 3)                 # noqa: E731
@@ -96,4 +128,5 @@ def result(name):
                       "latlngs": ll[i:j] if epsg else []})
         i = j
     return {"name": nm, "network": {"nodes": nodes, "conduits": conds}, "summary": lay.get("summary"),
-            "marks": lay.get("marks") or [], "population": lay.get("population") or {}}
+            "marks": lay.get("marks") or [], "population": lay.get("population") or {},
+            "no_gl": sum(1 for v in net["nodes"].values() if v.get("ground") is None)}

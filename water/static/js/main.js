@@ -4,9 +4,11 @@ import { html, render } from "./html.js";
 import "./theme.js";
 import "./basemaps.js";
 import "./help.js";
+import "./pageui.js";
+import "./cpheeo.js";
 import { applyTexts, isEn, setLang, t } from "./i18n.js";
 import { openNet } from "./dxf.js";
-import { showLayout } from "./map.js";
+import { map, onLayoutNode, showLayout } from "./map.js";
 import { hasRoads, load as loadKml, saved as kmlSaved, text as kmlText } from "./drawkml.js";
 import { refresh as refreshOutputs } from "./outputs.js";
 import { showLast } from "./water.js";
@@ -20,7 +22,9 @@ function status(msg, cls = "") {
   s.className = "status " + cls;
 }
 
+/* global L */
 function showSummary(lay) {
+  if (lay && lay.name) layoutName = lay.name;
   const s = lay && lay.summary;
   if (!s) { render($("summary"), ""); return; }
   render($("summary"), html`<table class="sum">
@@ -28,9 +32,35 @@ function showSummary(lay) {
     <tr><td>${t("sewers")}</td><td>${s.pipes}</td></tr>
     <tr><td>${t("length")}</td><td>${(s.length_m / 1000).toFixed(2)} km</td></tr>
     <tr><td>${t("glsrc")}</td><td>${s.gl}</td></tr>
+    ${lay.no_gl ? html`<tr><td>${t("nogl")}</td><td class="bad">${lay.no_gl}</td></tr>` : ""}
   </table>
+  ${lay.no_gl ? html`<div class="hint">${t("lgl_hint")}</div>
+    <div class="row"><button class="small" id="lglfill" title="${t("lgl_filltip")}">${t("lgl_fill")}</button></div>` : ""}
   ${(lay.marks || []).map(m => html`<div class="hint">${m.name} → ${t("near")} ${m.manhole} (${m.dist} m)</div>`)}`);
+  if ($("lglfill")) $("lglfill").onclick = () => layoutGl({}, true);
 }
+
+// a layout's ground levels after it is made (GL "none", or one to correct): a junction's GL given in its popup, and
+// the missing ones filled along the pipes between known levels (the server keeps them in the layout)
+let layoutName = "";
+async function layoutGl(gls, fill) {
+  const r = await post("/api/layout_gl", { name: layoutName || $("pname").value.trim(), gls, fill });
+  if (!r.ok) return status(r.log, "err");
+  showLayout(r);
+  showSummary(r);
+  status(fill ? t("lgl_filled").replace("{n}", r.filled).replace("{left}", r.left) : t("lgl_saved").replace("{left}", r.left), r.left ? "" : "ok");
+}
+onLayoutNode((n, latlng) => {
+  const box = document.createElement("div");
+  render(box, html`<b>${n.name}</b><div class="row"><label>GL m</label><input type="number" step="0.01" class="gl" value="${n.gl ?? ""}" style="width:7em"></div>
+    <div class="row"><button class="small primary sv">${t("lgl_save")}</button></div>`);
+  const pop = L.popup({ maxWidth: 260 }).setLatLng(latlng).setContent(box).openOn(map);
+  const inp = box.querySelector(".gl");
+  inp.focus();
+  const save = () => { map.closePopup(pop); layoutGl({ [n.name]: inp.value.trim() }, false); };
+  box.querySelector(".sv").onclick = save;
+  inp.addEventListener("keydown", e => { if (e.key === "Enter") save(); });
+});
 
 function useKml(text, name) {
   const n = loadKml(text);
@@ -90,6 +120,24 @@ document.addEventListener("roads-kml", e => {
 
 $("glmode").onchange = () => { $("flatgl").hidden = $("glmode").value !== "flat"; };
 
+// the map's drawing kept under the project's name without making the layout (as the old app's Save); a DXF network
+// open has no drawing of its own
+$("psave").onclick = async () => {
+  if (!$("netbox").hidden) return status(t("psavedxf"), "err");
+  const name = $("pname").value.trim() || "project", text = kmlText();
+  if (!/<Placemark/.test(text || "")) return status(t("psavenone"), "err");
+  const r = await post("/api/save", { name, kml: text });
+  if (!r.ok) return status(r.log, "err");
+  $("pname").value = r.name;
+  status(`${t("psaved")}: ${r.name}`, "ok");
+  refreshList();
+};
+
+// a new project: the page as it opens (asked first; nothing saved is deleted)
+$("pnew").onclick = () => {
+  if (confirm(t("pnewq"))) location.reload();
+};
+
 $("mklayout").onclick = async () => {
   if (!hasRoads()) return status(t("nokml"), "err");
   kml = kmlText();
@@ -98,7 +146,7 @@ $("mklayout").onclick = async () => {
   $("mklayout").disabled = true;
   try {
     const r = await post("/api/layout", { name, kml, gl_mode: $("glmode").value, flat_gl: $("flatgl").value,
-      spacing: $("spacing").value, node_prefix: $("lnpre").value.trim(), pipe_prefix: $("lppre").value.trim() });
+      spacing: $("spacing").value, snap: $("snap").value, node_prefix: $("lnpre").value.trim(), pipe_prefix: $("lppre").value.trim() });
     if (!r.ok) return status(r.log, "err");
     kmlSaved();
     $("pname").value = r.name;

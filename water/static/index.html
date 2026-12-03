@@ -16,7 +16,7 @@
 <aside id="side">
   <header>
     <h1 data-t="title"></h1>
-    <span class="hbtns"><button id="guidebtn" class="small">?</button><button id="tourbtn" class="small">▶</button><button id="theme" class="small"></button><button id="mode" class="small"></button><button id="lang" class="small"></button></span>
+    <span class="hbtns"><button id="otherapp" class="small"></button><button id="cpheeobtn" class="small">📘</button><button id="guidebtn" class="small">?</button><button id="tourbtn" class="small">▶</button><button id="theme" class="small"></button><button id="mode" class="small"></button><button id="lang" class="small"></button></span>
   </header>
 
   <section>
@@ -26,6 +26,7 @@
       <select id="plist"></select>
       <button id="popen" data-t="open"></button>
     </div>
+    <div class="row"><button id="psave" class="small" data-t="psave"></button><button id="pnew" class="small" data-t="pnew"></button></div>
     <div class="row">
       <label class="filebtn"><span data-t="openkml"></span><input id="kmlfile" type="file" accept=".kml,.kmz"></label>
     </div>
@@ -45,7 +46,9 @@
         <span class="hint">Junction</span><input type="text" id="dnpre" class="pre" placeholder="J-" maxlength="8">
         <span class="hint">Pipe</span><input type="text" id="dppre" class="pre" placeholder="P-" maxlength="8"></div>
       <div class="row"><button id="dxfimport" class="primary" data-t="import"></button>
+        <button id="dxfprev" class="small" data-t="dxfprev"></button>
         <button id="dxfroads" class="small" data-t="dxfroads"></button></div>
+      <div id="dxfprevinfo"></div>
       <div class="hint" data-t="dxfroadshint"></div>
       <div id="glbox" hidden></div>
     </div>
@@ -67,8 +70,12 @@
         <button class="small" data-mode="place" data-t="md_place"></button>
       </div>
       <div class="hint" id="nethint"></div>
+      <div class="row" id="placerow" hidden><input id="placell" type="text" maxlength="60" data-tp="placell_ph">
+        <button class="small" id="placego" data-t="placego"></button></div>
       <div class="row"><button class="small" id="netlabels"></button><button class="small" id="netsug"></button>
         <button class="small" id="netrejoin" data-tt="nt_rejointip" hidden></button></div>
+      <div class="row"><label class="inl"><input type="checkbox" id="ntexts"> <span data-t="ntexts"></span></label>
+        <label class="inl"><input type="checkbox" id="showrev"> <span data-t="showrev"></span></label></div>
       <div id="issues"></div>
     </div>
   </section>
@@ -76,10 +83,11 @@
   <section>
     <h2 data-t="layout"></h2>
     <div class="row"><label for="glmode" data-t="gl"></label>
-      <select id="glmode"><option value="spots" data-t="glspots"></option><option value="flat" data-t="glflat"></option></select>
+      <select id="glmode"><option value="spots" data-t="glspots"></option><option value="flat" data-t="glflat"></option><option value="none" data-t="glnone"></option></select>
       <input id="flatgl" type="number" step="0.01" hidden>
     </div>
     <div class="row"><label for="spacing" data-t="spacing"></label><input id="spacing" type="number" min="0" step="1" value="30"></div>
+    <div class="row"><label for="snap" data-t="snap"></label><input id="snap" type="number" min="0" max="20" step="0.5" value="1"></div>
     <div class="row"><label data-t="prefix"></label>
       <span class="hint">Junction</span><input type="text" id="lnpre" class="pre" placeholder="J-" maxlength="8">
       <span class="hint">Pipe</span><input type="text" id="lppre" class="pre" placeholder="P-" maxlength="8"></div>
@@ -190,6 +198,7 @@
         <option value="zoning" data-t="xw_zoning"></option><option value="design" data-t="xw_design"></option></select>
       <button id="xdxf" data-t="xdxf"></button><button id="xkml" data-t="xkml"></button></div>
     <div class="hint" id="xdxfinfo"></div>
+    <div id="xkmlbox" hidden></div>
     <div class="row"><button id="xdpr" class="primary" data-t="xdpr"></button></div>
     <details><summary data-t="rates"></summary>
       <div class="hint" id="ratestatus"></div>

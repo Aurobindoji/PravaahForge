@@ -225,8 +225,13 @@ class Handler(BaseHTTPRequestHandler):
         project.save_lists(req.get("name"), req.get("lists"), req.get("edits"), req.get("page"))
         return {"ok": True}
 
-    def _post_save(self, req):
-        doc = project.save_drawing(req.get("name"), str(req.get("kml") or ""))
+    def _post_save(self, req):                          # the map's drawing kept as it is, without making the layout
+        kml = str(req.get("kml") or "")
+        old = project.load(req.get("name"))
+        if old and (old.get("inputs") or {}).get("source") == "dxf":   # a DXF network's project is not made a KML one
+            return {"ok": False, "log": "इस नाम का DXF project है - drawing दूसरे नाम से सहेजें / a DXF project has this "
+                                        "name - save the drawing under another name"}
+        doc = project.save_drawing(req.get("name"), kml)
         return {"ok": True, "name": doc["name"]}
 
     def _post_layout(self, req):
@@ -246,6 +251,12 @@ class Handler(BaseHTTPRequestHandler):
         except (binascii.Error, ValueError):
             raise ValueError("KMZ नहीं पढ़ी गई / the KMZ could not be read") from None
         return {"ok": True, "kml": layout.kmz_text(data)}
+
+    def _post_layout_gl(self, req):                     # a layout's GLs given on the page / filled along the pipes
+        gls = req.get("gls") or {}
+        if not isinstance(gls, dict):
+            return {"ok": False, "log": "gls: {manhole: m}"}
+        return layout.set_gl(req.get("name"), {str(k): v for k, v in gls.items()}, bool(req.get("fill")))
 
     def _post_dxf_layers(self, req):
         return dxfnet.layers(req.get("path"))
@@ -291,7 +302,8 @@ class Handler(BaseHTTPRequestHandler):
         return project.open_output(req.get("name"), req.get("file"), bool(req.get("folder")))
 
     POST = {"/api/open": _post_open, "/api/zoning": _post_zoning, "/api/design": _post_design, "/api/zoning_export": _post_zoning_export,
-            "/api/save": _post_save, "/api/layout": _post_layout, "/api/dxf_layers": _post_dxf_layers,
+            "/api/save": _post_save, "/api/layout": _post_layout, "/api/layout_gl": _post_layout_gl,
+            "/api/dxf_layers": _post_dxf_layers,
             "/api/dxf_preview": _post_dxf_preview, "/api/dxf_roads": _post_dxf_roads, "/api/dxf_netpreview": _post_dxf_netpreview,
             "/api/dxf_import": _post_dxf_import, "/api/net_edit": _post_net_edit, "/api/net_undo": _post_net_undo,
             "/api/net_repair": _post_net_repair, "/api/net_place": _post_net_place,

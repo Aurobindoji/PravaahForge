@@ -2,7 +2,7 @@
 // a junction's GL / name. Everything the page shows goes through html`` (escaped).
 /* global L */
 import { get, post } from "./api.js";
-import { html, render } from "./html.js";
+import { esc, html, render } from "./html.js";
 import { onLang, t } from "./i18n.js";
 import { goTo, map, mapMode, showNet } from "./map.js";
 import { clear as clearKml } from "./drawkml.js";
@@ -27,12 +27,103 @@ function layerTable(r) {
   const tick = (kind, lay, on) => html`<input type="checkbox" data-k="${kind}" value="${lay}"${on ? html` checked` : ""}>`;
   render($("laybox"), html`<table class="lay">
     <tr><th>${t("layer")}</th><th>m</th><th>${t("pipe")}</th><th>${t("mh")}</th><th>${t("level")}</th></tr>
-    ${rows.map(l => html`<tr><td>${l.layer}</td><td>${Math.round(l.line_m || 0)}</td>
+    ${rows.map(l => html`<tr><td><button class="small lp" data-lp="${l.layer}" title="${t("dxflayprev")}">👁</button> ${l.layer}</td><td>${Math.round(l.line_m || 0)}</td>
       <td>${l.line_m > 0 ? tick("pipe", l.layer, r.guess.pipe.includes(l.layer)) : ""}</td>
       <td>${tick("mh", l.layer, r.guess.mh.includes(l.layer))}</td>
       <td>${l.levels ? tick("gl", l.layer, (r.guess.level || []).includes(l.layer)) : ""}</td></tr>`)}
   </table>`);
 }
+
+// ---- looking before reading (as the old app): one layer on the map (👁 in the layer table), or the whole network
+// the import would make ("Preview") - nothing saved; parts in colours, the junctions without a GL red
+const pcanvas = L.canvas({ padding: 0.3 });
+const prevLayer = L.layerGroup().addTo(map);
+const PART_COL = ["#1565c0", "#ef6c00", "#8e24aa", "#00897b", "#c62828", "#6d4c41"];
+function prevClear() { prevLayer.clearLayers(); render($("dxfprevinfo"), ""); }
+function prevFit() {
+  const b = L.featureGroup(prevLayer.getLayers()).getBounds();
+  if (b.isValid()) map.fitBounds(b.pad(0.05));
+}
+function prevInfo(body) {
+  render($("dxfprevinfo"), html`<div class="box">${body}<div class="row"><button class="small" id="dxfprevclear">${t("dxfprevclear")}</button></div></div>`);
+  $("dxfprevclear").onclick = prevClear;
+}
+
+async function layerPreview(layer) {
+  status(t("reading"));
+  const r = await post("/api/dxf_preview", { path: dxfPath, layer, epsg: $("epsg").value });
+  if (!r.ok) return status(r.log, "err");
+  prevLayer.clearLayers();
+  for (const ln of r.lines) if (ln.length > 1) L.polyline(ln, { renderer: pcanvas, color: "#8e24aa", weight: 2, interactive: false }).addTo(prevLayer);
+  for (const p of r.points) {
+    L.circleMarker([p[0], p[1]], { renderer: pcanvas, radius: 3, color: "#6a1b9a", weight: 1, fillOpacity: 0.8 })
+      .bindTooltip(esc(p[2])).addTo(prevLayer);
+  }
+  prevInfo(html`<b>${t("layer")}: ${r.layer}</b>
+    <div class="hint">${Object.entries(r.types || {}).map(([k, v]) => `${k} ${v}`).join(", ")}</div>
+    <div class="hint">${r.n_lines} ${t("dxfprevlines")}, ${(r.line_m / 1000).toFixed(2)} km${r.avg_line_m != null ? `, ${t("dxfprevavg")} ${r.avg_line_m} m` : ""}</div>
+    ${r.samples.length ? html`<div class="hint">${t("glsamples")}: ${r.samples.slice(0, 8).map(s => html`<code>${s}</code> `)}</div>` : ""}
+    ${r.blocks.length ? html`<div class="hint">blocks: ${r.blocks.join(", ")}</div>` : ""}
+    ${r.truncated ? html`<div class="hint">${t("dxfprevcut")}</div>` : ""}`);
+  prevFit();
+  status("");
+}
+$("laybox").addEventListener("click", e => {
+  const b = e.target.closest("button[data-lp]");
+  if (b) { e.preventDefault(); layerPreview(b.dataset.lp); }
+});
+
+$("dxfprev").onclick = async () => {
+  if (!dxfPath) return;
+  if (!laysOf("pipe").length) return status(t("dxfprevnone"), "err");
+  status(t("reading"));
+  $("dxfprev").disabled = true;
+  try {
+    const r = await post("/api/dxf_netpreview", { path: dxfPath, pipe_layers: laysOf("pipe"), mh_layers: laysOf("mh"),
+      level_layers: laysOf("gl"), epsg: $("epsg").value, joints_only: $("djoints").checked });
+    if (!r.ok) return status(r.log, "err");
+    prevLayer.clearLayers();
+    for (const [part, pts] of r.pipes) {
+      if (pts.length > 1) L.polyline(pts, { renderer: pcanvas, color: PART_COL[(Math.max(part, 1) - 1) % PART_COL.length], weight: 2.5, interactive: false }).addTo(prevLayer);
+    }
+    for (const [lat, lon, name, gl, deg] of r.nodes) {
+      if (gl != null && deg !== 1) continue;                  // only the open ends and the junctions without a GL
+      L.circleMarker([lat, lon], { renderer: pcanvas, radius: 4, color: gl == null ? "#c62828" : "#2e7d32", weight: 2, fill: false })
+        .bindTooltip(esc(`${name}${gl == null ? " - GL ?" : ""}${deg === 1 ? " (" + t("dxfprevend") + ")" : ""}`)).addTo(prevLayer);
+    }
+    const s = r.summary;
+    prevInfo(html`<b>${t("dxfprevhead")}</b>
+      <table class="sum"><tr><td>${t("manholes")}</td><td>${s.junctions}</td></tr><tr><td>${t("sewers")}</td><td>${s.pipes}</td></tr>
+        <tr><td>${t("length")}</td><td>${(s.length / 1000).toFixed(2)} km</td></tr><tr><td>${t("parts")}</td><td>${s.parts}</td></tr>
+        <tr><td>${t("dxfprevends")}</td><td>${s.ends}</td></tr><tr><td>${t("nogl")}</td><td>${s.no_gl}</td></tr></table>
+      ${Object.keys(r.problems || {}).length ? html`<div class="hint">${Object.entries(r.problems).map(([k, v]) => `${k}: ${v}`).join("; ")}</div>` : ""}
+      <div class="hint">${t("dxfprevhint")}</div>`);
+    prevFit();
+    status("");
+  } finally { $("dxfprev").disabled = false; }
+};
+
+// ---- the drawing's own texts near the network, when zoomed in (19+) and asked for
+const textLayer = L.layerGroup().addTo(map);
+let textTimer = null, textAsk = 0;
+async function drawTexts() {
+  const ask = ++textAsk;
+  if (!NET || $("netbox").hidden || !$("ntexts").checked || map.getZoom() < 19) { textLayer.clearLayers(); return; }
+  const b = map.getBounds();
+  const r = await get("/api/net_texts", { name: netName, s: b.getSouth(), w: b.getWest(), n: b.getNorth(), e: b.getEast() }).catch(() => null);
+  if (ask !== textAsk || !r || !r.ok) return;              // a newer view asked meanwhile
+  textLayer.clearLayers();
+  for (const [lat, lon, txt] of r.texts) {
+    L.marker([lat, lon], { interactive: false, keyboard: false, icon: L.divIcon({ className: "dxftext", html: esc(txt), iconSize: null }) })
+      .addTo(textLayer);
+  }
+}
+map.on("moveend", () => { clearTimeout(textTimer); textTimer = setTimeout(drawTexts, 250); });
+$("ntexts").onchange = () => {
+  if ($("ntexts").checked && map.getZoom() < 19) status(t("ntextszoom"));
+  drawTexts();
+};
+$("showrev").onchange = () => { if (NET) draw(NET, false); };
 
 function showSummary(d) {
   const s = d.summary;
@@ -43,16 +134,18 @@ function showSummary(d) {
     <tr><td>${t("parts")}</td><td>${s.parts}</td></tr>
     <tr><td>${t("nogl")}</td><td>${s.no_gl}</td></tr>
   </table>`);
-  const open = (d.issues || []).filter(i => !i[6]);
-  render($("issues"), html`<div class="hint">${t("problems")}: ${open.length}</div>
-    <ul class="issues">${open.slice(0, 200).map((i, k) => html`<li data-k="${k}">${i[1]}: <b>${i[2]}</b>
-      <button class="small rv" data-k="${k}" title="${t("nt_review")}">✓</button></li>`)}</ul>`);
+  const open = (d.issues || []).filter(i => !i[6]), done = (d.issues || []).filter(i => i[6]);
+  const list = $("showrev").checked ? open.concat(done) : open;         // the checked ones too, greyed, when asked for
+  render($("issues"), html`<div class="hint">${t("problems")}: ${open.length}${done.length ? html` (${t("reviewed")} ${done.length})` : ""}</div>
+    <ul class="issues">${list.slice(0, 200).map((i, k) => html`<li data-k="${k}"${i[6] ? html` class="done"` : ""}>${i[6] ? "✓ " : ""}${i[1]}: <b>${i[2]}</b>
+      ${i[6] ? html`<button class="small rv" data-k="${k}" data-un="1" title="${t("nt_unreview")}">↺</button>`
+        : html`<button class="small rv" data-k="${k}" title="${t("nt_review")}">✓</button>`}</li>`)}</ul>`);
   $("issues").querySelectorAll("li").forEach(li => {
-    const i = open[Number(li.dataset.k)];
+    const i = list[Number(li.dataset.k)];
     li.onclick = () => { if (i[3] != null) goTo([i[3], i[4]]); };
   });
   $("issues").querySelectorAll("button.rv").forEach(b => {
-    b.onclick = e => { e.stopPropagation(); edit([{ op: "review", key: open[Number(b.dataset.k)][0], ok: true }]); };
+    b.onclick = e => { e.stopPropagation(); edit([{ op: "review", key: list[Number(b.dataset.k)][0], ok: !b.dataset.un }]); };
   });
 }
 
@@ -61,8 +154,10 @@ function draw(d, fit) {
   NET = d;
   $("netbox").hidden = false;
   $("netundo").disabled = !d.summary.undo;
-  showNet(d, onNode, fit, onPipe);
+  showNet(Object.assign({}, d, { showRev: $("showrev").checked }), onNode, fit, onPipe);
   showSummary(d);
+  prevClear();
+  drawTexts();
   $("netlabels").disabled = !d.label_levels;
   $("netsug").disabled = !Object.keys(d.suggest || {}).length;
   render($("netlabels"), html`${t("nt_labels")} (${d.label_levels || 0})`);
@@ -147,7 +242,27 @@ function setMode(m) {
   document.querySelectorAll("[data-mode]").forEach(b => b.classList.toggle("primary", b.dataset.mode === m));
   map.getContainer().style.cursor = m === "select" ? "" : "crosshair";
   render($("nethint"), html`${t("nm_" + m)}`);
+  $("placerow").hidden = m !== "place";               // shift all: also to a lat, lng typed (a drawing without coordinates)
 }
+
+// the whole network shifted so that the point picked first (else the network's middle) comes to the lat, lng typed -
+// as the old app (Google Maps: right-click a place to copy its lat, lng)
+$("placego").onclick = () => {
+  const m = $("placell").value.match(/(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)/);
+  if (!m || Math.abs(+m[1]) > 90 || Math.abs(+m[2]) > 180) return status(t("placebad"), "err");
+  let frm = first && first.at;
+  if (!frm) {
+    const pts = Object.values(NET.nodes || {}).filter(n => n.latlng).map(n => n.latlng);
+    if (!pts.length) return;
+    frm = L.latLngBounds(pts).getCenter();
+  }
+  setMode("select");
+  post("/api/net_place", { name: netName, from: [frm.lat, frm.lng], to: [+m[1], +m[2]] }).then(r => {
+    if (!r.ok) return status(r.log, "err");
+    draw(r, true);
+    status(t("placedone"), "ok");
+  });
+};
 
 function mark(latlng) {
   if (pick) map.removeLayer(pick);
@@ -274,6 +389,7 @@ $("dxffile").onchange = async e => {
     .then(x => x.json()).catch(err => ({ ok: false, log: String(err) }));
   if (!r.ok) return status(r.log, "err");
   dxfPath = r.path;
+  prevClear();
   status(t("reading"));
   layers = await post("/api/dxf_layers", { path: dxfPath });
   if (!layers.ok) return status(layers.log, "err");

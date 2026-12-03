@@ -268,7 +268,9 @@ $("catalog").addEventListener("change", fillJoints);   // (saved by the inputs' 
 export async function loadCatalogs() {
   const r = await get("/api/catalogs");
   catalogs = r.catalogs || [];
-  render($("catalog"), html`${catalogs.map(c => html`<option value="${c.name}">${c.name}</option>`)}`);
+  // shown without the organisation's prefix (UPJN_RCC_NP3_SRC -> RCC NP3 SRC); the value stays the catalog's own name,
+  // which the saved projects keep
+  render($("catalog"), html`${catalogs.map(c => html`<option value="${c.name}">${String(c.name).replace(/^UPJN_/i, "").replace(/_/g, " ")}</option>`)}`);
   fillJoints();
 }
 

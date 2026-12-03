@@ -5,6 +5,7 @@
 // [selector, hi, en]: the title of the elements that have none of their own (a label[for] gets its field's tip too)
 export const TIPS = [
   // header
+  ["#cpheeobtn", "मुख्य CPHEEO डिज़ाइन मानक (50 बिंदु) - manual के पृष्ठ के हवाले के साथ", "The main CPHEEO design guidelines (50 points) - with the manual's pages"],
   ["#lang", "भाषा: हिंदी ↔ English (सब खाने, सूचियाँ और संदेश)", "Language: Hindi ↔ English (every field, list and message)"],
   ["#guidebtn", "पूरी मार्गदर्शिका: हर चरण का क्रम और हर खाना - क्या, क्यों, default", "The full guide: the order of every step and every field - what, why, its default"],
   ["#tourbtn", "Page का tour: हर हिस्सा किस लिए (1 मिनट)", "The page tour: what each part is for (a minute)"],
@@ -12,6 +13,14 @@ export const TIPS = [
   ["#pname", "Project का नाम - project और उसकी output files इसी नाम से सहेजी जाती हैं", "The project's name - the project and its output files are kept under it"],
   ["#plist", "पहले सहेजे projects; चुनकर \"खोलें\"", "The saved projects; pick one and \"Open\""],
   ["#popen", "चुना project खोलें - drawing / network, आख़िरी zoning और design वापस आते हैं", "Open the chosen project - its drawing / network, last zoning and design come back"],
+  ["#psave", "नक्शे पर बनी drawing इस नाम से सहेजें - Layout बनाए बिना; बाद में \"खोलें\" से वापस", "Keep the map's drawing under this name - without making the layout; \"Open\" brings it back later"],
+  ["#pnew", "नया project: नक्शा और सब खाने साफ़ (सहेजे projects नहीं मिटते)", "New project: the map and every field cleared (saved projects stay)"],
+  ["#snap", "सड़क का सिरा दूसरी सड़क से इतनी दूरी (m) के भीतर हो तो जोड़ दिया जाता है; default 1", "A road end within this distance (m) of another road is joined to it; default 1"],
+  ["#dxfprev", "चुनी layers से बनने वाला network नक्शे पर (सहेजा नहीं): हिस्से, खुले सिरे, बिना GL - फिर \"Network निकालें\"", "The network the ticked layers would make, on the map (not saved): parts, open ends, no GL - then \"Read the network\""],
+  ["#ntexts", "पास zoom (19+) पर drawing के अपने texts नक्शे पर - network को drawing से मिलाने को", "The drawing's own texts on the map when zoomed in (19+) - to check the network against its drawing"],
+  ["#showrev", "जाँची (✓) गड़बड़ियाँ भी सूची और नक्शे पर (धूसर); ↺ से जाँच वापस", "The checked (✓) problems too, in the list and on the map (grey); ↺ un-checks one"],
+  ["#placell", "Network की असली जगह का lat, lng - Google Maps में जगह पर right-click करके copy करें", "lat, lng of the network's real place - right-click the place in Google Maps to copy it"],
+  ["#placego", "पहले click किया बिंदु (न हो तो network का बीच) इस lat, lng पर - पूरा network सरकता है", "The point clicked first (else the network's middle) goes to this lat, lng - the whole network shifts"],
   ["label:has(> #kmlfile)", "KML / KMZ file (जैसे Google Earth से) खोलें - सड़कें, boundary, वार्ड + आबादी, spot levels, STP नक्शे पर आ जाते हैं", "Open a KML / KMZ file (e.g. from Google Earth) - its roads, boundary, wards + population, spot levels, STP come onto the map"],
   // DXF
   ["label:has(> #dxffile)", "मौजूदा sewer network की AutoCAD DXF drawing चुनें - फिर उसकी layers चुनकर network निकालें", "Pick an AutoCAD DXF drawing of an existing sewer network - then choose its layers and read the network"],
@@ -23,7 +32,9 @@ export const TIPS = [
   ["#dxfroads", "Survey drawing की सड़क-केंद्र रेखाओं से layout बनाएँ (network नहीं, सड़कें)", "Make a layout from a survey drawing's road centrelines (roads, not a network)"],
   ["#netrepair", "अपने-आप सुधार: छोटे gaps जोड़ना, T-joint पर तोड़ना, loops काटना, खाली GL भरना - Undo से वापस", "Automatic repair: join small gaps, split at T-joints, cut loops, fill missing GLs - Undo takes it back"],
   ["#netundo", "पिछला बदलाव वापस लें", "Undo the last change"],
-  ["#rnbtn", "ऊपर लिखे prefix से नाम बदलें", "Rename with the prefixes written before it"],
+  ["#rnpre", "Manholes का नया prefix (अभी वाला लिखा है) - बदलकर \"नाम बदलें\"", "The manholes' new prefix (the present one is shown) - change it and \"Rename\""],
+  ["#rppre", "Sewers का नया prefix (अभी वाला लिखा है) - बदलकर \"नाम बदलें\"", "The sewers' new prefix (the present one is shown) - change it and \"Rename\""],
+  ["#rnbtn","ऊपर लिखे prefix से नाम बदलें", "Rename with the prefixes written before it"],
   ["#netlabels", "Drawing के पास लिखे level texts से manholes का GL भरें", "Fill the manholes' GL from the level texts written beside them in the drawing"],
   ["#netsug", "Drawing के labels से सुझाए नाम / GL सब manholes पर लगाएँ", "Give every manhole the name / GL suggested from the drawing's labels"],
   ["[data-mode=select]", "चुनें: manhole / sewer पर click करके उसका ब्योरा देखें और बदलें (outfall भी)", "Select: click a manhole / sewer to see and change it (the outfall too)"],
@@ -34,7 +45,7 @@ export const TIPS = [
   ["[data-mode=place]", "पूरे network को सरकाएँ: एक जगह click, फिर जहाँ वह जगह होनी चाहिए", "Shift the whole network: click a place, then where that place should be"],
   ["#issues", "Network की गड़बड़ियाँ: click = नक्शे पर वहाँ; ✓ = जाँच ली", "The network's problems: click = there on the map; ✓ = checked"],
   // layout
-  ["#glmode", "Manholes का GL कहाँ से: खींचे spot levels से (TIN), या सब जगह एक ही मान (केवल मोटा अनुमान)", "Where the manholes' GL comes from: the spot levels drawn (TIN), or one value everywhere (a rough guess only)"],
+  ["#glmode", "Manholes का GL कहाँ से: खींचे spot levels से (TIN), सब जगह एक ही मान (केवल मोटा अनुमान), या खाली - बाद में नक्शे पर click करके / pipes के साथ भरें", "Where the manholes' GL comes from: the spot levels drawn (TIN), one value everywhere (a rough guess only), or none - given later by a click on the map / filled along the pipes"],
   ["#flatgl", "सब manholes का एक ही GL (m)", "One GL (m) for every manhole"],
   ["#spacing", "लंबी सड़क पर इतनी दूरी (m) पर भी manhole; 0 = केवल सड़कों के मिलने और मोड़ / सिरों पर", "A manhole also every this many m along a long road; 0 = only where roads meet, bend or end"],
   ["#lnpre", "Layout के manholes के नाम का prefix", "The prefix of the layout's manhole names"],
@@ -71,7 +82,9 @@ export const TIPS = [
   ["[data-draw=crossing]", "Crossing रेखा: barrier को यहाँ पार किया जा सकता है", "Crossing line: the barrier may be crossed here"],
   ["#zrun", "Zoning options निकालें: ज़मीन की ढलान से zones, हर option की लागत, pumping stations", "Work out the zoning options: zones from the ground slope, each option's cost, pumping stations"],
   ["#options", "Zoning के options: एक चुनें - उसी का design होगा", "The zoning options: choose one - it is the one designed"],
-  ["#zexport", "चुने option के zones: DXF + KML + Excel", "The chosen option's zones: DXF + KML + Excel"],
+  ["#options input[type=radio]", "यह zoning option चुनें - design इसी का होगा", "Choose this zoning option - it is the one designed"],
+  ["#dsum button[data-open]", "File उसके program (Excel, AutoCAD …) में खोलें", "Open the file in its program (Excel, AutoCAD …)"],
+  ["#zexport","चुने option के zones: DXF + KML + Excel", "The chosen option's zones: DXF + KML + Excel"],
   ["#drun", "चुने option के हर sewer का व्यास, ढलान, गहराई; pumping stations, rising mains - और DPR", "Each sewer's diameter, slope, depth for the chosen option; pumping stations, rising mains - and the DPR"],
   ["#editbox > summary", "Design के नक्शे पर sewer / manhole click करके व्यास, ढलान, trunk, GL, invert बदलें; फिर Zoning और Design दोबारा", "Click a sewer / manhole on the design's map to change its diameter, slope, trunk, GL, invert; then the zoning and design again"],
   // outputs, table

@@ -17,7 +17,7 @@ body { display: flex; }
         border-right: 1px solid var(--line); padding: 12px 14px; }
 #mainwrap { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; }
 #map { flex: 1; min-height: 0; }
-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 h1 { font-size: 17px; margin: 4px 0 10px; }
 h2 { font-size: 14px; margin: 14px 0 6px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
 section { border-top: 1px solid var(--line); padding-top: 4px; }
@@ -59,6 +59,11 @@ table.sum tr.sub td { font-size: 12px; color: var(--muted); }
 .spoticon b { position: absolute; left: 10px; top: -4px; font: 11px system-ui; color: #4e342e; white-space: nowrap;
               text-shadow: 0 0 2px #fff, 0 0 2px #fff; }
 ul.issues li button.rv { float: right; padding: 0 5px; }
+ul.issues li.done { color: var(--muted); }
+/* the DXF's own texts on the map (dxf.js), and the layer table's preview buttons */
+.dxftext { font-size: 11px; color: #6a1b9a; white-space: nowrap; text-shadow: 0 0 2px #fff, 0 0 2px #fff; pointer-events: none; }
+#laybox button.lp { padding: 0 4px; font-size: 11px; }
+#placell { width: 14em; }
 .leg { white-space: nowrap; margin-right: 8px; }
 .bad { color: var(--err); }
 .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--panel); color: var(--text); }
@@ -82,7 +87,8 @@ table.wz th:first-child, table.wz td:first-child { text-align: left; }
 body.simple .adv { display: none !important; }
 .simplehint { display: none; }
 body.simple .simplehint { display: block; }
-header .hbtns { display: flex; gap: 4px; }
+header .hbtns { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+header .hbtns button { white-space: nowrap; }
 .spotnolabel .spoticon b { display: none; }
 .spotnolabel .spoticon span { width: 4px; height: 4px; margin: 2px; border-width: 0; opacity: 0.6; }
 input.pre { width: 5em; }
@@ -145,16 +151,32 @@ body.touring #tourblock, body.touring #tourlit, body.touring #tourcard { display
 #tourcard .tc-n { font-size: 11px; color: var(--muted); }
 #tourcard .tc-act { display: flex; gap: 6px; align-items: center; }
 #tourcard .grow { flex: 1; }
-#guide { position: fixed; inset: 0; z-index: 2500; background: rgba(0, 0, 0, .45); display: flex; align-items: center; justify-content: center; }
-#guide[hidden] { display: none; }
-#guide .gbox { background: var(--panel); color: var(--text); width: min(820px, 94vw); height: min(88vh, 900px); border-radius: 8px;
+#guide, .gwin { position: fixed; inset: 0; z-index: 2500; background: rgba(0, 0, 0, .45); display: flex; align-items: center; justify-content: center; }
+#guide[hidden], .gwin[hidden] { display: none; }
+#guide .gbox, .gwin .gbox { background: var(--panel); color: var(--text); width: min(820px, 94vw); height: min(88vh, 900px); border-radius: 8px;
   display: flex; flex-direction: column; box-shadow: 0 8px 30px rgba(0, 0, 0, .4); }
-#guide .ghead { display: flex; gap: 6px; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--line); font-size: 15px; }
-#guide .ghead .grow { flex: 1; }
-#guide .gbody { overflow: auto; padding: 6px 18px 18px; font-size: 13px; line-height: 1.5; }
+#guide .ghead, .gwin .ghead { display: flex; gap: 6px; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--line); font-size: 15px; }
+#guide .ghead .grow, .gwin .ghead .grow { flex: 1; }
+#guide .gbody, .gwin .gbody { overflow: auto; padding: 6px 18px 18px; font-size: 13px; line-height: 1.5; }
 #guide h3 { margin: 18px 0 6px; font-size: 14px; border-bottom: 1px solid var(--line); padding-bottom: 3px; }
 #guide .gtoc a { color: var(--accent); }
 #guide ol li { margin: 3px 0; }
 #guide table.gfields { border-collapse: collapse; margin: 6px 0 4px; width: 100%; }
 #guide table.gfields td { border-bottom: 1px solid var(--line); padding: 3px 6px; vertical-align: top; }
 #guide table.gfields td:first-child { width: 34%; }
+
+/* the CPHEEO guidelines (cpheeo.js), the names on the map, the panel's edge, the long-work cover (pageui.js / api.js) */
+.gwin .cpl li { margin: 5px 0; }
+.gwin .cpl li.csec { list-style: none; margin: 14px 0 4px -18px; font-weight: 600; border-bottom: 1px solid var(--line); }
+.gwin .cref { color: var(--muted); font-size: 11px; white-space: nowrap; }
+.nodelabel { font-size: 10px; color: #0d47a1; white-space: nowrap; text-shadow: 0 0 2px #fff, 0 0 2px #fff; pointer-events: none; }
+.labelctl { background: var(--panel); padding: 2px 6px; font-size: 12px; }
+.labelctl label { cursor: pointer; }
+#splitter { flex: 0 0 5px; cursor: col-resize; background: var(--line); touch-action: none; }
+#splitter:hover, #splitter.on { background: var(--accent); }
+#busy { position: fixed; z-index: 2000; background: rgba(0, 0, 0, .35); display: flex; align-items: center; justify-content: center;
+  gap: 10px; color: #fff; font-size: 15px; cursor: wait; }
+#busy[hidden] { display: none; }
+#busy .spin { width: 22px; height: 22px; border: 3px solid rgba(255, 255, 255, .35); border-top-color: #fff; border-radius: 50%;
+  animation: busyspin 0.9s linear infinite; }
+@keyframes busyspin { to { transform: rotate(360deg); } }

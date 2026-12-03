@@ -47,14 +47,17 @@ export function showKml(text) {
 
 // the network's sewers and manholes as last drawn (for the find box: find.js)
 export const geom = { pipes: {}, nodes: {} };
+export const geomGl = {};                           // the nodes' GLs (labels.js writes them by the names)
+const geomChanged = () => document.dispatchEvent(new CustomEvent("geom-changed"));
 
 export function showLayout(lay) {
   showBase(true);
   network.clearLayers();
   geom.pipes = {};
   geom.nodes = {};
-  if (!lay || !lay.network) return;
-  for (const n of lay.network.nodes) if (n.latlng) geom.nodes[n.name] = n.latlng;
+  for (const k of Object.keys(geomGl)) delete geomGl[k];
+  if (!lay || !lay.network) { geomChanged(); return; }
+  for (const n of lay.network.nodes) { if (n.latlng) geom.nodes[n.name] = n.latlng; geomGl[n.name] = n.gl; }
   for (const c of lay.network.conduits) if (c.latlngs.length > 1) geom.pipes[c.name] = c.latlngs;
   for (const c of lay.network.conduits) {
     if (c.latlngs.length > 1) {
@@ -65,11 +68,19 @@ export function showLayout(lay) {
   }
   for (const n of lay.network.nodes) {
     if (!n.latlng) continue;
-    L.circleMarker(n.latlng, { radius: 3, color: "#0d47a1", fillOpacity: 1 })
-      .bindTooltip(`${esc(n.name)}${n.gl == null ? "" : ", GL " + n.gl.toFixed(2)}`)
+    L.circleMarker(n.latlng, n.gl == null ? { radius: 4, color: "#c62828", fillOpacity: 1 } : { radius: 3, color: "#0d47a1", fillOpacity: 1 })
+      .bindTooltip(`${esc(n.name)}${n.gl == null ? " - GL ?" : ", GL " + n.gl.toFixed(2)}`)
+      .on("click", e => {                                    // its GL given in a popup (main.js), unless placing / drawing
+        if (layoutNodeFn && !mapMode.taker && !mapMode.drawing) { L.DomEvent.stopPropagation(e); layoutNodeFn(n, e.latlng); }
+      })
       .addTo(network);
   }
+  geomChanged();
 }
+
+// what a click on a layout's junction does (main.js: its GL)
+let layoutNodeFn = null;
+export function onLayoutNode(fn) { layoutNodeFn = fn; }
 
 // a DXF network being corrected: drawn on a canvas (thousands of manholes), a click on a manhole -> onNode(name)
 const netLayer = L.layerGroup().addTo(map);
@@ -85,7 +96,9 @@ export function showNet(d, onNode, fit, onPipe) {
   drawing.clearLayers();
   geom.pipes = {};
   geom.nodes = {};
-  for (const [name, n] of Object.entries(d.nodes || {})) if (n.latlng) geom.nodes[name] = n.latlng;
+  for (const k of Object.keys(geomGl)) delete geomGl[k];
+  for (const [name, n] of Object.entries(d.nodes || {})) { if (n.latlng) geom.nodes[name] = n.latlng; geomGl[name] = n.gl; }
+  geomChanged();
   for (const c of d.conduits || []) if (c.pts.length > 1) geom.pipes[c.label] = c.pts;
   for (const c of d.conduits || []) {
     if (c.pts.length > 1) {
@@ -104,9 +117,10 @@ export function showNet(d, onNode, fit, onPipe) {
       .addTo(netLayer);
   }
   for (const i of d.issues || []) {
-    if (i[3] == null || i[6]) continue;                     // no place / reviewed
-    L.circleMarker([i[3], i[4]], { renderer: canvas, radius: 8, color: "#ef6c00", fill: false, weight: 2 })
-      .bindTooltip(`${esc(i[1])}: ${esc(i[2])}`).addTo(issueLayer);
+    if (i[3] == null || (i[6] && !d.showRev)) continue;      // no place / checked (shown grey when asked for)
+    L.circleMarker([i[3], i[4]], { renderer: canvas, radius: 8, color: i[6] ? "#9e9e9e" : "#ef6c00", fill: false, weight: 2,
+      dashArray: i[6] ? "3 3" : null })
+      .bindTooltip(`${i[6] ? "✓ " : ""}${esc(i[1])}: ${esc(i[2])}`).addTo(issueLayer);
   }
   if (fit) {
     const pts = Object.values(d.nodes || {}).filter(n => n.latlng).map(n => n.latlng);

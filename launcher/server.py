@@ -18,6 +18,7 @@ import hashlib
 import importlib
 import json
 import os
+import re
 import sys
 import threading
 import time
@@ -30,6 +31,8 @@ PORT = 8774
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATIC = os.path.join(HERE, "static")
 MODULES = {"sewer": 8775, "water": 8776}                  # program -> its port (its page at /)
+# the programs' own pages: the only other origins that may read /api/open's answer (the other program's button)
+PAGE_ORIGIN = re.compile(r"^http://(127\.0\.0\.1|localhost):(%s)$" % "|".join(str(p) for p in MODULES.values()))
 FILES = {"/start.js": ("start.js", "text/javascript; charset=utf-8"), "/favicon.ico": ("favicon.ico", "image/x-icon"),
          "/icon.png": ("icon.png", "image/png"),
          # the welcome (the old PravaahForge's, 2-Dec-2026): its video, and its last frame the page's backdrop
@@ -165,13 +168,16 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, dict(ui_prefs(q), ok=True))
         if u.path == "/api/open":
             name = q.get("module") or ""
+            # the other program's page asks for it ("↗ Sewer" / "↗ Water"): its answer readable there, and only there
+            origin = self.headers.get("Origin") or ""
+            cors = {"Access-Control-Allow-Origin": origin, "Vary": "Origin"} if PAGE_ORIGIN.match(origin) else {}
             if name not in MODULES:
-                return self._send(400, {"ok": False, "log": "module: sewer / water"})
+                return self._send(400, {"ok": False, "log": "module: sewer / water"}, headers=cors)
             try:
                 ok, r = open_module(name)
             except Exception as e:
                 ok, r = False, f"{type(e).__name__}: {e}"
-            return self._send(200, {"ok": True, "url": r} if ok else {"ok": False, "log": r})
+            return self._send(200, {"ok": True, "url": r} if ok else {"ok": False, "log": r}, headers=cors)
         return self._send(404, {"ok": False})
 
 
