@@ -252,6 +252,23 @@ def table_rate(cap, caps, rates):
 
 # ------------------------------------------------------------------------------------------------------------ template, sor
 def _copy_cell(c, d):
-    if c.has_style:
-        d.font, d.border, d.fill = copy(c.font), copy(c.border), copy(c.fill)
-        d.number_format, d.alignment, d.protection = c.number_format, copy(c.alignment), copy(c.protection)
+    """A template cell's look onto a cell of the DPR. The same look onto a cell of the same style gives the same style
+    every time: worked out once per DPR workbook and copied after (4-Dec-2026: openpyxl compared and hashed every
+    style object at each copy - 60 % of a DPR's time); the first time goes the usual way, so the style lists are the
+    same."""
+    if not c.has_style:
+        return
+    src = getattr(c.parent, "parent", None)
+    dst = getattr(d.parent, "parent", None)
+    memo = dst.__dict__.setdefault("_pf_copied", {}) if src is not None and dst is not None else None
+    key = None
+    if memo is not None:
+        key = (id(src), tuple(c._style), None if d._style is None else tuple(d._style))
+        got = memo.get(key)
+        if got is not None:
+            d._style = copy(got[0])
+            return
+    d.font, d.border, d.fill = copy(c.font), copy(c.border), copy(c.fill)
+    d.number_format, d.alignment, d.protection = c.number_format, copy(c.alignment), copy(c.protection)
+    if key is not None:
+        memo[key] = (copy(d._style), src)              # src kept: its id stays its own while the memo lives

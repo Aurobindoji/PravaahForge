@@ -35,6 +35,7 @@ list (its column "{c}" or "{c[col]}"); a header's names may be one placeholder g
 fill), "font" (bold / big / italic / red), "align" (wrap / center / hcenter), "border" (box) - the builder's own objects
 (B.yellow, B.bold ...), so a sheet from a spec looks as the code wrote it.
 """
+import copy
 import json
 import os
 import re
@@ -120,6 +121,29 @@ def _when(w, ctx):
 
 
 def _style(B, c, st, fills):
+    """The looks of a cell. The same looks on a cell of the same style give the same style every time: worked out once
+    per workbook (openpyxl hashes every style object at each setting - 4-Dec-2026, as the sewer DPR's) and copied
+    after; the first time goes the usual way, so the workbook's style lists are made in the same order."""
+    if not st:
+        return
+    wb = getattr(getattr(c, "parent", None), "parent", None)
+    memo = wb.__dict__.setdefault("_pf_looks", {}) if wb is not None else None
+    key = None
+    if memo is not None:
+        key = (id(B), id(fills), None if c._style is None else tuple(c._style), tuple(st.items()))
+        try:
+            got = memo.get(key)
+        except TypeError:                               # a look given as a list (span ...): not kept
+            key = got = None
+        if got is not None:
+            c._style = copy.copy(got[0])
+            return
+    _style1(B, c, st, fills)
+    if key is not None:
+        memo[key] = (copy.copy(c._style), B, fills)     # B, fills kept: their ids stay theirs while the memo lives
+
+
+def _style1(B, c, st, fills):
     for k, x in (st or {}).items():
         if k == "fmt":
             c.number_format = x

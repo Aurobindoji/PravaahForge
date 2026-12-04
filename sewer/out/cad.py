@@ -326,7 +326,12 @@ def write_dxf(out, nodes, conds, h, deep_m=None, extra=None):
             k += 1
             name = f"{base}_{k}"
         used.add(name.upper())
-        g = doc.groups.new(name, description=f"{prefix} {lab}", selectable=True)
+        # the name is unique already (used, case-insensitive as the DXF's): ezdxf's own check reads every group made
+        # before it (4-Dec-2026: 2/3 of a 7,400-manhole zoning drawing's time) - the group made as new() makes it
+        if hasattr(doc.groups, "_new"):
+            g = doc.groups._new(name, {"description": f"{prefix} {lab}", "unnamed": 0, "selectable": 1})
+        else:
+            g = doc.groups.new(name, description=f"{prefix} {lab}", selectable=True)
         g.extend(ents)
         n_grp += 1
 
