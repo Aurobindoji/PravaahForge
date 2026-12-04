@@ -30,6 +30,13 @@ def _inventory(path):
     return _INV[key]
 
 
+def drawing(path):
+    """The drawing read once per file version, with what the reading did: (inventory, info) - the layer table, its
+    previews, the GL choice and the import all use the same reading (the file is not read again; nothing changes it)."""
+    inv = _inventory(path)
+    return inv, _INV_INFO[(os.path.abspath(path), os.path.getmtime(path))]
+
+
 def dxf_net_preview(path, pipe_layers, mh_layers=(), level_layers=(), epsg=32644, z_mode="auto",
                     node_prefix=None, pipe_prefix=None):
     """The network the import would make from these layers - for the map only, nothing saved (as the water page's,
@@ -38,10 +45,8 @@ def dxf_net_preview(path, pipe_layers, mh_layers=(), level_layers=(), epsg=32644
     lines (the extraction's summary), local}; part 1 = the largest connected part."""
     from sewer.net import dxf_extract
     from sewer.core import network
-    inv = _inventory(path)
-    info = _INV_INFO[(os.path.abspath(path), os.path.getmtime(path))]
     ex = dxf_extract.extract(path, list(pipe_layers), list(mh_layers), list(level_layers), z_mode=z_mode,
-                             node_prefix=node_prefix, pipe_prefix=pipe_prefix, inv=(inv, info))
+                             node_prefix=node_prefix, pipe_prefix=pipe_prefix, inv=drawing(path))
     net = _net_json(network.from_extract(ex))
     st = {"epsg": int(epsg) if epsg else None}
     xy = [v["xy"] for v in net["nodes"].values() if v.get("xy")]
@@ -233,10 +238,11 @@ def import_dxf(out_root, stem, path, pipe_layers, mh_layers=(), level_layers=(),
                il_layers=(),
                node_prefix=None, pipe_prefix=None):
     """dxf_extract.extract -> working state (network, problems of the drawing, settings) - saved and returned."""
-    from sewer.net import dxf_extract, dxf_inspect as di
+    from sewer.net import dxf_extract
     from sewer.core import network
-    ex = dxf_extract.extract(path, list(pipe_layers), list(mh_layers), list(level_layers), z_mode=z_mode, node_prefix=node_prefix, pipe_prefix=pipe_prefix,
-                             il_layers=list(il_layers))
+    inv = drawing(path)                     # read once: the layer table / previews before it read it already
+    ex = dxf_extract.extract(path, list(pipe_layers), list(mh_layers), list(level_layers), z_mode=z_mode,
+                             node_prefix=node_prefix, pipe_prefix=pipe_prefix, il_layers=list(il_layers), inv=inv)
     for ln in ex["summary"]:
         log("   " + ln)
     net = network.from_extract(ex)
@@ -257,8 +263,7 @@ def import_dxf(out_root, stem, path, pipe_layers, mh_layers=(), level_layers=(),
         ys = [v["xy"][1] for v in st["net"]["nodes"].values() if v.get("xy")]
         st["origin"] = [sum(xs) / len(xs), sum(ys) / len(ys)] if xs else [0.0, 0.0]
     # the drawing's texts, for the map (labels and levels of the drawing next to the manholes)
-    doc, _ = di.load(path)
-    _, _, texts, _, _ = di.inventory(doc.modelspace())
+    texts = inv[0][2]
     os.makedirs(os.path.join(out_root, stem), exist_ok=True)
     tx = [[round(t["x"], 3), round(t["y"], 3), t["text"][:40], t["layer"]] for t in texts if t["text"]]
     with open(os.path.join(out_root, stem, f"{stem}_dxf_texts.json"), "w", encoding="utf-8") as fh:

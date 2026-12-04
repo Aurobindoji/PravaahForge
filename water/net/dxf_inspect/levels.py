@@ -124,7 +124,8 @@ def node_levels(nodes, texts, inserts, level_layers, radius, anchors=None, pass2
     for x, y, z in pts:
         pg.add(x, y, z)
     paired, pidx, pinfo = pair_with_labels(items, anchors or {}, set(pass2_labels))
-    rest = [it for k, it in enumerate(items) if k not in set(pidx.values())]
+    taken = set(pidx.values())                   # made once (made per text it took 3.5 s on a big drawing)
+    rest = [it for k, it in enumerate(items) if k not in taken]
     free_nodes = [dict(n, deg=0) if n["id"] in paired else n for n in nodes]
     tmatch, tinfo = match_to_nodes(free_nodes, rest, radius) if rest else ({}, {})
     tinfo = dict(tinfo or {"pass2": set(), "pass2_n": 0, "pass1": 0, "matched": 0, "texts_unused": 0, "offsets": [],

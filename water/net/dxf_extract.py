@@ -331,13 +331,13 @@ def length_texts(texts, edges, near=None):
     return out
 
 
-def gl_options(path, pipe_layers, mh_layers=(), tol=0.5, level_radius=10.0, mid_snap=1.5, midline=True):
+def gl_options(path, pipe_layers, mh_layers=(), tol=0.5, level_radius=10.0, mid_snap=1.5, midline=True, inv=None):
     """The layers the GL could come from, for the user to choose (user request 22-Oct-2026: 'स्क्रिप्ट विकल्प दे ... यूजर
     चुनकर कन्फर्म कर दे'): every layer with decimal texts - how many, how many of them are the lengths of their pipes
     (length_texts), the range / median of the others, how many junctions have one within level_radius, samples - and
     the guess (as extract: the level-like layer, without the lengths, near most junctions)."""
     _, texts, _, _, _, _, _, edges, _, used, _, _ = _network(path, pipe_layers, mh_layers, tol, level_radius, mid_snap,
-                                                          midline)
+                                                          midline, inv)
     drop = length_texts(texts, edges)
     by_t = collections.defaultdict(list)
     for i, t in enumerate(texts):

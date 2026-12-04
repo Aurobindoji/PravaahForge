@@ -99,8 +99,7 @@ def source_text_height(path, cache_file=None):
     version of the file (cache_file: a JSON kept for it between runs)."""
     import json
     ver = _version(path)
-    if tuple(ver) in _TEXT_H:
-        return _TEXT_H[tuple(ver)]
+    kept = None
     if cache_file:
         try:
             with open(cache_file, encoding="utf-8") as fh:
@@ -108,13 +107,15 @@ def source_text_height(path, cache_file=None):
             if kept.get("version") == ver:
                 _TEXT_H[tuple(ver)] = tuple(kept["height"])
                 return _TEXT_H[tuple(ver)]
-        except (OSError, ValueError, KeyError, TypeError):
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
             pass
-    from water.net.dxf_inspect import load
-    doc, _ = load(path)
-    out = text_height_of(doc, path)
-    _TEXT_H[tuple(ver)] = out
-    if cache_file:
+    out = _TEXT_H.get(tuple(ver))
+    if out is None:                     # not remembered from the network's reading: the drawing read for it
+        from water.net.dxf_inspect import load
+        doc, _ = load(path)
+        out = text_height_of(doc, path)
+        _TEXT_H[tuple(ver)] = out
+    if cache_file:                      # kept in the file too (it outlives the server), also when it came from memory
         from water.core import store
         try:
             store.write_json(cache_file, {"version": ver, "height": list(out)})

@@ -140,7 +140,8 @@ def gl_options(path, pipe_layers, mh_layers=()):
     pipes = [x for x in pipe_layers or [] if x]
     if not pipes:
         raise ValueError("कम से कम एक sewer layer चुनें / choose at least one sewer layer")
-    return dict(dxf_extract.gl_options(dxf_path(path), pipes, [x for x in mh_layers or [] if x]), ok=True)
+    p = dxf_path(path)
+    return dict(dxf_extract.gl_options(p, pipes, [x for x in mh_layers or [] if x], inv=netedit.drawing(p)), ok=True)
 
 
 def layers(path):

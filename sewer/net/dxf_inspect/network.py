@@ -77,6 +77,18 @@ def network_checks(nodes, edges, tol, gap_factor=10.0, spacing=30.0):
         for i in range(len(p) - 1):
             mx, my = (p[i][0] + p[i + 1][0]) / 2, (p[i][1] + p[i + 1][1]) / 2
             sg.add(mx, my, (e["id"], i))
+    # the long segments (over 50, not in the grid's reach) listed once, in the order of the edges and their points,
+    # each with its box grown by tol: a dead end outside the box cannot be within tol of it (3-Dec-2026: this loop
+    # took 24 of the 26 s of a 12,500-junction drawing; the first segment found is the same as before)
+    pad = tol + 1e-6
+    long_list = []
+    for e in edges:
+        p = e["pts"]
+        for i in range(len(p) - 1):
+            a, b = p[i], p[i + 1]
+            if seg_len(a, b) > 50:
+                long_list.append((e["a"], e["b"], e["id"], a, b, min(a[0], b[0]) - pad, max(a[0], b[0]) + pad,
+                                  min(a[1], b[1]) - pad, max(a[1], b[1]) + pad))
     tjoints = []
     for n in dead:
         best = None
@@ -92,18 +104,13 @@ def network_checks(nodes, edges, tol, gap_factor=10.0, spacing=30.0):
                 best = (n["id"], e["id"], d)
                 break
         if best is None:
-            for e in edges:
-                if n["id"] in (e["a"], e["b"]):
+            nid, x, y = n["id"], n["x"], n["y"]
+            for ea, eb, eid, a, b, x0, x1, y0, y1 in long_list:
+                if x < x0 or x > x1 or y < y0 or y > y1 or nid == ea or nid == eb:
                     continue
-                p = e["pts"]
-                for i in range(len(p) - 1):
-                    if seg_len(p[i], p[i + 1]) <= 50:
-                        continue
-                    d, t = point_seg_dist((n["x"], n["y"]), p[i], p[i + 1])
-                    if d <= tol and 0.0 < t < 1.0:
-                        best = (n["id"], e["id"], d)
-                        break
-                if best:
+                d, t = point_seg_dist((x, y), a, b)
+                if d <= tol and 0.0 < t < 1.0:
+                    best = (nid, eid, d)
                     break
         if best:
             tjoints.append(best)

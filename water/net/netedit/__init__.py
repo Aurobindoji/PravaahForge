@@ -35,6 +35,7 @@ from .edits import (  # noqa: F401
 from .renumber import MERGED, _rename_all, renumber, renumber_order  # noqa: F401
 from .mend import THROUGH, auto_repair, joints_only, merge_pairs, save_network, through_merge  # noqa: F401
 from .drawing import (  # noqa: F401
-    _INV, _INV_INFO, _colour_guess, _inventory, dxf_layers, dxf_net_preview, dxf_preview, dxf_roads_kml, import_dxf,
+    _INV, _INV_INFO, _colour_guess, _inventory, drawing, dxf_layers, dxf_net_preview, dxf_preview, dxf_roads_kml,
+    import_dxf,
 )
 from .page import page_data  # noqa: F401

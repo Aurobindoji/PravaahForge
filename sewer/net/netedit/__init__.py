@@ -25,7 +25,7 @@ from .coords import converters  # noqa: F401
 from .texts import _f, _net_json, _texts, _tuples, texts_in  # noqa: F401
 from .problems import NODE_ITEM, _connected, _key, _linked, _looks_like_node, issues  # noqa: F401
 from .suggest import ID_TEXT, LEVEL_TEXT, _LEVELS, _level_grid, label_levels, suggestions  # noqa: F401
-from .drawing import _INV, _inventory, dxf_layers, dxf_net_preview, dxf_preview, dxf_roads_kml, import_dxf  # noqa: F401
+from .drawing import _INV, _inventory, drawing, dxf_layers, dxf_net_preview, dxf_preview, dxf_roads_kml, import_dxf  # noqa: F401
 from .page import page_data  # noqa: F401
 from .edits import (  # noqa: F401
     _OPS, _apply1, _apply_suggestion, _ctx, _log, _op_apply_suggestions, _op_connect, _op_delete_conduit,
