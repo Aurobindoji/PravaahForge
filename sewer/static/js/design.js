@@ -3,7 +3,7 @@
 /* global L */
 import { get, post } from "./api.js";
 import { esc, html, render } from "./html.js";
-import { onLang, t, tr } from "./i18n.js";
+import { isEn, onLang, t, tr } from "./i18n.js";
 import { layers, map, showBase } from "./map.js";
 import { editManhole, editSewer, forReq, pageSource, saveSoon, setSizes } from "./tools.js";
 import { withDefaults } from "./mode.js";
@@ -186,7 +186,7 @@ function designSummary(d) {
       ${Object.entries(opt.groups_lakh || {}).map(([k, v]) => html`<tr class="sub"><td>· ${k.replace(/^\d+ /, "")}</td><td>${v}</td></tr>`)}` : ""}
     ${s.by_diameter.map(([D, L_]) => html`<tr><td><span class="sw" style="background:${colour(D)}"></span> ${D} mm</td><td>${(L_ / 1000).toFixed(2)} km</td></tr>`)}
   </table>
-  ${(d.warnings_hi || []).slice(0, 8).map(w => html`<div class="hint">⚠ ${w}</div>`)}
+  ${((isEn() ? d.warnings : d.warnings_hi) || d.warnings_hi || []).slice(0, 8).map(w => html`<div class="hint">⚠ ${w}</div>`)}
   ${(d.zone_loops || []).map(z => html`<div class="hint">${t("tk_loop")} ${z.name}: ${z.manholes} manholes, outlet ${z.outlet || "-"}</div>`)}
   ${stageBox(d.stages)}
   <div class="files"><div class="hint">${t("files")}:</div>

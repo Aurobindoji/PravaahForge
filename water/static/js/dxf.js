@@ -527,5 +527,7 @@ onLang(() => {
     showSummary(NET);
     render($("netlabels"), html`${t("nt_labels")} (${NET.label_levels || 0})`);
     render($("netsug"), html`${t("nt_sug")} (${Object.keys(NET.suggest || {}).length})`);
+    render($("netrejoin"), html`${t("nt_rejoin")} (${NET.cuts || 0})`);
   }
+  if (!first) render($("nethint"), html`${t("nm_" + mode)}`);    // the tool's hint (a pick half made keeps its own)
 });

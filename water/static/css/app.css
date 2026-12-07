@@ -19,7 +19,7 @@ body { display: flex; }
 #map { flex: 1; min-height: 0; }
 header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 h1 { font-size: 17px; margin: 4px 0 10px; }
-h2 { font-size: 14px; margin: 14px 0 6px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+h2 { font-size: 14px; margin: 14px 0 6px; color: var(--accent); font-weight: 650; }   /* the same look in Hindi and English (no uppercase) */
 section { border-top: 1px solid var(--line); padding-top: 4px; }
 .row { display: flex; align-items: center; gap: 8px; margin: 6px 0; flex-wrap: wrap; }
 .row label { min-width: 110px; color: var(--muted); }
@@ -93,10 +93,10 @@ body.simple .adv { display: none !important; }
 .simplehint { display: none; }
 body.simple .simplehint { display: block; }
 header .hbtns { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
-header .hbtns button { white-space: nowrap; }
+header .hbtns button { white-space: nowrap; padding-left: 5px; padding-right: 5px; }   /* all on one line in 340 px */
 .spotnolabel .spoticon b { display: none; }
 .spotnolabel .spoticon span { width: 4px; height: 4px; margin: 2px; border-width: 0; opacity: 0.6; }
-input.pre { width: 5em; }
+input.pre { flex: 0 0 4.6em; width: 4.6em; padding-left: 5px; padding-right: 5px; }   /* not shrunk below "MH-" */
 label.inl { min-width: 0; }
 #glbox code { font-size: 11px; }
 #glbox .warn { color: #c62828; }
@@ -104,7 +104,9 @@ label.inl { min-width: 0; }
 /* the simulation's draw-off pattern: 24 hours in six columns */
 .patgrid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; }
 .patgrid label { min-width: 0; font-size: 11px; display: flex; flex-direction: column; }
-.patgrid input { width: 100%; box-sizing: border-box; }
+.patgrid input { width: 100%; box-sizing: border-box; padding: 4px 2px; font-size: 13px; text-align: center;
+                  -moz-appearance: textfield; }   /* "0.08" whole, not "0.0" (6 hours in 312 px) */
+.patgrid input::-webkit-inner-spin-button, .patgrid input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 .row[hidden] { display: none; }                  /* a hidden row stays hidden (.row is a flex box) */
 #simbase { min-width: 9.5em; }
 
@@ -200,4 +202,17 @@ svg.simchart .grid { stroke: var(--line); }
 svg.simchart .ax { fill: var(--muted); }
 svg.simchart .guide { stroke: #c62828; stroke-dasharray: 3 3; }
 svg.simchart .mark { stroke: var(--accent); stroke-width: 1.2; }
+/* the zoning's table: a tank's name and its tube wells on one line (the table scrolls sideways when it must) */
+#zsum { overflow-x: auto; }
+#zsum td:first-child, #zsum td:nth-child(6) { white-space: nowrap; }
+#zsum table.lay th, #zsum table.lay td { padding: 2px 2px; font-size: 11px; }
+#xdxfwhat { flex: 1 1 100%; }                       /* "Zoning + design" whole: the buttons go under it */
+#izfck, #izfckf, #izfy { width: 3.4em !important; padding-left: 4px; padding-right: 4px; }   /* the three on one line */
 .mapparts { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; margin: 4px 0; font-size: 12px; }
+
+/* one look for the fields: in the side panel a label's column is 125 px (a long label wraps in it) and its field
+   fills the rest - not under the label in some rows and beside it in others (4-Dec-2026) */
+#side .row > label:first-child:not(:has(input)) { flex: 0 0 125px; min-width: 0; }
+#side .row > label:first-child:not(:has(input)) ~ input[type=number]:not([style*="width"]):not(.pre),
+#side .row > label:first-child:not(:has(input)) ~ input[type=text]:not([style*="width"]):not(.pre),
+#side .row > label:first-child:not(:has(input)) ~ select:not([style*="width"]) { flex: 1 1 0; min-width: 0; width: auto; }

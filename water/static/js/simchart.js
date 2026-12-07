@@ -35,16 +35,16 @@ export function group(series, tol) {
 // hourName(h) for the hover text -> an <svg> element
 export function chart(series, lo, hi, unit, guide, mark, hourName) {
   const n = Math.max(...series.map(s => s.values.length), 2);
-  const W = 330, H = 125, Lm = 36, B = 16, T = 8, R = 6;
+  const W = 330, H = 130, Lm = 40, B = 18, T = 10, R = 8, FS = 11;    // FS: the axes' text (9 was too small in a popup)
   const x = h => Lm + (W - Lm - R) * h / (n - 1);
   const y = v => T + (H - T - B) * (1 - (v - lo) / ((hi - lo) || 1));
   const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, width: "100%", role: "img", class: "simchart" });
   for (const v of [lo, (lo + hi) / 2, hi]) {
     svg.append(el("line", { x1: Lm, x2: W - R, y1: y(v), y2: y(v), class: "grid" }),
-      el("text", { x: Lm - 3, y: y(v) + 3, "font-size": 9, "text-anchor": "end", class: "ax" }, f2(v)));
+      el("text", { x: Lm - 3, y: y(v) + 3, "font-size": FS, "text-anchor": "end", class: "ax" }, f2(v)));
   }
   const step = n > 48 ? 12 : 6;
-  for (let h = 0; h < n; h += step) svg.append(el("text", { x: x(h), y: H - 3, "font-size": 9, "text-anchor": "middle", class: "ax" }, String(h)));
+  for (let h = 0; h < n; h += step) svg.append(el("text", { x: x(h), y: H - 4, "font-size": FS, "text-anchor": "middle", class: "ax" }, String(h)));
   if (guide != null && guide >= lo && guide <= hi) svg.append(el("line", { x1: Lm, x2: W - R, y1: y(guide), y2: y(guide), class: "guide" }));
   if (mark != null) svg.append(el("line", { x1: x(mark), x2: x(mark), y1: T, y2: H - B, class: "mark" }));
   for (const s of series) {
@@ -59,6 +59,6 @@ export function chart(series, lo, hi, unit, guide, mark, hourName) {
     r.append(el("title", {}, `${hourName ? hourName(h) : h}\n${series.map(s => `${s.name}: ${f2(s.values[h])} ${unit}`).join("\n")}`));
     svg.append(r);
   }
-  svg.append(el("text", { x: Lm + 3, y: T + 6, "font-size": 9, class: "ax" }, unit));
+  svg.append(el("text", { x: Lm + 3, y: T + 8, "font-size": FS, class: "ax" }, unit));
   return svg;
 }

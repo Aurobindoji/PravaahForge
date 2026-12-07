@@ -130,22 +130,6 @@ def sps_cost(q_peak_lps, q_avg_lps, depth_m, P=None, rm_head=None, q_em_lps=None
             "om_year": om, "om_npv": om_npv, "total_npv": civil + em + power + om_npv}
 
 
-def fit_check(P=None):
-    """Rows (station, Q L/s, part, DPR Rs lakh, model Rs lakh) - how the model reproduces the three stations."""
-    P = P or load_params()
-    rows = []
-    L, R = P["data_points"]["Riverside SPS-1"], P["data_points"]["Lakeside SPS-1 + SPS-2"]
-    d0 = L["incoming_depth_m"][0]
-    cL = sps_cost(L["capacity_mld"][0] * MLD, 0.0, d0, P)
-    cR = [sps_cost(q * MLD, 0.0, d if d is not None else d0, P)
-          for q, d in zip(R["capacity_mld"], R["incoming_depth_m"])]
-    rows.append(("Riverside SPS-1", "civil", L["civil_lakh"], cL["civil"]))
-    rows.append(("Riverside SPS-1", "E&M", sum(L["em_lakh"].values()), cL["em"]))
-    rows.append(("Lakeside SPS-1 + SPS-2", "civil", sum(R["civil_lakh_each"]), sum(c["civil"] for c in cR)))
-    rows.append(("Lakeside SPS-1 + SPS-2", "E&M", sum(R["em_lakh"].values()), sum(c["em"] for c in cR)))
-    return rows
-
-
 def stp_cost_lakh(avg_flow_lps, P=None):
     """STP at the user's rate per MLD of average flow (Rs lakh)."""
     P = P or load_params()

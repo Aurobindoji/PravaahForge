@@ -1,15 +1,14 @@
 """KML / KMZ (Google Earth) input and map projection.
 
-    k = geo.read_kml("roads.kml")              # {"lines": [...], "polygons": [...], "points": [...]} in lon / lat
+    k = geo.parse_kml(kml_text)                # {"lines": [...], "polygons": [...], "points": [...]} in lon / lat
     epsg = geo.utm_epsg(lon, lat)              # Springfield: 32644 (UTM 44N, as the drawings)
     xy = geo.to_xy(coords, epsg)               # [(x, y)] in metres
 
 Each feature: {"name", "coords": [(lon, lat[, alt])], "data": {ExtendedData name: value}, "folder": folder name}.
-A MultiGeometry gives one feature per part. KMZ = zipped KML (the first .kml inside is read).
+A MultiGeometry gives one feature per part (a KMZ is opened by the page's own reading: its KML's text comes here).
 """
 import re
 import xml.etree.ElementTree as ET
-import zipfile
 
 
 def _local(tag):
@@ -48,16 +47,6 @@ POP_KEYS = ("population", "pop", "w_pop", "total_pop", "tot_pop", "jansankhya", 
 BARRIER_FOLDER = "Barrier lines"      # the map page's folder of barrier lines (no pipe crosses one, 27-Oct-2026)
 CROSSING_FOLDER = "Crossings"         # the map page's folder of crossings (a pipe across a barrier / loop)
 LOOP_FOLDER = "Zone loops"            # the map page's folder of zone loops (an area enclosed = a zone, 27-Oct-2026)
-
-
-def read_kml(path):
-    """The features of a KML / KMZ file (parse_kml)."""
-    if path.lower().endswith(".kmz"):
-        with zipfile.ZipFile(path) as z:
-            name = next(n for n in z.namelist() if n.lower().endswith(".kml"))
-            return parse_kml(z.read(name))
-    with open(path, "rb") as fh:
-        return parse_kml(fh.read())
 
 
 def parse_kml(text):

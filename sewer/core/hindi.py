@@ -10,17 +10,17 @@ PHRASES = [
     (r"stage population: (\S+) at \+(\d+) years is LESS than (\S+) at \+(\d+) years - check the population forecast "
      r"\(CPHEEO 2\.6, p2-9\)",
      r"stage की आबादी: +\2 वर्ष पर \1, +\4 वर्ष की \3 से कम - आबादी का forecast जाँचें (CPHEEO 2.6, p2-9)"),
-    (r"cover (\S+) m over the crown is LESS than min_cover_m (\S+) m of design_criteria\.json \((.*?)\) - user decision "
+    (r"cover (\S+) m over the crown is LESS than the minimum cover (\S+) m( \(.*?\))? - user decision "
      r"\(start depth (\S+) m\); check house connections and protection under roads",
-     r"crown के ऊपर cover \1 m, design_criteria.json के min_cover_m \2 m (\3) से कम - आपका फ़ैसला (start depth \4 m); "
+     r"crown के ऊपर cover \1 m, न्यूनतम cover \2 m\3 से कम - आपका फ़ैसला (start depth \4 m); "
      r"house connections और सड़क के नीचे सुरक्षा जाँचें"),
     (r"data grade PFR \(not DPR\): (\d+) ground level\(s\) from DEM / assumed data, e\.g\. (.*) - survey levels are "
      r"needed for a DPR",
      r"data grade PFR (DPR नहीं): \1 GL DEM / अनुमान से, जैसे \2 - DPR के लिए survey levels चाहिए"),
-    (r"(\d+) ground level\(s\) of (\d+) were not in the drawing and were interpolated along the sewer \((.*?)\) - depth "
-     r"and cover there are uncertain; take levels on site before a DPR",
-     r"\2 में से \1 GL drawing में नहीं थे, sewer के साथ interpolate किए (\3) - वहाँ गहराई और cover अनिश्चित; DPR से पहले "
-     r"site पर levels लें"),
+    (r"(\d+) ground level\(s\) of (\d+) were not in the drawing and were interpolated along the sewer from the levels "
+     r"on either side - depth and cover there are uncertain; take levels on site before a DPR",
+     r"\2 में से \1 GL drawing में नहीं थे, sewer के साथ दोनों ओर के levels से निकाले - वहाँ गहराई और cover अनिश्चित; "
+     r"DPR से पहले site पर levels लें"),
     (r"no ground level for: (.*) \(cover not controlled there\)", r"इनका GL नहीं: \1 (वहाँ cover नियंत्रित नहीं)"),
     (r"(\d+) new manhole\(s\) at bends lie on the designed straight grade: the (\S+) mm drop at a change of direction "
      r"\(CPHEEO 3\.20\.3\) is NOT made there - up to (\S+) m of drops in all; add them in the L-section where needed",
@@ -33,7 +33,7 @@ PHRASES = [
      r"check_basis '\1' के लिए hydraulic solver चाहिए - uniform flow पर जाँचा"),
     (r"(\S+): trunk diameter (\S+) mm is above Table 3\.31 - spacing not checked",
      r"\1: trunk व्यास \2 mm, Table 3.31 से ऊपर - spacing नहीं जाँची"),
-    (r"trunk_conduits not found in the network: (.*)", r"trunk_conduits network में नहीं मिले: \1"),
+    (r"trunk sewers not found in the network: (.*)", r"trunk sewers network में नहीं मिले: \1"),
     (r"(\d+) conduit\(s\) carry NO flow - velocity not checked \(no self-cleansing\): (.*)",
      r"\1 conduits में कोई flow नहीं - velocity नहीं जाँची (self-cleansing नहीं): \2"),
     (r"(\d+) conduit\(s\) smaller than the first row of Table 3\.13 - minimum slope not checked: (.*)",
@@ -43,13 +43,13 @@ PHRASES = [
      r"\1 conduits में pipe की अधिकतम part-full क्षमता (Manning) से अधिक flow - uniform-flow velocity/d/D नहीं निकली: \2"),
     (r"(\d+) conduit\(s\) without node ground level - cover not checked: (.*)",
      r"\1 conduits के node का GL नहीं - cover नहीं जाँचा: \2"),
-    (r"maximum sewer depth NOT checked - key '(.*)' not found in design_criteria\.json 'sewer'",
-     r"sewer की अधिकतम गहराई नहीं जाँची - design_criteria.json 'sewer' में key '\1' नहीं"),
-    (r"(\d+) manhole\(s\) deeper than (\S+) m - lift / pumping station needed \(key '(.*?)'\): (.*)",
-     r"\1 manholes \2 m से गहरे - lift / pumping station चाहिए (key '\3'): \4"),
-    (r"(\d+) manhole\(s\) deeper than (\S+) m \(CPHEEO\) - no lift stations: accepted up to (\S+) m, justify in the DPR "
-     r"\(key '(.*?)'\): (.*)",
-     r"\1 manholes \2 m (CPHEEO) से गहरे - lift stations नहीं: \3 m तक स्वीकार, DPR में औचित्य दें (key '\4'): \5"),
+    (r"maximum sewer depth NOT checked - the design rules give no depth limit",
+     r"sewer की अधिकतम गहराई नहीं जाँची - design के नियमों में गहराई की सीमा नहीं"),
+    (r"(\d+) manhole\(s\) deeper than (\S+) m - lift / pumping station needed: (.*)",
+     r"\1 manholes \2 m से गहरे - lift / pumping station चाहिए: \3"),
+    (r"(\d+) manhole\(s\) deeper than (\S+) m \((.*?)\) - no lift stations: accepted up to (\S+) m, justify in the DPR: "
+     r"(.*)",
+     r"\1 manholes \2 m (\3) से गहरे - lift stations नहीं: \4 m तक स्वीकार, DPR में औचित्य दें: \5"),
     (r"(\d+) manhole\(s\) deeper than the project limit (\S+) m - split into zones with pumping stations \(zoning\): (.*)",
      r"\1 manholes project सीमा \2 m से गहरे - pumping stations के साथ zones में बाँटें (zoning): \3"),
 ]

@@ -1,0 +1,176 @@
+"""The water program's speed-ups of 4-Dec-2026 keep their answers: the drawing read once for the layer table, the GL
+choice, the preview and the import; the T-joint check over a list of the long segments finds what the plain loop over
+every pipe found; the DPR's looks (spec cells, template cells) worked out once per workbook give the cells the same
+look as setting them one by one. (On real drawings / DPRs: every answer and file the same - see the commits.)"""
+import random
+from copy import copy
+
+import ezdxf
+from openpyxl import Workbook
+from openpyxl.styles import Alignment, Border, Font, PatternFill, Protection, Side
+
+from water.net import dxf_inspect
+from water.net.dxf_inspect import network
+from water.net.dxf_inspect.reading import seg_len
+from water.net.dxf_inspect.spatial import point_seg_dist
+from water.run import dxfnet
+
+
+def small_dxf(path):
+    doc = ezdxf.new()
+    msp = doc.modelspace()
+    for lay in ("PIPE", "MH", "GL"):
+        doc.layers.add(lay)
+    pts = {"J-1": (0, 0), "J-2": (30, 0), "J-3": (30, 30), "J-4": (0, 30)}
+    for a, b in (("J-1", "J-2"), ("J-2", "J-3"), ("J-3", "J-4"), ("J-4", "J-1")):
+        msp.add_line(pts[a], pts[b], dxfattribs={"layer": "PIPE"})
+    for lab, (x, y) in pts.items():
+        msp.add_circle((x, y), 0.6, dxfattribs={"layer": "MH"})
+        msp.add_text(lab, dxfattribs={"layer": "MH", "insert": (x + 1, y + 1), "height": 0.8})
+        msp.add_text("80.50", dxfattribs={"layer": "GL", "insert": (x + 1, y - 1.5), "height": 0.8})
+    doc.saveas(path)
+
+
+def test_the_drawing_is_read_once_for_the_whole_import(tmp_path, monkeypatch):
+    p = str(tmp_path / "once.dxf")
+    small_dxf(p)
+    reads = []
+    real = dxf_inspect.load
+    monkeypatch.setattr(dxf_inspect, "load", lambda path: reads.append(path) or real(path))
+    dxfnet.layers(p)
+    dxfnet.gl_options(p, ["PIPE"], ["MH"])
+    dxfnet.net_preview(p, ["PIPE"], ["MH"], ["GL"], None)
+    d = dxfnet.import_dxf("read once", p, ["PIPE"], ["MH"], ["GL"], "local")
+    assert d["summary"]["conduits"] == 4
+    assert len(reads) == 1                         # was 1 (layers) + 1 (GL) + 2 (import)
+
+
+def plain_tjoints(nodes, edges, tol):
+    """The T-joints as the check found them before 4-Dec-2026 (every pipe's long segments walked for each dead end)."""
+    used = [n for n in nodes if n["deg"] > 0]
+    dead = [n for n in used if n["deg"] == 1]
+    sg = network.Grid(25.0)
+    for e in edges:
+        for i in range(len(e["pts"]) - 1):
+            p = e["pts"]
+            sg.add((p[i][0] + p[i + 1][0]) / 2, (p[i][1] + p[i + 1][1]) / 2, (e["id"], i))
+    out = []
+    for n in dead:
+        best = None
+        for _, _, _, (eid, i) in sg.near(n["x"], n["y"], 25.0):
+            e = edges[eid]
+            if n["id"] in (e["a"], e["b"]):
+                continue
+            a, b = e["pts"][i], e["pts"][i + 1]
+            if seg_len(a, b) > 50:
+                continue
+            d, t = point_seg_dist((n["x"], n["y"]), a, b)
+            if d <= tol and 0.0 < t < 1.0:
+                best = (n["id"], e["id"], d)
+                break
+        if best is None:
+            for e in edges:
+                if n["id"] in (e["a"], e["b"]):
+                    continue
+                p = e["pts"]
+                for i in range(len(p) - 1):
+                    if seg_len(p[i], p[i + 1]) <= 50:
+                        continue
+                    d, t = point_seg_dist((n["x"], n["y"]), p[i], p[i + 1])
+                    if d <= tol and 0.0 < t < 1.0:
+                        best = (n["id"], e["id"], d)
+                        break
+                if best:
+                    break
+        if best:
+            out.append(best)
+    return out
+
+
+def line(pts, layer="P"):
+    pts = [(float(x), float(y), 0.0) for x, y in pts]
+    return {"pts": pts, "closed": False, "layer": layer, "handle": "h",
+            "len": sum(seg_len(pts[i], pts[i + 1]) for i in range(len(pts) - 1))}
+
+
+def test_a_dead_end_on_a_long_pipe_is_a_t_joint():
+    lines = [line([(0, 0), (200, 0)]), line([(100, 0.2), (100, 40)])]      # ends 0.2 m off a 200 m straight
+    nodes, edges, _ = network.build_network(lines, 0.5)
+    tj = network.network_checks(nodes, edges, 0.5)["tjoints"]
+    assert len(tj) == 1 and tj == plain_tjoints(nodes, edges, 0.5)
+
+
+def test_the_t_joints_are_the_plain_loops_on_random_networks():
+    rnd = random.Random(7)
+    found = 0
+    for _ in range(25):
+        lines = []
+        for _ in range(rnd.randint(5, 40)):
+            x, y = rnd.uniform(0, 400), rnd.uniform(0, 400)
+            pts = [(x, y)]
+            for _ in range(rnd.randint(1, 4)):
+                x += rnd.choice([rnd.uniform(-120, 120), rnd.uniform(-20, 20)])
+                y += rnd.choice([rnd.uniform(-120, 120), rnd.uniform(-20, 20)])
+                pts.append((x, y))
+            lines.append(line(pts))
+        for e in list(lines)[:8]:                   # dead ends put on other pipes' segments (just off them)
+            a, b = e["pts"][0], e["pts"][1]
+            t = rnd.uniform(0.1, 0.9)
+            mx, my = a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])
+            lines.append(line([(mx + 0.2, my + 0.2), (mx + rnd.uniform(5, 60), my + rnd.uniform(5, 60))]))
+        for tol in (0.5, 2.0):
+            nodes, edges, _ = network.build_network(lines, tol)
+            tj = network.network_checks(nodes, edges, tol)["tjoints"]
+            assert tj == plain_tjoints(nodes, edges, tol)
+            found += sum(1 for _, eid, _ in tj if any(seg_len(edges[eid]["pts"][i], edges[eid]["pts"][i + 1]) > 50
+                                                       for i in range(len(edges[eid]["pts"]) - 1)))
+    assert found > 20                               # the long segments' way really taken, not only the grid's
+
+
+def looks_of(c):
+    """A cell's look as plain objects (openpyxl gives proxies, and two proxies never compare equal)."""
+    return (copy(c.font), copy(c.fill), copy(c.border), copy(c.alignment), c.number_format, copy(c.protection))
+
+
+def test_spec_looks_once_per_workbook_are_the_looks_set_one_by_one():
+    from water.out.dpr import spec
+    thin = Side(style="thin")
+    B = type("B", (), {"bold": Font(bold=True), "yellow": PatternFill("solid", fgColor="FFF2CC"),
+                       "box": Border(left=thin, right=thin, top=thin, bottom=thin),
+                       "center": Alignment(horizontal="center"), "wrap": Alignment(wrap_text=True)})()
+    looks = [{"font": "bold"}, {"fill": "yellow", "border": "box"}, {"fmt": "#,##0.00", "align": "center"},
+             {"font": "bold", "fill": "yellow", "fmt": "0.0"}, {"span": [1, 2], "font": "bold"}]   # a list: not kept
+    wa, wb_ = Workbook(), Workbook()
+    a, b = wa.active, wb_.active
+    rnd = random.Random(3)
+    cells = [(rnd.randint(1, 6), rnd.randint(1, 4), rnd.randrange(len(looks))) for _ in range(60)]
+    for r, c, k in cells:                           # the same cells, the same looks in the same order
+        st = {x: y for x, y in looks[k].items() if x != "span"} if k < 4 else looks[k]
+        spec._style(B, a.cell(r, c), st, {})
+        spec._style1(B, b.cell(r, c), {x: y for x, y in st.items() if x != "span"}, {})
+    for r in range(1, 7):
+        for c in range(1, 5):
+            assert looks_of(a.cell(r, c)) == looks_of(b.cell(r, c))
+
+
+def test_template_cells_copied_once_per_workbook_keep_their_looks():
+    from water.out.dpr.base import _copy_cell
+    src = Workbook().active
+    thin = Side(style="thin")
+    kinds = [dict(font=Font(bold=True, size=12)), dict(fill=PatternFill("solid", fgColor="D9E1F2"), number_format="0.00"),
+             dict(border=Border(left=thin, right=thin), alignment=Alignment(wrap_text=True)),
+             dict(protection=Protection(locked=False), font=Font(italic=True, color="C00000"))]
+    for i, k in enumerate(kinds, 1):
+        for attr, v in k.items():
+            setattr(src.cell(i, 1), attr, v)
+    dst_wb = Workbook()
+    dst = dst_wb.active
+    rnd = random.Random(5)
+    picks = [rnd.randint(1, len(kinds)) for _ in range(40)]
+    for j, i in enumerate(picks, 1):
+        if j % 3 == 0:
+            dst.cell(j, 1).font = Font(underline="single")        # a cell with a look of its own already
+        _copy_cell(src.cell(i, 1), dst.cell(j, 1))
+    for j, i in enumerate(picks, 1):
+        assert looks_of(dst.cell(j, 1)) == looks_of(src.cell(i, 1))
+    assert dst_wb.__dict__.get("_pf_copied")                       # worked out once, copied after

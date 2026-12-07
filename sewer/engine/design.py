@@ -2,7 +2,7 @@
 the heads of sewers down to the outfall (uniform flow, Manning, constant n).
 
 From the original scripts sewer_design.py - the logic is unchanged; only the SewerGEMS-free parts are here:
-orient, topo_order, design_conduit, deflection_deg, design_network, plan_for_fixed_outfalls,
+orient, topo_order, design_conduit, deflection_deg, design_network, raise_to_fixed_outfalls,
 pipe_cost, rate_ref, priced_cost, economise_sizes, max_depth, flushing (flush_water, plan_flushing,
 slow_length, flushing_totals). sys.exit -> DesignError.
 
@@ -303,95 +303,6 @@ def redesign_below(start, label, plan, ground, R, sizes, min_d_map, xy=None, lif
     return res, node_inv, node_info
 
 
-def plan_for_fixed_outfalls(data, ground, R, sizes, fixed, log, xy=None):
-    """Outfall levels cannot change (fixed = {outfall label: invert}). Finds per-conduit minimum
-    diameters so that no designed outfall invert falls below its fixed level, enlarging only the
-    conduits on paths that need it. Larger pipes have flatter Table 3.13 minimum slopes, so long
-    flat paths lose less fall. For each head of sewer draining to a failing outfall, the fall
-    available (ground - cover - fixed invert - margin) is spread over its path length; each
-    conduit gets the smallest catalog size whose minimum slope fits the tightest path through it.
-    The margin of each failing outfall is raised in 0.05 m steps until it works (least
-    enlargement). Returns (min_d_map, (res, node_inv, node_info), report lines)."""
-    res, inv, info = design_network(data, ground, R, sizes, None, xy)
-    short = {o: f for o, f in fixed.items()
-             if info.get(o, {}).get("invert") is not None and info[o]["invert"] < f - 0.001}
-    lines = [f"{o}: designed {info[o]['invert']:.3f} m vs fixed {f:.3f} m - "
-             + ("needs enlargement" if o in short else "OK as designed")
-             for o, f in fixed.items() if info.get(o, {}).get("invert") is not None]
-    for ln in lines:
-        log("   " + ln)
-    if not short:
-        return {}, (res, inv, info), lines
-
-    par = {d["from"]: (d["to"], d["length"], lab) for lab, d in res.items()}
-    heads = set(par) - {d["to"] for d in res.values()}
-    paths = []                                   # (head, outfall, [conduit labels], length)
-    for h in heads:
-        n, path, L = h, [], 0.0
-        while n in par:
-            n, l, lab = par[n]
-            path.append(lab)
-            L += l
-        if n in short and ground.get(h) is not None and L:
-            paths.append((h, n, path, L))
-
-    def sizes_for(margins):
-        allow = {}
-        for h, o, path, L in paths:
-            s_ok = (ground[h] - R.cover - short[o] - margins[o]) / L
-            for lab in path:
-                allow[lab] = min(allow.get(lab, 1.0), s_ok)
-        mmap = {}
-        for lab, s_ok in allow.items():
-            pick = sizes[-1]["id_mm"]
-            for sz in sizes:
-                if sz["id_mm"] < R.dmin - 0.5:
-                    continue
-                _, smin = slope_row(R.slopes, sz["id_mm"])
-                if smin is not None and smin <= s_ok:
-                    pick = sz["id_mm"]
-                    break
-            mmap[lab] = pick
-        return mmap
-
-    # Scan the margin upwards in small steps and keep the FIRST one that works (least
-    # enlargement). Not a bisection: the outfall invert is not monotonic in the margin
-    # (bigger pipes also mean bigger crown-matching drops and deeper starts).
-    outs = sorted({o for _, o, _, _ in paths})
-    blind = sorted(set(short) - set(outs))
-    if blind:
-        lines.append(f"no head of sewer with a ground level drains to: {', '.join(blind)} "
-                     f"- pipes cannot be sized for the fixed level there")
-        log("   " + lines[-1])
-    if not outs:
-        return {}, (res, inv, info), lines
-    margin = {o: 0.0 for o in outs}
-    done = {o: False for o in outs}
-    best, step, limit = None, 0.05, 5.0
-    while not all(done.values()) and max(margin.values(), default=limit) <= limit:
-        mm = sizes_for(margin)
-        r = design_network(data, ground, R, sizes, mm, xy)
-        for o in outs:
-            if not done[o] and r[2][o]["invert"] >= short[o] - 0.001:
-                done[o] = True
-        best = (mm, r)
-        for o in outs:
-            if not done[o]:
-                margin[o] += step
-    still = [o for o in outs if not done[o]]
-    if still:
-        lines.append(f"no catalog sizes reach the fixed level at: {', '.join(still)} "
-                     f"- pumping (lift station) is unavoidable there")
-        log("   " + lines[-1])
-    hi_m = margin
-    mmap, r = best
-    for o in outs:
-        lines.append(f"{o}: after enlargement designed invert {r[2][o]['invert']:.3f} m "
-                     f"(fixed {short[o]:.3f} m), margin used {hi_m[o]:.2f} m")
-        log("   " + lines[-1])
-    return mmap, r, lines
-
-
 def critical_path(outfall, res, plan, ground, R):
     """Conduits (outfall first, going upstream) of the path that fixes the outfall invert. At the outfall:
     the incoming sewer with the lowest invert. At a manhole: the incoming sewer that fixes the invert of
@@ -537,7 +448,7 @@ def max_depth(res):
 
 
 def economise_sizes(data, ground, R, sizes, fixed, mmap, start, log, xy=None, max_trials=3000):
-    """Cost optimisation after plan_for_fixed_outfalls: try each enlarged conduit one catalog size
+    """Cost optimisation after raise_to_fixed_outfalls: try each enlarged conduit one catalog size
     smaller (upstream conduits first, since a sewer may not be smaller than what flows into it);
     keep the change when every fixed outfall is still reached, the deepest point does not get
     deeper (or stays within max_depth_to_invert_m) and no 'no size large enough' flag appears.

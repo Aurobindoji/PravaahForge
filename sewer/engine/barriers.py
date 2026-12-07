@@ -376,10 +376,3 @@ def near_summary(gaps, max_m=NEAR_M, what="pipe"):
     return (f"{len(gaps)} gap(s) of {max_m:g} m or less between separate pieces of the drawing, joined by no {what}: "
             f"{s}{' ...' if len(gaps) > NEAR_SHOW else ''} - if they are one network, join them in the DXF (or on the "
             f"map); shown on the map as red dashed lines")
-
-
-def near_summary_hi(gaps, max_m=NEAR_M, what="pipe"):
-    s = ", ".join(f"{g['a']} - {g['b']} {g['dist_m']:g} m" for g in gaps[:NEAR_SHOW])
-    return (f"drawing के अलग टुकड़ों के बीच {len(gaps)} gap ({max_m:g} m या कम), कोई {what} नहीं जोड़ता: "
-            f"{s}{' ...' if len(gaps) > NEAR_SHOW else ''} - एक ही network हो तो DXF में (या नक्शे पर) जोड़ें; नक्शे पर "
-            f"लाल बिंदीदार रेखा")

@@ -1,7 +1,7 @@
 // Simple / advanced mode of the water page (user request 16-Nov-2026, as the old app): simple hides the fields
 // marked "adv" and the request takes their defaults (SIMPLE of the page's own script) - what the user typed there
 // is kept and shown again in advanced. The choice is remembered in this browser. The water program's own copy.
-import { t } from "./i18n.js";
+import { onLang, t } from "./i18n.js";
 
 const KEY = "reborn.water.mode";
 let simple = false;
@@ -26,5 +26,5 @@ document.getElementById("mode").onclick = () => {
   try { localStorage.setItem(KEY, simple ? "simple" : "advanced"); } catch (e) { /* not kept */ }
   show();
 };
-document.getElementById("lang").addEventListener("click", show);
+onLang(show);                                    // after the switch (a click listener could run before it)
 show();

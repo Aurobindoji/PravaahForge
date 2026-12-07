@@ -3,7 +3,6 @@ the design work with the network problems of the DXF).
 
     issues = repair.check(net, ex, outfalls)          # every problem with its place, nothing changed
     net2, log = repair.repair(net, ex, outfalls)      # the automatic repairs, each one listed
-    repair.write_check(issues, log, "x_check.xlsx", "x_check_markers.dxf")
 
 Automatic repairs, in this order (each can be switched off):
   1. duplicate conduit labels      second one renamed <label>-D<n>
@@ -457,82 +456,3 @@ def repair(net, ex=None, outfalls=(), join_gap_m=1.0, tjoint_m=0.5, loops=True, 
 
 
 # ---------------------------------------------------------------- output
-MARK_LAYERS = {   # issue / repair type: (layer, AutoCAD colour)
-    "no ground level": ("CHK_NO_GL", 1), "ground level interpolated along the sewer": ("CHK_GL_INTERPOLATED", 30),
-    "NOT filled: no ground level anywhere in this part": ("CHK_NO_GL", 1),
-    "no drawing label (name generated)": ("CHK_NO_LABEL", 2), "label matched in pass 2 - CHECK": ("CHK_LABEL_PASS2", 1),
-    "label matched in pass 2 - low risk": ("CHK_LABEL_PASS2_LOWRISK", 8),
-    "GL matched in pass 2 - CHECK": ("CHK_GL_PASS2", 1), "GL matched in pass 2 - low risk": ("CHK_GL_PASS2_LOWRISK", 8),
-    "manhole on a continuous line - check": ("CHK_MIDLINE", 6),
-    "near-miss gap": ("CHK_GAP", 1), "near-miss gap joined": ("CHK_GAP_JOINED", 3), "T-joint": ("CHK_TJOINT", 1),
-    "T-joint: line split at a manhole": ("CHK_TJOINT_SPLIT", 3), "loop": ("CHK_LOOP", 1),
-    "loop: conduit disconnected at its higher end": ("CHK_LOOP_CUT", 3),
-    "GL spike (> 2 m from all neighbours)": ("CHK_GL_SPIKE", 1), "part without an outfall": ("CHK_PART", 1),
-    "very short conduit": ("CHK_SHORT", 8), "label used twice in the drawing": ("CHK_LABEL_TWICE", 1),
-}
-
-
-def write_check(issues, log, xlsx_path, dxf_path=None, parts=None, text_h=1.0):
-    """Excel (Summary, Issues, Repairs, Parts) and a marker DXF in the drawing's coordinates (XREF / INSERT it on the
-    original drawing): a circle + short text per issue / repair, one layer per kind."""
-    from openpyxl import Workbook
-    from openpyxl.styles import Font, PatternFill
-    wb = Workbook()
-    bold, head = Font(bold=True), PatternFill("solid", fgColor="D9E1F2")
-    ws = wb.active
-    ws.title = "Summary"
-    ws.append(["Kind", "Count", "What to do"])
-    todo = {"no ground level": "filled along the sewer by the repair - check the drawing / survey",
-            "label matched in pass 2 - CHECK": "check the label in CAD (its number does not fit its neighbours)",
-            "label matched in pass 2 - low risk": "probably right: its number is within 2 of a neighbour's",
-            "GL matched in pass 2 - CHECK": "check the GL in CAD (more than 1 m from its neighbours' mean)",
-            "GL matched in pass 2 - low risk": "probably right: within 1 m of its neighbours' mean",
-            "manhole on a continuous line - check": "a manhole label lay on a line: the line was cut there - check",
-            "near-miss gap": "joined by the repair when short; else join or leave in CAD",
-            "part without an outfall": "give it an outfall (lowest manhole / pumping) or join it to another part",
-            "GL spike (> 2 m from all neighbours)": "probably a wrong level - check", "loop": "cut by the repair"}
-    for k, n in collections.Counter(i["type"] for i in issues).most_common():
-        ws.append([k, n, todo.get(k, "")])
-    ws.append([])
-    ws.append(["Repairs", "Count"])
-    for k, n in collections.Counter(r["repair"] for r in log).most_common():
-        ws.append([k, n])
-    for c in ws[1]:
-        c.font, c.fill = bold, head
-    ws.column_dimensions["A"].width, ws.column_dimensions["C"].width = 48, 80
-    for title, rows, cols in (("Issues", issues, ["type", "item", "x", "y", "detail"]),
-                              ("Repairs", log, ["repair", "item", "x", "y", "detail"]),
-                              ("Parts", parts or [], list((parts or [{}])[0].keys()))):
-        sh = wb.create_sheet(title)
-        sh.append(cols or ["(none)"])
-        for c in sh[1]:
-            c.font, c.fill = bold, head
-        for r in rows:
-            sh.append([r.get(c) for c in cols])
-        sh.freeze_panes = "A2"
-        for col, w in zip("ABCDE", (44, 30, 13, 13, 70)):
-            sh.column_dimensions[col].width = w
-    wb.save(xlsx_path)
-    if dxf_path:
-        import ezdxf
-        doc = ezdxf.new("R2010", setup=True)
-        msp = doc.modelspace()
-        for kind, rows in (("issue", issues), ("repair", log)):
-            for r in rows:
-                t = r.get("type") or r.get("repair")
-                if r.get("x") is None:
-                    continue
-                lay, col = MARK_LAYERS.get(t, ("CHK_OTHER", 7))
-                if lay not in doc.layers:
-                    doc.layers.add(lay, color=col)
-                msp.add_circle((r["x"], r["y"]), 2.5 * text_h, dxfattribs={"layer": lay})
-                msp.add_text(f"{t}: {r['item']}", height=text_h, dxfattribs={"layer": lay}).set_placement(
-                    (r["x"] + 3 * text_h, r["y"] - 3 * text_h))
-        try:
-            from ezdxf import zoom
-            doc.header["$TILEMODE"] = 1
-            zoom.extents(msp)
-        except Exception:
-            pass
-        doc.saveas(dxf_path)
-    return xlsx_path

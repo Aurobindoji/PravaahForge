@@ -280,7 +280,7 @@ function zoneSummary(z) {
   const names = z.zones.map(x => x.name);
   const col = name => ZC[Math.max(0, names.indexOf(name)) % ZC.length];
   render($("zsum"), html`<table class="lay">
-    <tr><th>OZ</th><th>${t("pop")}</th><th>KLD</th><th title="${t("reqkl")}">${t("reqkl")}</th><th>CWR</th><th>TW</th><th>DMA</th></tr>
+    <tr><th>OZ</th><th title="${t("pop")}">${t("popsh")}</th><th>KLD</th><th title="${t("reqkl")}">${t("reqklsh")}</th><th>CWR</th><th>TW</th><th>DMA</th></tr>
     ${z.zones.map(x => html`<tr><td><span class="sw" style="background:${col(x.name)}"></span> ${x.name}${x.proposed ? " *" : ""}</td>
       <td>${x.population}</td><td>${x.demand_kld}</td><td>${x.required_kl}${x.existing ? html` (${x.capacity_kl})` : ""}</td>
       <td>${x.cwr_kl ?? ""}</td><td>${x.tubewells ?? ""}${x.tubewells_new ? ` +${x.tubewells_new}` : ""}</td><td>${x.dma_count ?? ""}</td></tr>`)}
@@ -433,7 +433,15 @@ function designSummary(d) {
     ${d.load_cases.map(c => html`<tr><td>${c.case}</td><td>${c.factor}</td><td>${c.demand_lps}</td><td>${c.min_p}</td><td>${c.max_p}</td><td>${c.v_max}</td></tr>`)}
   </table></details>` : ""}
   <div class="row">${designPlaceButtons(d)}</div>
-  <div class="hint">${t("files")}: ${Object.values(d.files || {}).map(f => String(f).split(/[\\/]/).pop()).join(", ")}</div>`);
+  ${Object.values(d.files || {}).some(f => f) ? html`<div class="hint">${t("files")}:</div>
+    ${Object.entries(d.files).filter(([, f]) => f).map(([k, f]) => html`<div class="ofile"><span class="fname">${String(f).split(/[\\/]/).pop()}</span>
+      <button class="small${k === "dpr" ? " primary" : ""}" data-open="${String(f).split(/[\\/]/).pop()}">${t("openfile")}</button></div>`)}` : ""}`);
+  $("dsum").querySelectorAll("button[data-open]").forEach(b => {      // a file in its program (Excel ...), as the sewer page
+    b.onclick = async () => {
+      const x = await post("/api/open", { name: $("pname").value.trim(), file: b.dataset.open });
+      status(x.ok ? `${t("opened")}: ${x.path.split(/[\\/]/).pop()}` : x.log, x.ok ? "ok" : "err");
+    };
+  });
   designPlaceWire(d);
 }
 
@@ -991,7 +999,9 @@ $("xdpr").onclick = async () => {
   } finally { $("xdpr").disabled = false; }
 };
 
+let lastRate = null;
 function rateStatus(s) {
+  lastRate = s;
   render($("ratestatus"), s && s.changed ? html`${s.changed} ${t("rchanged")} (${s.file}, ${s.time})` : html`${t("rown")}`);
 }
 
@@ -1091,4 +1101,9 @@ onLang(() => {
   if (SIM.info) { simRows(); simPatSum(); }
   if (lastIz) izShow(...lastIz);
   sugRender();
+  drawOhts(false);                                   // the OHT list's heads / "no OHT placed" (nothing saved)
+  if ($("consbox").querySelector("[data-con]")) renderCons(consInputs());   // the design's limits (as they are)
+  renderSb();
+  rateStatus(lastRate);
+  patChart();
 });

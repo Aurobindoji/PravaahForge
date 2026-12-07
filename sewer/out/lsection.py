@@ -20,7 +20,6 @@ LAYERS = {"LS_GROUND": 3, "LS_INVERT": 5, "LS_CROWN": 4, "LS_MH": 7, "LS_DATUM":
           "LS_TEXT": 7, "LS_DEEP": 1, "LS_TITLE": 7}
 ROWS = ["MANHOLE NO.", "CHAINAGE (m)", "GROUND LEVEL (m)", "INVERT LEVEL (m)", "DEPTH TO INVERT (m)",
         "PIPE DIA (mm)", "SLOPE (1 in)", "LENGTH (m)"]
-PIPE_ROWS = {"PIPE DIA (mm)", "SLOPE (1 in)", "LENGTH (m)"}
 ROW_CHARS = {"MANHOLE NO.": 10, "CHAINAGE (m)": 7, "GROUND LEVEL (m)": 7, "INVERT LEVEL (m)": 15,
              "DEPTH TO INVERT (m)": 5, "PIPE DIA (mm)": 5, "SLOPE (1 in)": 5, "LENGTH (m)": 6}   # longest value
 

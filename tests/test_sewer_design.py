@@ -45,6 +45,54 @@ def test_every_sewer_meets_the_rules_or_says_why(designed):
     assert set(d["files"]) == {"report", "dpr", "plan_dxf", "lsection_dxf"}
 
 
+def test_the_plan_drawing_groups_every_manhole_and_sewer_once(designed):
+    """write_dxf makes its groups without ezdxf's name check (4-Dec-2026, speed): the names are still unique (as the
+    DXF reads them: whatever the case) and every manhole / sewer has its group."""
+    import ezdxf
+    _, _, d = designed
+    doc = ezdxf.readfile(d["files"]["plan_dxf"])
+    names = [n for n, _ in doc.groups]
+    assert len(names) == len({n.upper() for n in names})
+    assert len(names) >= len(d["sewers"]) + len(d["manholes"])
+    assert all(len(g) >= 1 for _, g in doc.groups)
+
+
+def test_the_warnings_say_no_file_key_or_test_names(designed):
+    """The page's warnings (English and Hindi) cite CPHEEO as the user reads it (4-Dec-2026)."""
+    _, _, d = designed
+    assert d["warnings"] and len(d["warnings_hi"]) == len(d["warnings"])
+    assert any("cover" in w and "CPHEEO" in w for w in d["warnings"])           # start depth 0.7 m: the cover's
+    for w in d["warnings"] + d["warnings_hi"]:
+        for inner in (".json", "key '", "oakdale", "repair.", "CPHEEO_sewer_manual"):
+            assert inner not in w, w
+
+
+def test_a_zoning_option_exported_as_dxf_kml_and_excel(designed):
+    """'चुने option के zones: DXF + KML + Excel': every zone's boundary and its sewers in each; the option that was
+    designed draws its zones into a copy of the design's plan drawing; an option not in the zoning is refused."""
+    import ezdxf
+    import openpyxl
+    _, z, d = designed
+    n_sewers = len(d["sewers"])
+    for o in (z["options"][0], z["options"][-1]):
+        r = zoning_run.export_zoning("design_one", {"option": o["option"]})
+        assert r["ok"], r.get("log")
+        assert set(r["files"]) == {"dxf", "kml", "xlsx"} and all(os.path.isfile(f) for f in r["files"].values())
+        assert (r["design"] is not None) == (o is z["options"][0])            # only the designed option has a plan
+        layers = {lay.dxf.name for lay in ezdxf.readfile(r["files"]["dxf"]).layers}
+        for i in range(1, o["zones"] + 1):
+            assert {f"ZONE_BOUNDARY_{i}", f"SEWER_ZONE_{i}"} <= layers
+        assert ("SEW_PIPE" in layers) == (r["design"] is not None)            # the design's own drawing under the zones
+        wb = openpyxl.load_workbook(r["files"]["xlsx"])
+        assert wb.sheetnames == ["Summary", "Zones", "Sewers"]
+        assert wb["Zones"].max_row == o["zones"] + 1 and wb["Sewers"].max_row >= n_sewers
+        with open(r["files"]["kml"], encoding="utf-8") as fh:
+            kml = fh.read()
+        assert all(f"<name>Zone {i}</name>" in kml for i in range(1, o["zones"] + 1))
+        assert kml.count("<Placemark") > n_sewers
+    assert not zoning_run.export_zoning("design_one", {"option": "NO-SUCH"})["ok"]
+
+
 def test_population_forecast_and_floating_share():
     """User decisions 22-Oct / 11-Nov-2026: the +15 / +30 years population geometrically (default decadal rate) with a
     floating population of 10 % by default."""

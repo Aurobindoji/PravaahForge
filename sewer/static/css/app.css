@@ -19,7 +19,7 @@ body { display: flex; }
 #map { flex: 1; min-height: 0; }
 header { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 h1 { font-size: 17px; margin: 4px 0 10px; }
-h2 { font-size: 14px; margin: 14px 0 6px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+h2 { font-size: 14px; margin: 14px 0 6px; color: var(--accent); font-weight: 650; }   /* the same look in Hindi and English (no uppercase) */
 section { border-top: 1px solid var(--line); padding-top: 4px; }
 .row { display: flex; align-items: center; gap: 8px; margin: 6px 0; flex-wrap: wrap; }
 .row label { min-width: 110px; color: var(--muted); }
@@ -88,10 +88,10 @@ body.simple .adv { display: none !important; }
 .simplehint { display: none; }
 body.simple .simplehint { display: block; }
 header .hbtns { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
-header .hbtns button { white-space: nowrap; }
+header .hbtns button { white-space: nowrap; padding-left: 5px; padding-right: 5px; }   /* all on one line in 340 px */
 .spotnolabel .spoticon b { display: none; }
 .spotnolabel .spoticon span { width: 4px; height: 4px; margin: 2px; border-width: 0; opacity: 0.6; }
-input.pre { width: 5em; }
+input.pre { flex: 0 0 4.6em; width: 4.6em; padding-left: 5px; padding-right: 5px; }   /* not shrunk below "MH-" */
 #glbox code { font-size: 11px; }
 #glbox .warn { color: #c62828; }
 
@@ -180,3 +180,10 @@ body.touring #tourblock, body.touring #tourlit, body.touring #tourcard { display
 #busy .spin { width: 22px; height: 22px; border: 3px solid rgba(255, 255, 255, .35); border-top-color: #fff; border-radius: 50%;
   animation: busyspin 0.9s linear infinite; }
 @keyframes busyspin { to { transform: rotate(360deg); } }
+
+/* one look for the fields: in the side panel a label's column is 125 px (a long label wraps in it) and its field
+   fills the rest - not under the label in some rows and beside it in others (4-Dec-2026) */
+#side .row > label:first-child:not(:has(input)) { flex: 0 0 125px; min-width: 0; }
+#side .row > label:first-child:not(:has(input)) ~ input[type=number]:not([style*="width"]):not(.pre),
+#side .row > label:first-child:not(:has(input)) ~ input[type=text]:not([style*="width"]):not(.pre),
+#side .row > label:first-child:not(:has(input)) ~ select:not([style*="width"]) { flex: 1 1 0; min-width: 0; width: auto; }

@@ -1,6 +1,6 @@
 """Sewer network as plain Python data - replaces the SewerGEMS model of the original scripts.
 
-    net = read_extract_csv(manholes_csv, conduits_csv, outfalls=["O-1"])
+    net = from_extract(dxf_extract.extract(...))   # or from_rows(manhole rows, conduit rows, outfalls)
     data, ground, xy = design_inputs(net)          # the shapes design.py / flows.py work on
 
 Network dict:
@@ -65,7 +65,7 @@ def from_extract(ex, outfalls=()):
 
 
 def write_csv(net, mh_csv, co_csv):
-    """The network as the two dxf_extract CSV files (readable again with read_extract_csv / --csv)."""
+    """The network as the two dxf_extract CSV files (from_rows reads their rows back)."""
     with open(mh_csv, "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
         w.writerow(["Label", "X", "Y", "GL", "GL_source", "IL"])
@@ -81,14 +81,6 @@ def write_csv(net, mh_csv, co_csv):
             w.writerow([k["label"], k["start_node"], k["stop_node"], round(k["length_m"] or 0.0, 3),
                         ";".join(f"{p[0]:.3f} {p[1]:.3f}" for p in k.get("vertices") or [])])
     return mh_csv, co_csv
-
-
-def read_extract_csv(mh_csv, co_csv, outfalls=()):
-    with open(mh_csv, newline="", encoding="utf-8-sig") as fh:
-        mh_rows = list(csv.DictReader(fh))
-    with open(co_csv, newline="", encoding="utf-8-sig") as fh:
-        co_rows = list(csv.DictReader(fh))
-    return from_rows(mh_rows, co_rows, outfalls)
 
 
 def set_flow_direction(conds, outfalls):

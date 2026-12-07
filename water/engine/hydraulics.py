@@ -29,12 +29,6 @@ K_HW = 10.68          # CPHEEO eq 6.4 (EPANET uses 10.67)
 E_D = 4.87
 
 
-def resistance(length_m, d_mm, c, minor=1.0):
-    """r of h = r Q^1.852 (Q m3/s, h m)."""
-    d = max(d_mm, 1.0) / 1000.0
-    return K_HW * max(length_m, 0.1) * minor / (c ** N_HW * d ** E_D)
-
-
 class Model:
     """The network's structure, built once: which junctions are fed, the matrix pattern, lengths. set_pipe() changes
     a pipe's diameter / C, set_head() a fixed head; solve() runs Newton from the last flows (warm start)."""

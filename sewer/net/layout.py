@@ -313,31 +313,6 @@ def gl_from_spots(spots):
     return f
 
 
-def gl_from_raster(path, epsg=None):
-    """GL function from a DEM GeoTIFF (rasterio). Points are given in the drawing's system; when the DEM is in
-    another CRS, epsg = the drawing's EPSG code is needed to transform."""
-    try:
-        import rasterio
-    except ImportError as e:
-        raise ValueError("reading a DEM needs the package rasterio (pip install rasterio)") from e
-    ds = rasterio.open(path)
-    band = ds.read(1)
-    tr = None
-    if epsg and ds.crs and ds.crs.to_epsg() != epsg:
-        from pyproj import Transformer
-        tr = Transformer.from_crs(epsg, ds.crs.to_epsg(), always_xy=True)
-
-    def f(x, y):
-        if tr:
-            x, y = tr.transform(x, y)
-        r, c = ds.index(x, y)
-        if 0 <= r < band.shape[0] and 0 <= c < band.shape[1]:
-            v = float(band[r, c])
-            return None if (ds.nodata is not None and v == ds.nodata) else v
-        return None
-    return f
-
-
 def make_network(nodes, edges, gl_fn, gl_source, outfalls=(), node_prefix="MH-", pipe_prefix="CO-"):
     """sewer network of a road graph: manholes MH-<n>, conduits CO-<n> (drawn as the roads run); a water
     network: junctions J-<n>, pipes P-<n> (node_prefix / pipe_prefix)."""

@@ -3,7 +3,7 @@
 levels + pipe-cost economising), initial-stage velocities, flushing manholes.
 
     from sewer import network, pipeline
-    net = network.read_extract_csv("oakdale_manholes.csv", "oakdale_conduits.csv", outfalls=["O-1"])
+    net = network.from_extract(ex, outfalls=["O-1"])            # ex: dxf_extract.extract(...)
     out = pipeline.run(net, inputs)
 
 inputs = the dict of inputs\\<model>_sewer_inputs.json in the original scripts (same keys):
@@ -126,8 +126,10 @@ def run(net, inp, crit=None, log=print, economise=True, split=True, fixed_inv=No
             note(f"start depth to invert {float(inp['start_depth']):g} m (user) -> minimum earth cover over the "
                  f"crown {cov:.2f} m instead of {manual:g} m (design_criteria.json)")
             if cov < manual - 1e-6:
-                warnings.append(f"cover {cov:.2f} m over the crown is LESS than min_cover_m {manual:g} m of "
-                                f"design_criteria.json ({(mc.get('page') or '').split(' - ')[0]}) - user decision "
+                from sewer.engine.check import cite
+                src = cite(mc.get("page"))
+                warnings.append(f"cover {cov:.2f} m over the crown is LESS than the minimum cover {manual:g} m"
+                                f"{f' ({src})' if src else ''} - user decision "
                                 f"(start depth {float(inp['start_depth']):g} m); check house connections and "
                                 f"protection under roads")
     crit["sewer"].setdefault("trunk_conduits", {})["value"] = list(inp.get("trunk") or [])
@@ -141,7 +143,7 @@ def run(net, inp, crit=None, log=print, economise=True, split=True, fixed_inv=No
     n_interp = sum(1 for v in net["nodes"].values() if "interpolated along the sewer" in str(v.get("gl_source") or ""))
     if n_interp:
         warnings.append(f"{n_interp} ground level(s) of {len(net['nodes'])} were not in the drawing and were interpolated "
-                        f"along the sewer (repair.fill_gl; oakdale test: error median 0.22 m, 90 % below 0.9 m) - depth "
+                        f"along the sewer from the levels on either side - depth "
                         f"and cover there are uncertain; take levels on site before a DPR")
     data, ground, xy = design_inputs(net)
     outfalls = set(net["outfalls"])

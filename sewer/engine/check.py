@@ -12,15 +12,27 @@ from sewer.engine.hydraulics import uniform_flow
 DEPTH_LIMIT_KEY = "max_depth_to_invert_m"        # design_criteria.json -> sewer (p205, 6 m below GL)
 
 
-def depth_limit(c):
-    """Maximum sewer depth from the 'sewer' criteria: (key, value, short page) or (None, None, None)."""
+def cite(page):
+    """A criteria's page note as the user reads it (4-Dec-2026, the page's messages): "CPHEEO sec 3.70" /
+    "CPHEEO Table 3.31" / "CPHEEO p3-46" - no file names, no notes of how it was checked; "" when none."""
     import re
+    s = str(page or "")
+    if "CPHEEO" not in s:
+        return ""
+    sec = re.search(r"\bsec(?:tion)?\.? ?(\d+(?:\.\d+)*)", s)
+    tab = re.search(r"\bTable (\d+(?:\.\d+)*)", s)
+    printed = re.search(r"printed (\d+-\d+)", s)
+    parts = [f"sec {sec.group(1)}" if sec else "", f"Table {tab.group(1)}" if tab else ""]
+    parts = [p for p in parts if p] or ([f"p{printed.group(1)}"] if printed else [])
+    return ("CPHEEO " + ", ".join(parts)) if parts else "CPHEEO"
+
+
+def depth_limit(c):
+    """Maximum sewer depth from the 'sewer' criteria: (key, value, its citation) or (None, None, None)."""
     item = c.get(DEPTH_LIMIT_KEY)
     v = item.get("value") if isinstance(item, dict) else None
     if isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0:
-        page = str(item.get("page", "") or "")
-        page = re.split(r" - |, |; ", page)[0].replace("CPHEEO_sewer_manual_all ", "")
-        return DEPTH_LIMIT_KEY, float(v), page
+        return DEPTH_LIMIT_KEY, float(v), cite(item.get("page"))
     return None, None, None
 
 
@@ -129,7 +141,7 @@ def check_sewer(data, crit, stage):
 
     unknown = trunk - {k["label"] for k in data["conduits"]} - {k.get("parent") for k in data["conduits"]}
     if unknown:
-        warnings.append(f"trunk_conduits not found in the network: {', '.join(sorted(unknown))}")
+        warnings.append(f"trunk sewers not found in the network: {', '.join(sorted(unknown))}")
     if no_flow:
         warnings.append(f"{len(no_flow)} conduit(s) carry NO flow - velocity not checked "
                         f"(no self-cleansing): {', '.join(no_flow[:15])}{' ...' if len(no_flow) > 15 else ''}")
@@ -147,7 +159,7 @@ def check_sewer(data, crit, stage):
 
     dkey, dlim, dpage = depth_limit(c)
     if dkey is None:
-        warnings.append(f"maximum sewer depth NOT checked - key '{DEPTH_LIMIT_KEY}' not found in design_criteria.json 'sewer'")
+        warnings.append("maximum sewer depth NOT checked - the design rules give no depth limit")
     la = val(c, "lift_stations_allowed")
     lifts_ok = True if la is None else bool(la)
     plim = (val(c, "max_depth_project_m") or dlim) if not lifts_ok else None
@@ -172,8 +184,8 @@ def check_sewer(data, crit, stage):
     if deep:
         warnings.append(f"{len(deep)} manhole(s) deeper than {dlim:g} m "
                         + ("- lift / pumping station needed" if lifts_ok else
-                           f"(CPHEEO) - no lift stations: accepted up to {plim:g} m, justify in the DPR")
-                        + f" (key '{dkey}'): {', '.join(deep[:15])}{' ...' if len(deep) > 15 else ''}")
+                           f"({dpage or 'CPHEEO'}) - no lift stations: accepted up to {plim:g} m, justify in the DPR")
+                        + f": {', '.join(deep[:15])}{' ...' if len(deep) > 15 else ''}")
     if deep_p:
         warnings.append(f"{len(deep_p)} manhole(s) deeper than the project limit {plim:g} m - split into zones with "
                         f"pumping stations (zoning): {', '.join(deep_p[:15])}{' ...' if len(deep_p) > 15 else ''}")
