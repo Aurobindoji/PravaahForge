@@ -37,16 +37,28 @@ def drawing(path):
     return inv, _INV_INFO[(os.path.abspath(path), os.path.getmtime(path))]
 
 
+def _extract(path, pipe_layers, mh_layers, level_layers, z_mode, node_prefix, pipe_prefix, junctions_first, inv,
+             il_layers=()):
+    """The drawing's network rows: from its line ends (dxf_extract), or manholes first - from the manhole labels, the
+    sewers along the strokes between them (junction_first, the water page's twin, user request 7-Dec-2026: a PDF made
+    a DXF)."""
+    from sewer.net import dxf_extract, junction_first
+    if junctions_first:
+        return junction_first.extract(inv, list(pipe_layers), list(mh_layers), list(level_layers), z_mode=z_mode,
+                                      pipe_prefix=pipe_prefix, path=path, il_layers=list(il_layers))
+    return dxf_extract.extract(path, list(pipe_layers), list(mh_layers), list(level_layers), z_mode=z_mode,
+                               node_prefix=node_prefix, pipe_prefix=pipe_prefix, il_layers=list(il_layers), inv=inv)
+
+
 def dxf_net_preview(path, pipe_layers, mh_layers=(), level_layers=(), epsg=32644, z_mode="auto",
-                    node_prefix=None, pipe_prefix=None):
+                    node_prefix=None, pipe_prefix=None, junctions_first=False):
     """The network the import would make from these layers - for the map only, nothing saved (as the water page's,
     23-Nov-2026). The drawing is not read again (_inventory); the invert levels are left out (not shown). ->
     {nodes [[lat, lon, name, ground, sewers]], pipes [[part, [[lat, lon], ...]]], summary, problems {kind: count},
     lines (the extraction's summary), local}; part 1 = the largest connected part."""
-    from sewer.net import dxf_extract
     from sewer.core import network
-    ex = dxf_extract.extract(path, list(pipe_layers), list(mh_layers), list(level_layers), z_mode=z_mode,
-                             node_prefix=node_prefix, pipe_prefix=pipe_prefix, inv=drawing(path))
+    ex = _extract(path, pipe_layers, mh_layers, level_layers, z_mode, node_prefix, pipe_prefix, junctions_first,
+                  drawing(path))
     net = _net_json(network.from_extract(ex))
     st = {"epsg": int(epsg) if epsg else None}
     xy = [v["xy"] for v in net["nodes"].values() if v.get("xy")]
@@ -236,13 +248,13 @@ def dxf_roads_kml(path, road_layers, level_layers=(), epsg=32644):
 
 def import_dxf(out_root, stem, path, pipe_layers, mh_layers=(), level_layers=(), epsg=32644, log=print, z_mode="auto",
                il_layers=(),
-               node_prefix=None, pipe_prefix=None):
-    """dxf_extract.extract -> working state (network, problems of the drawing, settings) - saved and returned."""
-    from sewer.net import dxf_extract
+               node_prefix=None, pipe_prefix=None, junctions_first=False):
+    """dxf_extract.extract (or junction_first.extract) -> working state (network, problems of the drawing, settings) -
+    saved and returned."""
     from sewer.core import network
     inv = drawing(path)                     # read once: the layer table / previews before it read it already
-    ex = dxf_extract.extract(path, list(pipe_layers), list(mh_layers), list(level_layers), z_mode=z_mode,
-                             node_prefix=node_prefix, pipe_prefix=pipe_prefix, il_layers=list(il_layers), inv=inv)
+    ex = _extract(path, pipe_layers, mh_layers, level_layers, z_mode, node_prefix, pipe_prefix, junctions_first, inv,
+                  il_layers)
     for ln in ex["summary"]:
         log("   " + ln)
     net = network.from_extract(ex)

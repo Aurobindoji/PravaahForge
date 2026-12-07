@@ -42,6 +42,7 @@
           <option value="32645">32645 (UTM 45N)</option><option value="local" data-t="local"></option></select></div>
       <div id="laybox"></div>
       <div class="row"><label class="inl" data-tt="djointstip"><input type="checkbox" id="djoints"> <span data-t="djoints"></span></label></div>
+      <div class="row"><label class="inl" data-tt="djftip"><input type="checkbox" id="djf"> <span data-t="djf"></span></label></div>
       <div class="row"><label data-t="prefix"></label>
         <span class="hint">Junction</span><input type="text" id="dnpre" class="pre" placeholder="J-" maxlength="8">
         <span class="hint">Pipe</span><input type="text" id="dppre" class="pre" placeholder="P-" maxlength="8"></div>
@@ -77,6 +78,28 @@
       <div class="row"><label class="inl"><input type="checkbox" id="ntexts"> <span data-t="ntexts"></span></label>
         <label class="inl"><input type="checkbox" id="showrev"> <span data-t="showrev"></span></label></div>
       <div id="issues"></div>
+    </div>
+  </section>
+
+  <section data-step="network" id="ulsec">
+    <h2 data-t="ul_h"></h2>
+    <div class="row"><label class="filebtn"><span data-t="ul_pick"></span><input id="ulfile" type="file" accept=".pdf"></label></div>
+    <div id="ulbox" hidden>
+      <div class="row" id="ulpagerow" hidden><label for="ulpage" data-t="ul_page"></label><select id="ulpage"></select></div>
+      <div class="hint" data-t="ul_hint"></div>
+      <div class="row"><button id="ulmark" class="small" data-t="ul_mark"></button>
+        <button id="ulundo" class="small" data-t="ul_undo"></button></div>
+      <div id="ulpairs" class="hint"></div>
+      <div class="row"><label class="inl"><input type="checkbox" id="ulwhite" checked> <span data-t="ul_white"></span></label></div>
+      <div class="row"><button id="ulapply" class="primary" data-t="ul_apply" disabled></button></div>
+    </div>
+    <div id="ulshown" hidden>
+      <div id="ulinfo" class="hint"></div>
+      <div class="row"><label class="inl"><input type="checkbox" id="ulon" checked> <span data-t="ul_on"></span></label>
+        <input id="ulop" type="range" min="0.1" max="1" step="0.05" value="0.7" data-tt="ul_optip"></div>
+      <div class="row"><button id="ulagain" class="small" data-t="ul_again"></button>
+        <button id="ulclear" class="small" data-t="ul_clear"></button></div>
+      <div class="hint" data-t="ul_draw"></div>
     </div>
   </section>
 
@@ -277,6 +300,11 @@
 </aside>
 <div id="mainwrap">
   <main id="map"></main>
+  <div id="ulwin" hidden>
+    <div id="ulwinbar"><b data-t="ul_win"></b><span class="grow"></span><span id="ulwinstep" class="hint"></span>
+      <button id="ulwinclose" class="small" data-tt="ul_wincl">✕</button></div>
+    <div id="ulpdf"></div>
+  </div>
   <div id="tbl" hidden>
     <div id="tblbar">
       <span id="tbltabs"></span>

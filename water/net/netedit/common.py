@@ -7,7 +7,12 @@ USER_GL = "edited in the map UI (user)"
 
 EX_TYPES = {"label matched in pass 2 - CHECK", "label matched in pass 2 - low risk", "GL matched in pass 2 - CHECK",
             "GL matched in pass 2 - low risk", "no drawing label (name generated)", "manhole on a continuous line - check",
-            "near-miss gap", "T-joint", "label used twice in the drawing", "label suggested (nearest unused label) - CHECK"}
+            "near-miss gap", "T-joint", "label used twice in the drawing", "label suggested (nearest unused label) - CHECK",
+            "pipe without its own label - CHECK", "two pipe labels on one pipe - CHECK", "junction label not on a pipe"}
+
+
+# the junctions-first kinds whose item is a pipe "J-1 - J-2": gone from the list once that pipe is (deleted / merged)
+PIPE_ITEM = {"pipe without its own label - CHECK", "two pipe labels on one pipe - CHECK"}
 
 
 LOW = {"label matched in pass 2 - low risk", "GL matched in pass 2 - low risk"}

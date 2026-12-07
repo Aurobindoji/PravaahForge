@@ -43,16 +43,26 @@ def drawing(path):
     return inv, _INV_INFO[(os.path.abspath(path), os.path.getmtime(path))]
 
 
+def _extract(path, pipe_layers, mh_layers, level_layers, z_mode, node_prefix, pipe_prefix, junctions_first, inv):
+    """The drawing's network rows: from its line ends (dxf_extract), or junctions first - from the junction labels,
+    the pipes along the strokes between them (junction_first, user request 7-Dec-2026: a PDF made a DXF)."""
+    from water.net import dxf_extract, junction_first
+    if junctions_first:
+        return junction_first.extract(inv, list(pipe_layers), list(mh_layers), list(level_layers), z_mode=z_mode,
+                                      pipe_prefix=pipe_prefix, path=path)
+    return dxf_extract.extract(path, list(pipe_layers), list(mh_layers), list(level_layers), z_mode=z_mode,
+                               node_prefix=node_prefix, pipe_prefix=pipe_prefix, inv=inv)
+
+
 def dxf_net_preview(path, pipe_layers, mh_layers=(), level_layers=(), epsg=32644, z_mode="auto", joints_only=False,
-                    node_prefix=None, pipe_prefix=None):
+                    node_prefix=None, pipe_prefix=None, junctions_first=False):
     """The network the import would make from these layers - for the map only, nothing saved (user request
     18-Nov-2026: the whole network seen before the import). The drawing is not read again (_inventory). ->
     {nodes [[lat, lon, name, ground, pipes]], pipes [[part, [[lat, lon], ...]]], summary, problems {kind: count},
     lines (the extraction's summary), local}; part 1 = the largest connected part."""
-    from water.net import dxf_extract
     from water.core import network
-    ex = dxf_extract.extract(path, list(pipe_layers), list(mh_layers), list(level_layers), z_mode=z_mode,
-                             node_prefix=node_prefix, pipe_prefix=pipe_prefix, inv=drawing(path))
+    ex = _extract(path, pipe_layers, mh_layers, level_layers, z_mode, node_prefix, pipe_prefix, junctions_first,
+                  drawing(path))
     net = _net_json(network.from_extract(ex))
     if joints_only:
         through_merge(net)
@@ -239,14 +249,12 @@ def dxf_roads_kml(path, road_layers, level_layers=(), epsg=32644):
 
 
 def import_dxf(out_root, stem, path, pipe_layers, mh_layers=(), level_layers=(), epsg=32644, log=print, z_mode="auto",
-               node_prefix=None, pipe_prefix=None, joints_only=False):
+               node_prefix=None, pipe_prefix=None, joints_only=False, junctions_first=False):
     """dxf_extract.extract -> working state (network, problems of the drawing, settings) - saved and returned.
     joints_only: junctions only where pipes join (through_merge) - those between two pipes are taken out."""
-    from water.net import dxf_extract
     from water.core import network
     inv = drawing(path)                     # read once: the layer table / previews before it read it already
-    ex = dxf_extract.extract(path, list(pipe_layers), list(mh_layers), list(level_layers), z_mode=z_mode,
-                             node_prefix=node_prefix, pipe_prefix=pipe_prefix, inv=inv)
+    ex = _extract(path, pipe_layers, mh_layers, level_layers, z_mode, node_prefix, pipe_prefix, junctions_first, inv)
     for ln in ex["summary"]:
         log("   " + ln)
     net = network.from_extract(ex)

@@ -13,6 +13,7 @@ import { map, onLayoutNode, showLayout } from "./map.js";
 import { hasRoads, load as loadKml, saved as kmlSaved, text as kmlText } from "./drawkml.js";
 import { refresh as refreshOutputs } from "./outputs.js";
 import { showLast } from "./water.js";
+import { loadFor as loadUnderlay } from "./underlay.js";
 
 const $ = id => document.getElementById(id);
 let kml = "";
@@ -90,6 +91,7 @@ $("popen").onclick = async () => {
     showSummary(r.layout);
   }
   await showLast(r.name, r.kind === "dxf");
+  await loadUnderlay(r.name);                        // its PDF under the map, if any
   status(`${t("opened")}: ${r.name}`, "ok");
   if ($("outbox").open) refreshOutputs();
 };

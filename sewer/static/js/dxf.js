@@ -82,7 +82,7 @@ $("dxfprev").onclick = async () => {
   $("dxfprev").disabled = true;
   try {
     const r = await post("/api/dxf_netpreview", { path: dxfPath, pipe_layers: laysOf("pipe"), mh_layers: laysOf("mh"),
-      level_layers: laysOf("gl"), epsg: $("epsg").value, joints_only: false });
+      level_layers: laysOf("gl"), epsg: $("epsg").value, joints_only: false, junctions_first: $("djf").checked });
     if (!r.ok) return status(r.log, "err");
     prevLayer.clearLayers();
     for (const [part, pts] of r.pipes) {
@@ -284,7 +284,7 @@ function onPipe(c, latlng) {
 }
 
 map.on("click", e => {
-  if (!NET || $("netbox").hidden || mapMode.drawing) return;
+  if (!NET || $("netbox").hidden || mapMode.drawing || mapMode.taker) return;
   if (["select", "connect", "merge"].includes(mode) || (mode === "move" && !first)) {   // a click beside a dot / under a problem's ring
     const nn = nearNode(e.latlng);
     if (nn) onNode(nn[0], nn[1]);
@@ -432,6 +432,7 @@ async function importNet(name, levelLayers, zMode) {
   try {
     const r = await post("/api/dxf_import", { name, path: dxfPath,
       pipe_layers: laysOf("pipe"), mh_layers: laysOf("mh"), level_layers: levelLayers, z_mode: zMode, epsg: $("epsg").value,
+      junctions_first: $("djf").checked,
       node_prefix: $("dnpre").value.trim(), pipe_prefix: $("dppre").value.trim() });
     if (!r.ok && !r.summary) return status(r.log, "err");
     $("pname").value = r.name;

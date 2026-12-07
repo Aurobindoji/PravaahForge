@@ -8,7 +8,12 @@ USER_GL = "edited in the map UI (user)"
 EX_TYPES = {"label matched in pass 2 - CHECK", "label matched in pass 2 - low risk", "GL matched in pass 2 - CHECK",
             "GL matched in pass 2 - low risk", "no drawing label (name generated)", "manhole on a continuous line - check",
             "near-miss gap", "T-joint", "label used twice in the drawing", "label suggested (nearest unused label) - CHECK",
-            "IL not below the GL - CHECK", "IL shallow - CHECK"}
+            "IL not below the GL - CHECK", "IL shallow - CHECK",
+            "sewer without its own label - CHECK", "two sewer labels on one sewer - CHECK", "manhole label not on a sewer"}
+
+
+# the manholes-first kinds whose item is a sewer "MH-1 - MH-2": gone from the list once that sewer is (deleted / merged)
+PIPE_ITEM = {"sewer without its own label - CHECK", "two sewer labels on one sewer - CHECK"}
 
 
 LOW = {"label matched in pass 2 - low risk", "GL matched in pass 2 - low risk"}

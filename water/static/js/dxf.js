@@ -80,7 +80,7 @@ $("dxfprev").onclick = async () => {
   $("dxfprev").disabled = true;
   try {
     const r = await post("/api/dxf_netpreview", { path: dxfPath, pipe_layers: laysOf("pipe"), mh_layers: laysOf("mh"),
-      level_layers: laysOf("gl"), epsg: $("epsg").value, joints_only: $("djoints").checked });
+      level_layers: laysOf("gl"), epsg: $("epsg").value, joints_only: $("djoints").checked, junctions_first: $("djf").checked });
     if (!r.ok) return status(r.log, "err");
     prevLayer.clearLayers();
     for (const [part, pts] of r.pipes) {
@@ -460,7 +460,8 @@ async function importNet(name, levelLayers, zMode) {
   try {
     const r = await post("/api/dxf_import", { name, path: dxfPath,
       pipe_layers: laysOf("pipe"), mh_layers: laysOf("mh"), level_layers: levelLayers, z_mode: zMode, epsg: $("epsg").value,
-      joints_only: $("djoints").checked, node_prefix: $("dnpre").value.trim(), pipe_prefix: $("dppre").value.trim() });
+      joints_only: $("djoints").checked, junctions_first: $("djf").checked,
+      node_prefix: $("dnpre").value.trim(), pipe_prefix: $("dppre").value.trim() });
     if (!r.ok && !r.summary) return status(r.log, "err");
     $("pname").value = r.name;
     clearKml();

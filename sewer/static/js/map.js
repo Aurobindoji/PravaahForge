@@ -14,8 +14,9 @@ bases["OpenStreetMap"].addTo(map);
 
 const drawing = L.featureGroup().addTo(map);
 export const kmlGroup = drawing;
-// a shape being drawn: the network's manholes and sewers do not open their forms
-export const mapMode = { drawing: false };
+// a shape being drawn: the network's manholes and sewers do not open their forms; a click taken by a tool (taker(latlng):
+// a PDF's point, 7-Dec-2026) - not a form either
+export const mapMode = { drawing: false, taker: null };
 const network = L.layerGroup().addTo(map);
 export const layers = L.control.layers(bases, { "KML": drawing, "Layout": network }).addTo(map);
 
@@ -104,7 +105,7 @@ export function showNet(d, onNode, fit, onPipe) {
     if (c.pts.length > 1) {
       L.polyline(c.pts, { renderer: canvas, color: "#1565c0", weight: 2.5 })
         .bindTooltip(`${esc(c.label)}: ${esc(c.from)} → ${esc(c.to)}, ${c.len} m`, { sticky: true })
-        .on("click", e => { L.DomEvent.stopPropagation(e); if (!mapMode.drawing && onPipe) onPipe(c, e.latlng); })
+        .on("click", e => { L.DomEvent.stopPropagation(e); if (mapMode.taker) return mapMode.taker(e.latlng); if (!mapMode.drawing && onPipe) onPipe(c, e.latlng); })
         .addTo(netLayer);
     }
   }
@@ -113,7 +114,7 @@ export function showNet(d, onNode, fit, onPipe) {
     L.circleMarker(n.latlng, { renderer: canvas, radius: n.out ? 6 : 3, color: n.out ? "#2e7d32" : (n.gl == null ? "#c62828" : "#0d47a1"),
       fillOpacity: 1 })
       .bindTooltip(`${esc(name)}${n.gl == null ? " - GL ?" : ", GL " + Number(n.gl).toFixed(2)}${n.out ? " (outfall)" : ""}`)
-      .on("click", e => { L.DomEvent.stopPropagation(e); if (!mapMode.drawing && onNode) onNode(name, n); })
+      .on("click", e => { L.DomEvent.stopPropagation(e); if (mapMode.taker) return mapMode.taker(e.latlng); if (!mapMode.drawing && onNode) onNode(name, n); })
       .addTo(netLayer);
   }
   for (const i of d.issues || []) {

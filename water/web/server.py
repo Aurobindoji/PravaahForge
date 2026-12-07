@@ -17,6 +17,7 @@ from urllib.parse import parse_qs, urlparse
 
 from water import PKG
 from water.data import project
+from water.run import underlay
 from water.run import design_run, dxfnet, intze_run, kmlmap, layout, results, sim_run, wdxf, zoning_run
 
 PORT = 8776
@@ -192,7 +193,10 @@ class Handler(BaseHTTPRequestHandler):
     def _get_outputs(self, u):                          # the Outputs list: the project's files, newest first
         return project.output_files(self._name(u))
 
-    GET = {"/api/outputs": _get_outputs, "/api/version": _get_version, "/api/projects": _get_projects, "/api/project": _get_project,
+    def _get_underlay(self, u):                         # the project's PDF under the map, if any
+        return underlay.load(self._name(u))
+
+    GET = {"/api/underlay": _get_underlay, "/api/outputs": _get_outputs, "/api/version": _get_version, "/api/projects": _get_projects, "/api/project": _get_project,
            "/api/net": _get_net, "/api/net_texts": _get_net_texts, "/api/last": _get_last,
            "/api/sim_info": _get_sim_info, "/api/lists": _get_lists, "/api/city_wards_list": _get_city_wards_list,
            "/api/city_wards": _get_city_wards}
@@ -204,6 +208,8 @@ class Handler(BaseHTTPRequestHandler):
         n = int(self.headers.get("Content-Length") or 0)
         if urlparse(self.path).path == "/api/dxf_upload":
             return self._dxf_upload(n)
+        if urlparse(self.path).path == "/api/pdf_upload":
+            return self._pdf_upload(n)
         if n > MAX_BODY:
             self._drain()
             return self._send(413, {"ok": False, "log": "too large"})
@@ -249,6 +255,46 @@ class Handler(BaseHTTPRequestHandler):
         os.replace(path + ".part", path)
         return self._send(200, {"ok": True, "path": path, "mb": round(n / 1048576, 1)})
 
+    def _pdf_upload(self, n):
+        """A PDF picked on the page (to lay under the map) -> projects/_drawings/<its name>.pdf; its pages back."""
+        fname = os.path.basename((parse_qs(urlparse(self.path).query).get("file") or [""])[0])
+        if not fname.lower().endswith(".pdf"):
+            self._drain()
+            return self._send(400, {"ok": False, "log": "केवल .pdf file / only .pdf"})
+        if n > underlay.MAX_PDF:
+            return self._send(413, {"ok": False, "log": f"file बहुत बड़ी / too large ({n / 1048576:.0f} MB)"})
+        folder = underlay.drawings_dir()
+        os.makedirs(folder, exist_ok=True)
+        path = os.path.join(folder, project.safe_name(fname[:-4]) + ".pdf")
+        left = n
+        with open(path + ".part", "wb") as fh:
+            while left > 0:
+                chunk = self.rfile.read(min(left, 1 << 20))
+                if not chunk:
+                    break
+                fh.write(chunk)
+                left -= len(chunk)
+        if left:
+            os.remove(path + ".part")
+            return self._send(400, {"ok": False, "log": "upload अधूरा रहा / the upload was cut short"})
+        os.replace(path + ".part", path)
+        try:
+            return self._send(200, underlay.info(path))
+        except ValueError as e:
+            return self._send(200, {"ok": False, "log": str(e)})
+
+    def _post_pdf_page(self, req):                      # one page of the PDF as a picture, to mark points on
+        import base64
+        png, (w, h) = underlay.render(req.get("path"), req.get("page") or 0)
+        return {"ok": True, "png": base64.b64encode(png).decode("ascii"), "w": w, "h": h}
+
+    def _post_underlay_align(self, req):                # the page fitted to the points and kept under the map
+        return underlay.align(req.get("name"), req.get("path"), req.get("page") or 0, req.get("pairs"),
+                              req.get("white", True) is not False)
+
+    def _post_underlay_clear(self, req):
+        return underlay.clear(req.get("name"))
+
     def _post_save(self, req):                          # the map's drawing kept as it is, without making the layout
         kml = str(req.get("kml") or "")
         old = project.load(req.get("name"))
@@ -282,12 +328,13 @@ class Handler(BaseHTTPRequestHandler):
     def _post_dxf_netpreview(self, req):
         return dxfnet.net_preview(req.get("path"), req.get("pipe_layers"), req.get("mh_layers"),
                                   req.get("level_layers"), req.get("epsg"), req.get("z_mode") or "auto",
-                                  bool(req.get("joints_only")))
+                                  bool(req.get("joints_only")), bool(req.get("junctions_first")))
 
     def _post_dxf_import(self, req):
         return dxfnet.import_dxf(req.get("name"), req.get("path"), req.get("pipe_layers"), req.get("mh_layers"),
                                  req.get("level_layers"), req.get("epsg"), req.get("z_mode") or "auto",
-                                 bool(req.get("joints_only")), req.get("node_prefix"), req.get("pipe_prefix"))
+                                 bool(req.get("joints_only")), req.get("node_prefix"), req.get("pipe_prefix"),
+                                 bool(req.get("junctions_first")))
 
     def _post_net_edit(self, req):
         return dxfnet.edit(req.get("name"), req.get("ops"))
@@ -407,7 +454,9 @@ class Handler(BaseHTTPRequestHandler):
             "/api/dxf_import": _post_dxf_import, "/api/net_edit": _post_net_edit, "/api/net_undo": _post_net_undo,
             "/api/net_repair": _post_net_repair, "/api/net_place": _post_net_place,
             "/api/net_joints": _post_net_joints, "/api/net_renumber": _post_net_renumber,
-            "/api/dxf_gl_options": _post_dxf_gl_options, "/api/kmz": _post_kmz}
+            "/api/dxf_gl_options": _post_dxf_gl_options, "/api/kmz": _post_kmz,
+            "/api/pdf_page": _post_pdf_page, "/api/underlay_align": _post_underlay_align,
+            "/api/underlay_clear": _post_underlay_clear}
 
 
 def main(argv=None):

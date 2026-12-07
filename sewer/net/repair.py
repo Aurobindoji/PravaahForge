@@ -31,6 +31,11 @@ GL_SPIKE_M = 2.0
 SHORT_CONDUIT_M = 0.5
 OVERLAP_M = 1.0                 # two manholes this close (their symbols overlap) with no sewer between them: a warning
 OVERLAP = "manholes overlap, not joined"
+# manholes first (net/junction_first.py, the water twin, 7-Dec-2026): a sewer joined along the drawing with no label of
+# its own, two sewer labels on one sewer (a manhole missing), a manhole label with no sewer near it
+JF_NOLABEL = "sewer without its own label - CHECK"
+JF_TWO = "two sewer labels on one sewer - CHECK"
+JF_LOST = "manhole label not on a sewer"
 INTERP_SRC = "interpolated along the sewer (no level in the drawing)"
 
 
@@ -375,7 +380,9 @@ def check(net, ex=None, outfalls=(), gravity=True):
 
     def add(t, item, xy, detail=""):
         out.append({"type": t, "item": item, "x": xy[0] if xy else None, "y": xy[1] if xy else None, "detail": detail})
-    kind = {"no GL": "no ground level", "no MH label in the drawing": "no drawing label (name generated)",
+    kind = {"joined along the drawing, no sewer label": JF_NOLABEL, "two sewer labels on one sewer": JF_TWO,
+            "manhole label not on a sewer": JF_LOST,
+            "no GL": "no ground level", "no MH label in the drawing": "no drawing label (name generated)",
             "label matched in pass 2 - number fits": "label matched in pass 2 - low risk",
             "label matched in pass 2 (nearest free text)": "label matched in pass 2 - CHECK",
             "GL matched in pass 2 - within 1 m": "GL matched in pass 2 - low risk",

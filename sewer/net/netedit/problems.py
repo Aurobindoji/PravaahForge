@@ -1,7 +1,7 @@
 """netedit: the network's problems (repair.check)."""
 import collections
 from sewer.net import repair
-from .common import LOW, SUGGESTED
+from .common import LOW, SUGGESTED, PIPE_ITEM
 from .texts import _tuples
 
 
@@ -25,6 +25,10 @@ def issues(st):
             continue                                            # its manhole was deleted / merged / renamed away
         if i["type"] == "near-miss gap" and len(parts) == 2 and _linked(adj, *parts):
             continue                                            # joined (directly or through a new manhole)
+        if i["type"] in PIPE_ITEM:                              # manholes first: the sewer it is about deleted / merged
+            ends = [p.strip() for p in str(i["item"]).split(" - ")]
+            if len(ends) != 2 or ends[1] not in adj.get(ends[0], ()):
+                continue
         out.append(dict(i))
     out += repair.check(_tuples(net), None, net["outfalls"], gravity=True)
     rev = set(st["reviewed"])

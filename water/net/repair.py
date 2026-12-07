@@ -32,6 +32,11 @@ GL_SPIKE_M = 2.0
 SHORT_CONDUIT_M = 0.5
 OVERLAP_M = 1.0                 # two manholes this close (their symbols overlap) with no sewer between them: a warning
 OVERLAP = "manholes overlap, not joined"
+# junctions first (net/junction_first.py, 7-Dec-2026): a pipe joined along the drawing with no label of its own, two
+# pipe labels on one pipe (a junction missing), a junction label with no pipe near it
+JF_NOLABEL = "pipe without its own label - CHECK"
+JF_TWO = "two pipe labels on one pipe - CHECK"
+JF_LOST = "junction label not on a pipe"
 INTERP_SRC = "interpolated along the sewer (no level in the drawing)"
 
 
@@ -376,7 +381,9 @@ def check(net, ex=None, outfalls=(), gravity=False):
 
     def add(t, item, xy, detail=""):
         out.append({"type": t, "item": item, "x": xy[0] if xy else None, "y": xy[1] if xy else None, "detail": detail})
-    kind = {"no GL": "no ground level", "no junction label in the drawing": "no drawing label (name generated)",
+    kind = {"joined along the drawing, no pipe label": JF_NOLABEL, "two pipe labels on one pipe": JF_TWO,
+            "junction label not on a pipe": JF_LOST,
+            "no GL": "no ground level", "no junction label in the drawing": "no drawing label (name generated)",
             "junction on a continuous line - line cut there": "manhole on a continuous line - check",
             "junction label used by more than one junction": "label used twice in the drawing",
             # as written before 0.9.34 (a saved project's problems of its import)

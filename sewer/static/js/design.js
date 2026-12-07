@@ -4,7 +4,7 @@
 import { get, post } from "./api.js";
 import { esc, html, render } from "./html.js";
 import { isEn, onLang, t, tr } from "./i18n.js";
-import { layers, map, showBase } from "./map.js";
+import { layers, map, mapMode, showBase } from "./map.js";
 import { editManhole, editSewer, forReq, pageSource, saveSoon, setSizes } from "./tools.js";
 import { withDefaults } from "./mode.js";
 import { tableDesign } from "./table.js";
@@ -144,7 +144,7 @@ function showDesign(d) {
       .bindTooltip(esc(`${s.label}: ${s.D} mm, 1 in ${Math.round(1 / s.slope)}, ${s.length.toFixed(1)} m, ` +
         `${t("maxdepth")} ${Math.max(s.depth_up ?? 0, s.depth_dn ?? 0).toFixed(2)} m${s.checks.length ? " ⚠ " + s.checks.join("; ") : ""}`),
         { sticky: true })
-      .on("click", () => { $("editbox").open = true; showStepOf($("editbox")); editSewer(s); })
+      .on("click", () => { if (mapMode.taker) return; $("editbox").open = true; showStepOf($("editbox")); editSewer(s); })
       .addTo(designLayer);
   }
   for (const m of d.manholes || []) {
@@ -155,7 +155,7 @@ function showDesign(d) {
       : { renderer: canvas, radius: 2.5, color: "#455a64", weight: 1, fillColor: "#eceff1", fillOpacity: 1 })
       .bindTooltip(esc(`${m.label}: GL ${m.gl ?? "-"}, ${t("depth")} ${m.depth != null ? m.depth.toFixed(2) : "-"} m` +
         `${m.checks.length ? " ⚠ " + m.checks.join("; ") : ""}`))
-      .on("click", () => { $("editbox").open = true; showStepOf($("editbox")); editManhole(m); })
+      .on("click", () => { if (mapMode.taker) return; $("editbox").open = true; showStepOf($("editbox")); editManhole(m); })
       .addTo(bad || m.outfall ? designLayer : designNodes);
   }
   for (const b of d.barriers || []) {

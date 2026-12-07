@@ -57,7 +57,7 @@ def keep(name):
 
 
 def import_dxf(name, path, pipe_layers, mh_layers=(), level_layers=(), epsg=None, z_mode="auto", joints_only=False,
-               node_prefix=None, pipe_prefix=None):
+               node_prefix=None, pipe_prefix=None, junctions_first=False):
     """The drawing's network -> the project (its working state and network.json); the page's data back. joints_only
     (user request 14-Nov-2026): junctions only where pipes join - those between two pipes taken out."""
     p = dxf_path(path)
@@ -81,10 +81,11 @@ def import_dxf(name, path, pipe_layers, mh_layers=(), level_layers=(), epsg=None
     st = netedit.import_dxf(project.projects_root(), nm, p, pipes, list(mh_layers or []), list(level_layers or []),
                             epsg_of(epsg), log=lines.append, z_mode=zm,
                             node_prefix=name_prefix(node_prefix, "J-"), pipe_prefix=name_prefix(pipe_prefix, "P-"),
-                            joints_only=bool(joints_only))
+                            joints_only=bool(joints_only), junctions_first=bool(junctions_first))
     STATES[nm] = st
     project.save(nm, inputs={"source": "dxf", "dxf": p, "pipe_layers": pipes, "mh_layers": list(mh_layers or []),
-                             "level_layers": list(level_layers or []), "epsg": epsg_of(epsg)})
+                             "level_layers": list(level_layers or []), "epsg": epsg_of(epsg),
+                             "junctions_first": bool(junctions_first)})
     keep(nm)
     return dict(netedit.page_data(st), log="\n".join(lines))
 
@@ -214,10 +215,11 @@ def preview(path, layer, epsg=None):
     return netedit.dxf_preview(dxf_path(path), str(layer or ""), epsg_of(epsg))
 
 
-def net_preview(path, pipe_layers, mh_layers=(), level_layers=(), epsg=None, z_mode="auto", joints_only=False):
+def net_preview(path, pipe_layers, mh_layers=(), level_layers=(), epsg=None, z_mode="auto", joints_only=False,
+                junctions_first=False):
     pipes = [x for x in pipe_layers or [] if x]
     if not pipes:
         raise ValueError("कम से कम एक pipe layer चुनें / choose at least one pipe layer")
     zm = z_mode if z_mode in ("auto", "first", "off") else "auto"
     return netedit.dxf_net_preview(dxf_path(path), pipes, list(mh_layers or []), list(level_layers or []),
-                                   epsg_of(epsg), zm, bool(joints_only), "J-", "P-")
+                                   epsg_of(epsg), zm, bool(joints_only), "J-", "P-", bool(junctions_first))
