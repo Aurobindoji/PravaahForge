@@ -127,6 +127,55 @@ def test_the_t_joints_are_the_plain_loops_on_random_networks():
     assert found > 20                               # the long segments' way really taken, not only the grid's
 
 
+def plain_crossings(edges):
+    """The crossings as network_checks counted them before 7-Dec-2026: every pair (k, j), k < j, whose midpoints are
+    within len(k) / 2 + 50 and whose lines differ - one seg_cross each."""
+    import math
+
+    from water.net.dxf_inspect.spatial import seg_cross
+    segs = [(e["id"], e["pts"][i], e["pts"][i + 1]) for e in edges for i in range(len(e["pts"]) - 1)]
+    mid = [((a[0] + b[0]) / 2, (a[1] + b[1]) / 2) for _, a, b in segs]
+    n = 0
+    for k, (ek, a, b) in enumerate(segs):
+        r = seg_len(a, b) / 2 + 50
+        for j in range(k + 1, len(segs)):
+            ej, c, d = segs[j]
+            if ej != ek and math.hypot(mid[j][0] - mid[k][0], mid[j][1] - mid[k][1]) <= r and seg_cross(a, b, c, d):
+                n += 1
+    return n
+
+
+def test_the_crossings_are_the_plain_pairs_on_random_networks():
+    """7-Dec-2026: the crossings in numpy, each segment looking only as far as its length (two that cross are closer
+    than that) - a contour layer taken for pipes, 20,000 segments: ~130 s -> under 1 s. The count is the plain one:
+    short and long segments, a grid of crossing lines, lines touching at their ends (no crossing), one line crossing
+    itself (not counted), crossings farther than 50 m beyond a long segment's half (not counted, as before)."""
+    rnd = random.Random(11)
+    total = 0
+    for case in range(30):
+        lines = []
+        for _ in range(rnd.randint(5, 60)):
+            x, y = rnd.uniform(0, 300), rnd.uniform(0, 300)
+            pts = [(x, y)]
+            for _ in range(rnd.randint(1, 5)):
+                s = rnd.choice([3, 20, 80, 250])
+                x, y = x + rnd.uniform(-s, s), y + rnd.uniform(-s, s)
+                pts.append((x, y))
+            lines.append(line(pts))
+        if case % 5 == 0:                           # a grid: every horizontal crosses every vertical
+            lines += [line([(0, 10 * i + 5), (300, 10 * i + 5)]) for i in range(8)]
+            lines += [line([(10 * i + 5, 0), (10 * i + 5, 300)]) for i in range(8)]
+            lines.append(line([(0, 0), (40, 40), (40, 0), (0, 40)]))            # crossing itself
+            lines.append(line([(500, 500), (510, 500)]))
+            lines.append(line([(510, 500), (520, 505)]))                       # touching at the end
+        for tol in (0.5, 2.0):
+            nodes, edges, _ = network.build_network(lines, tol)
+            got = network.network_checks(nodes, edges, tol)["crossings"]
+            assert got == plain_crossings(edges), case
+            total += got
+    assert total > 500
+
+
 def looks_of(c):
     """A cell's look as plain objects (openpyxl gives proxies, and two proxies never compare equal)."""
     return (copy(c.font), copy(c.fill), copy(c.border), copy(c.alignment), c.number_format, copy(c.protection))

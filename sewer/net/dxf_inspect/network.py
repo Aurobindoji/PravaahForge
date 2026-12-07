@@ -51,6 +51,52 @@ def components(nodes, edges):
     return comp, f
 
 
+def _crossings(segs, chunk=2000):
+    """How many pairs of segments of different edges cross (seg_cross) - a pair (k, j), k < j, tried when the
+    midpoint of j lies within len(k) / 2 + 50 of the midpoint of k. The same count and the same arithmetic as one
+    seg_cross call per pair (7-Dec-2026, numpy: a dense layer of 20,000 segments, 8.4 crore pairs, took minutes).
+    Two segments that cross have their midpoints within (len(k) + len(j)) / 2, so within the longer one's length:
+    each segment looks for the others only that far (a little more, for the rounding), the pair then checked as
+    before."""
+    import numpy as np
+    from scipy.spatial import cKDTree
+    n = len(segs)
+    if n < 2:
+        return 0
+    E = np.array([s[0] for s in segs])
+    A = np.array([(s[1][0], s[1][1]) for s in segs], dtype=float)
+    B = np.array([(s[2][0], s[2][1]) for s in segs], dtype=float)
+    M = (A + B) / 2
+    L = np.array([seg_len(a, b) for _, a, b in segs])
+    R = L / 2 + 50
+    tree = cKDTree(M)
+
+    def orient(p, q, r):
+        return (q[:, 0] - p[:, 0]) * (r[:, 1] - p[:, 1]) - (q[:, 1] - p[:, 1]) * (r[:, 0] - p[:, 0])
+    total = 0
+    for s in range(0, n, chunk):
+        ks = np.arange(s, min(n, s + chunk))
+        hits = tree.query_ball_point(M[ks], np.minimum(L[ks], R[ks]) * (1 + 1e-9) + 1e-6)
+        k = np.repeat(ks, [len(h) for h in hits])
+        if not len(k):
+            continue
+        j = np.concatenate([np.asarray(h, dtype=np.int64) for h in hits])
+        # a pair found from either end, once: (smaller, larger) - from the larger end only when the smaller's own
+        # look did not reach it
+        # (the line between the two 5e-7 inside the look: a pair at it is surely found from the smaller end)
+        lo, hi = np.minimum(k, j), np.maximum(k, j)
+        d = np.hypot(M[hi, 0] - M[lo, 0], M[hi, 1] - M[lo, 1])
+        own = np.minimum(L[lo], R[lo]) * (1 + 1e-9) + 5e-7
+        keep = (lo != hi) & np.where(k == lo, d <= own, d > own)
+        k, j, d = lo[keep], hi[keep], d[keep]
+        # the old rule, as Grid.near measures it (math.hypot <= r), and two different lines
+        keep = (d <= R[k]) & (E[j] != E[k])
+        k, j = k[keep], j[keep]
+        a, b, c, d = A[k], B[k], A[j], B[j]
+        total += int(np.count_nonzero((orient(a, b, c) * orient(a, b, d) < 0) & (orient(c, d, a) * orient(c, d, b) < 0)))
+    return total
+
+
 def network_checks(nodes, edges, tol, gap_factor=10.0, spacing=30.0):
     comp, find = components(nodes, edges)
     used = [n for n in nodes if n["deg"] > 0]
@@ -115,30 +161,12 @@ def network_checks(nodes, edges, tol, gap_factor=10.0, spacing=30.0):
         if best:
             tjoints.append(best)
     # crossings without a node (same set of pipe layers)
-    crossings = 0
-    cg = Grid(50.0)
     segs = []
     for e in edges:
         p = e["pts"]
         for i in range(len(p) - 1):
             segs.append((e["id"], p[i], p[i + 1]))
-    if len(segs) <= 60000:
-        for k, (eid, a, b) in enumerate(segs):
-            cg.add((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, k)
-        seen = set()
-        for k, (eid, a, b) in enumerate(segs):
-            r = seg_len(a, b) / 2 + 50
-            for _, _, _, j in cg.near((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, r):
-                if j <= k or (k, j) in seen:
-                    continue
-                seen.add((k, j))
-                e2, c, d = segs[j]
-                if e2 == eid:
-                    continue
-                if seg_cross(a, b, c, d):
-                    crossings += 1
-    else:
-        crossings = None
+    crossings = _crossings(segs) if len(segs) <= 60000 else None
     long_segs = []
     for e in edges:
         # straight run between vertices longer than the spacing: a manhole is needed in between anyway
