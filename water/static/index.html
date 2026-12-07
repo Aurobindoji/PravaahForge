@@ -19,7 +19,7 @@
     <span class="hbtns"><button id="otherapp" class="small"></button><button id="cpheeobtn" class="small">📘</button><button id="guidebtn" class="small">?</button><button id="tourbtn" class="small">▶</button><button id="theme" class="small"></button><button id="mode" class="small"></button><button id="lang" class="small"></button></span>
   </header>
 
-  <section>
+  <section data-step="project">
     <h2 data-t="project"></h2>
     <div class="row"><label for="pname" data-t="name"></label><input id="pname" type="text" maxlength="80"></div>
     <div class="row">
@@ -33,7 +33,7 @@
     <div class="hint" id="drawinfo"></div>
   </section>
 
-  <section>
+  <section data-step="network">
     <h2 data-t="dxf"></h2>
     <div class="row"><label class="filebtn"><span data-t="pickdxf"></span><input id="dxffile" type="file" accept=".dxf"></label></div>
     <div id="dxfbox" hidden>
@@ -80,7 +80,7 @@
     </div>
   </section>
 
-  <section>
+  <section data-step="network">
     <h2 data-t="layout"></h2>
     <div class="row"><label for="glmode" data-t="gl"></label>
       <select id="glmode"><option value="spots" data-t="glspots"></option><option value="flat" data-t="glflat"></option><option value="none" data-t="glnone"></option></select>
@@ -105,14 +105,14 @@
     <div id="summary"></div>
   </section>
 
-  <section>
+  <section data-step="zoning">
     <h2 data-t="ohts"></h2>
     <div class="row"><button id="ohtadd" data-t="ohtadd"></button></div>
     <div id="ohtlist"></div>
     <div id="sugbox"></div>
   </section>
 
-  <section>
+  <section data-step="zoning">
     <h2 data-t="tools"></h2>
     <div class="toolbtns">
       <button class="small" data-draw="barrier" data-t="tk_barrier"></button>
@@ -133,7 +133,7 @@
     </div>
   </section>
 
-  <section>
+  <section data-step="pop">
     <h2 data-t="popsec"></h2>
     <div class="row"><label for="wpop" data-t="poptotal"></label><input id="wpop" type="number" min="0" step="1"></div>
     <div class="row adv"><label for="wbaseyear" data-t="baseyear"></label><input id="wbaseyear" type="number" min="1900" max="2200" step="1"></div>
@@ -163,8 +163,8 @@
     </details>
   </section>
 
-  <section>
-    <h2 data-t="design"></h2>
+  <section data-step="zoning">
+    <h2 data-t="h_zoning"></h2>
     <div class="row adv"><label for="ppc" data-t="ppc"></label><input id="ppc" type="number" min="1" step="0.5" placeholder="6"></div>
     <div class="row adv"><label for="floating" data-t="floating"></label><input id="floating" type="number" min="0" max="50" step="1" placeholder="10"></div>
     <div class="row adv"><label for="peak" data-t="peakf"></label>
@@ -185,6 +185,10 @@
     <div class="hint simplehint" data-t="simplehint"></div>
     <div class="row"><button id="zrun" class="primary" data-t="zoning"></button></div>
     <div id="zsum"></div>
+  </section>
+
+  <section data-step="design">
+    <h2 data-t="h_design"></h2>
     <div class="row"><button id="drun" class="primary" data-t="dodesign" disabled></button></div>
     <div id="dsum"></div>
     <div class="row" id="tblrow" hidden><button id="tblbtn" data-t="tblbtn" data-tt="tblbtntip"></button>
@@ -194,6 +198,10 @@
       <div id="editform"></div>
       <div id="editlist"></div>
     </details>
+  </section>
+
+  <section data-step="out">
+    <h2 data-t="h_exports"></h2>
     <div class="row"><select id="xdxfwhat"><option value="both" data-t="xw_both"></option>
         <option value="zoning" data-t="xw_zoning"></option><option value="design" data-t="xw_design"></option></select>
       <button id="xdxf" data-t="xdxf"></button><button id="xkml" data-t="xkml"></button></div>
@@ -208,7 +216,7 @@
     </details>
   </section>
 
-  <section id="izbox" hidden>
+  <section id="izbox" data-step="tank" hidden>
     <h2 data-t="intze"></h2>
     <div class="row"><label for="izzone" data-t="izzone"></label>
       <select id="izzone"><option value="">—</option><option>II</option><option>III</option><option>IV</option><option>V</option></select></div>
@@ -227,7 +235,7 @@
     <div id="izlist"></div>
   </section>
 
-  <section id="simbox" hidden>
+  <section id="simbox" data-step="sim" hidden>
     <h2 data-t="sim"></h2>
     <div class="row"><label for="simmode" data-t="simmode"></label>
       <select id="simmode"><option value="ssa">SSA</option><option value="eps">EPS</option></select></div>
@@ -258,7 +266,7 @@
     <div id="simout"></div>
   </section>
 
-  <section>
+  <section data-step="out">
     <details id="outbox">
       <summary data-t="outputs"></summary>
       <div id="outlist"></div>

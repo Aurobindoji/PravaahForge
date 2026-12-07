@@ -3,6 +3,7 @@ import { get, kmlText as fileText, post } from "./api.js";
 import { html, render } from "./html.js";
 import "./theme.js";
 import "./basemaps.js";
+import "./steps.js";
 import "./help.js";
 import "./pageui.js";
 import "./cpheeo.js";

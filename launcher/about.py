@@ -14,7 +14,7 @@ import re
 import urllib.request
 
 APP_NAME = "PravaahForge"
-APP_VERSION = "0.1.37"
+APP_VERSION = "0.1.38"
 REPO = "Aurobindoji/PravaahForge"            # "owner/name" on GitHub: the updater on ("" off)
 REPO_URL = f"https://github.com/{REPO}" if REPO else ""
 LATEST_API = f"https://api.github.com/repos/{REPO}/releases/latest"

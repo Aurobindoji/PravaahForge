@@ -9,6 +9,7 @@ import { editManhole, editSewer, forReq, pageSource, saveSoon, setSizes } from "
 import { withDefaults } from "./mode.js";
 import { tableDesign } from "./table.js";
 import { findSource } from "./find.js";
+import { showStepOf } from "./steps.js";
 
 const $ = id => document.getElementById(id);
 const designLayer = L.layerGroup().addTo(map);
@@ -143,7 +144,7 @@ function showDesign(d) {
       .bindTooltip(esc(`${s.label}: ${s.D} mm, 1 in ${Math.round(1 / s.slope)}, ${s.length.toFixed(1)} m, ` +
         `${t("maxdepth")} ${Math.max(s.depth_up ?? 0, s.depth_dn ?? 0).toFixed(2)} m${s.checks.length ? " ⚠ " + s.checks.join("; ") : ""}`),
         { sticky: true })
-      .on("click", () => { $("editbox").open = true; editSewer(s); })
+      .on("click", () => { $("editbox").open = true; showStepOf($("editbox")); editSewer(s); })
       .addTo(designLayer);
   }
   for (const m of d.manholes || []) {
@@ -154,7 +155,7 @@ function showDesign(d) {
       : { renderer: canvas, radius: 2.5, color: "#455a64", weight: 1, fillColor: "#eceff1", fillOpacity: 1 })
       .bindTooltip(esc(`${m.label}: GL ${m.gl ?? "-"}, ${t("depth")} ${m.depth != null ? m.depth.toFixed(2) : "-"} m` +
         `${m.checks.length ? " ⚠ " + m.checks.join("; ") : ""}`))
-      .on("click", () => { $("editbox").open = true; editManhole(m); })
+      .on("click", () => { $("editbox").open = true; showStepOf($("editbox")); editManhole(m); })
       .addTo(bad || m.outfall ? designLayer : designNodes);
   }
   for (const b of d.barriers || []) {

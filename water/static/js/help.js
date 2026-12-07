@@ -4,6 +4,7 @@
 import { html, render } from "./html.js";
 import { isEn, onLang } from "./i18n.js";
 import { GUIDE, TIPS, TOUR } from "./helpdata.js";
+import { currentStep, showStep, showStepOf } from "./steps.js";
 
 const $ = id => document.getElementById(id);
 const TOUR_KEY = "reborn.water.tourdone";
@@ -59,6 +60,7 @@ function tourEls() {
 }
 function target(s) {
   const el = document.querySelector(s.sel);
+  if (el) showStepOf(el);                          // a part on another step: that step shown (7-Dec-2026)
   return el && s.sec ? el.closest("section") || el : el;
 }
 function shown(el) {
@@ -108,7 +110,9 @@ function keys(e) {
   else if (e.key === "ArrowLeft") { e.preventDefault(); go("back"); }
 }
 function reflow() { if (at !== null) show(at, 1); }
+let stepBefore = "";                             // the step shown before the tour: shown again after it
 export function tourStart() {
+  stepBefore = currentStep();
   hideGuide();
   tourEls();
   document.body.classList.add("touring");
@@ -122,6 +126,7 @@ function end() {
   document.removeEventListener("keydown", keys, true);
   removeEventListener("resize", reflow);
   try { localStorage.setItem(TOUR_KEY, "1"); } catch (e) { /* not kept */ }
+  if (stepBefore) showStep(stepBefore);
 }
 
 // ---- the guide: a panel over the page

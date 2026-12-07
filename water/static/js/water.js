@@ -13,6 +13,7 @@ import { withDefaults } from "./mode.js";
 import { tableDesign } from "./table.js";
 import { findSource } from "./find.js";
 import { chart, group, range } from "./simchart.js";
+import { showStepOf } from "./steps.js";
 
 hooks(saveSoon, replaceWards);
 pageSource(wardsKept);
@@ -373,8 +374,8 @@ function showDesign(d) {
         `${p.closed ? " (" + t("closedv") + ")" : ""}${p.checks && p.checks.length ? " ⚠ " + p.checks.join("; ") : ""}`), { sticky: true })
       .on("click", e => {                               // placing / picking: the map's; a simulation shown: its popup first
         if (mapMode.taker) return;
-        if (simShown(SIM.pipes, p.label)) return simPipePopup(p.label, e.latlng, () => { $("editbox").open = true; editPipe(p); });
-        $("editbox").open = true; editPipe(p);
+        if (simShown(SIM.pipes, p.label)) return simPipePopup(p.label, e.latlng, () => { $("editbox").open = true; showStepOf($("editbox")); editPipe(p); });
+        $("editbox").open = true; showStepOf($("editbox")); editPipe(p);
       })
       .addTo(designLayer);
   }
@@ -388,8 +389,8 @@ function showDesign(d) {
       .bindTooltip(esc(`${n.label}: ${n.p} m${n.checks.length ? " ⚠ " + n.checks.join("; ") : ""}`))
       .on("click", e => {
         if (mapMode.taker) return;
-        if (simShown(SIM.nodes, n.label)) return simPopup(n.label, e.latlng, () => { $("editbox").open = true; editJunction(n); });
-        $("editbox").open = true; editJunction(n);
+        if (simShown(SIM.nodes, n.label)) return simPopup(n.label, e.latlng, () => { $("editbox").open = true; showStepOf($("editbox")); editJunction(n); });
+        $("editbox").open = true; showStepOf($("editbox")); editJunction(n);
       })
       .addTo(low ? designLayer : designNodes);
   }
@@ -802,6 +803,7 @@ function simAdd(kind, node) {
   else SIM.extra.push({ node, lps: 1 });
   simRows();
   $(kind === "fires" ? "simfirebox" : "simloadbox").open = true;
+  showStepOf($("simbox"));
   status(`${t(kind === "fires" ? "simfire" : "simextra")}: ${t("simadded")} ${node}`, "ok");
 }
 
