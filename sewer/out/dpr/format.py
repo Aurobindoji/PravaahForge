@@ -7,10 +7,12 @@ they get the page setup only.
     apply(wb, copied=())     just before the workbook is saved; formulas and values are not touched
 """
 from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.styles.cell_style import StyleArray
 from openpyxl.utils import get_column_letter
 
 FONT = "Times New Roman"
 HEAD_RGB = "D9E1F2"                      # the header fill of header() in dpr.write_dpr
+NO_FILL = PatternFill(fill_type=None)
 WIDE = 150                               # wider than this (Excel width units): landscape (A4 portrait ~ 70 %)
 TABLE_COLS = 12                          # more columns than this: body 11 pt, else 12 pt
 
@@ -21,6 +23,18 @@ def _font(cache, f, size):
         cache[key] = Font(name=FONT, size=size, bold=key[1], italic=key[2], underline=key[3],
                           color=key[4] if isinstance(key[4], str) else None)
     return cache[key]
+
+
+def _set(wb, c, kind, obj, memo, key):
+    """c's font / fill / alignment set to obj as `c.<kind> = obj` sets it - its index in the workbook's list worked
+    out once per look (openpyxl hashes and compares every style object at each set: most of the DPR's styling time,
+    12-Dec-2026); the first time goes the usual way, so the lists' order is the same."""
+    i = memo.get(key)
+    if i is None:
+        i = memo[key] = getattr(wb, "_" + kind).add(obj)
+    if not c._style:
+        c._style = StyleArray()
+    setattr(c._style, {"fonts": "fontId", "fills": "fillId", "alignments": "alignmentId"}[kind], i)
 
 
 def _page(ws, head):
@@ -44,7 +58,7 @@ def _page(ws, head):
 
 
 def apply(wb, copied=()):
-    cache = {}
+    cache, memo, fonts, heads_fill = {}, {}, {}, {}
     for ws in wb.worksheets:
         if ws.title in copied:
             _page(ws, None)
@@ -57,19 +71,31 @@ def apply(wb, copied=()):
             for c in row:
                 if c.value is None and not c.has_style:
                     continue
-                f = c.font
-                title = bool(f.b) and (f.sz or 11) >= 12
-                c.font = _font(cache, f, 14 if title else size)
-                if c.fill is not None and c.fill.fill_type == "solid" and str(c.fill.fgColor.rgb)[-6:] == HEAD_RGB:
-                    c.fill = PatternFill(fill_type=None)
+                if not c._style:
+                    c._style = StyleArray()
+                st = c._style                            # (the style objects read by index, not through proxies)
+                k = (st.fontId, size)
+                if k not in fonts:                       # the UPJN font of this font, once per font and size
+                    f = wb._fonts[st.fontId]
+                    title = bool(f.b) and (f.sz or 11) >= 12
+                    fonts[k] = _font(cache, f, 14 if title else size)
+                _set(wb, c, "fonts", fonts[k], memo, ("fonts",) + k)
+                if st.fillId not in heads_fill:
+                    fl = wb._fills[st.fillId]
+                    heads_fill[st.fillId] = (fl is not None and fl.fill_type == "solid"
+                                             and str(fl.fgColor.rgb)[-6:] == HEAD_RGB)
+                if heads_fill[st.fillId]:
+                    _set(wb, c, "fills", NO_FILL, memo, ("fills",))
                     head = c.row if head is None else min(head, c.row)
                 v = c.value
-                if (isinstance(v, str) and not v.startswith("=") and c.border is not None and c.border.left is not None
-                        and c.border.left.style and (c.row, c.column) not in starts):
+                b = wb._borders[st.borderId] if isinstance(v, str) and not v.startswith("=") else None
+                if b is not None and b.left is not None and b.left.style and (c.row, c.column) not in starts:
                     w = widths.setdefault(c.column, ws.column_dimensions[get_column_letter(c.column)].width or 8.43)
                     if len(v) > w * 1.1:
-                        a = c.alignment
-                        c.alignment = Alignment(horizontal=a.horizontal, vertical=a.vertical or "top", wrap_text=True)
+                        a = wb._alignments[st.alignmentId]
+                        _set(wb, c, "alignments", Alignment(horizontal=a.horizontal, vertical=a.vertical or "top",
+                                                            wrap_text=True),
+                             memo, ("alignments", a.horizontal, a.vertical or "top"))
                         wrapped.add(c.row)
         for r in wrapped:                                # Excel sets their height to the wrapped text itself
             if r in ws.row_dimensions:

@@ -7,6 +7,7 @@ copy of water_app/out/dpr/clean.py: the two modules stay apart.)
     clean.workbook(wb)      # in place
     clean.text(s) -> s
 """
+import functools
 import re
 
 _I = re.I
@@ -72,6 +73,7 @@ RULES = [
     # (no rule for a bare town's name: it may be the user's own - a ward, the ULB - and the user's own texts stay)
     (r"\s*\bexample technical\.xlsx\b", ""),
 ]
+ANY = re.compile("|".join("(?:" + a + ")" for a, _ in RULES), _I)    # one of the rules matches somewhere
 RULES = [(re.compile(a, _I), b) for a, b in RULES]
 TIDY = [(re.compile(a), b) for a, b in [
     (r"\(\s*\)", ""), (r"\(\s*[;,:]\s*", "("), (r"\s*[;,:]\s*\)", ")"), (r":\s*;", ";"), (r";\s*;", ";"),
@@ -79,8 +81,11 @@ TIDY = [(re.compile(a), b) for a, b in [
     (r"\s+-\s*$", ""), (r"\s*\(e\.g\.\)", ""), (r"^\((\w[^()]*)\)", r"\1")]]
 
 
+@functools.lru_cache(maxsize=1 << 16)              # a DPR's texts repeat: each worked out once
 def text(s):
     if not s or not isinstance(s, str):
+        return s
+    if not ANY.search(s):                  # no rule finds anything: the text as it is (12-Dec-2026: one look, not 70)
         return s
     t = s
     for rx, rep in RULES:

@@ -36,6 +36,7 @@ fill), "font" (bold / big / italic / red), "align" (wrap / center / hcenter), "b
 (B.yellow, B.bold ...), so a sheet from a spec looks as the code wrote it.
 """
 import copy
+import functools
 import json
 import os
 import re
@@ -49,6 +50,21 @@ SPEC_DIR = os.path.join(DATA_DIR, "dpr_sheets")
 ONE = re.compile(r"\{([^{}]+)\}")
 PLUS = re.compile(r"^(.*?)([+-](?:\d+|[A-Za-z_][\w\[\]]*))$")
 _FMT = string.Formatter()
+
+
+@functools.lru_cache(maxsize=1 << 14)
+def _plus(name):
+    """A field's name and what is added to it ("n+1"), worked out once per name (12-Dec-2026: a large DPR's cells
+    repeat a few hundred names)."""
+    m = PLUS.match(name)
+    return (m.group(1), m.group(2)) if m else None
+
+
+@functools.lru_cache(maxsize=1 << 14)
+def _parsed(v):
+    """A spec text's parts (string.Formatter.parse) and whether it is one placeholder - once per text."""
+    parts = tuple(_FMT.parse(v))
+    return bool(ONE.fullmatch(v)) and len(parts) == 1 and not parts[0][0], parts
 FILLS = ("yellow", "head")
 FONTS = ("bold", "big", "italic", "red")
 ALIGNS = ("wrap", "center", "hcenter", "right")
@@ -69,8 +85,8 @@ def file_name(name):
 
 
 def _field(name, ctx):
-    m = PLUS.match(name)
-    base, add = (m.group(1), m.group(2)) if m else (name, 0)
+    m = _plus(name)
+    base, add = (m[0], m[1]) if m else (name, 0)
     if m:                                              # "+2", or "+nz" / "+t[na]" (a number of the context)
         add = int(add) if add[1:].isdigit() else (1 if add[0] == "+" else -1) * int(_FMT.get_field(add[1:], (), ctx)[0])
     try:
@@ -97,8 +113,8 @@ def value(v, ctx):
     """A spec's value with the context's placeholders filled; a text that is one placeholder gives the value itself."""
     if not isinstance(v, str) or "{" not in v:
         return v
-    parts = list(_FMT.parse(v))
-    if ONE.fullmatch(v) and len(parts) == 1 and not parts[0][0]:
+    one, parts = _parsed(v)
+    if one:
         _, field, fmt, conv = parts[0]
         return _shaped(_field(field, ctx), conv, fmt or None, ctx)
     out = []

@@ -202,5 +202,6 @@ def write_dpr(info, path, previous=None):
     from . import clean
     clean.workbook(B.wb)                              # no source of a figure named in the DPR (user 22-Nov-2026)
     style.fit(B.wb)                                   # long texts wrapped, their rows tall enough (24-Nov-2026)
-    B.wb.save(path)
+    from .xlsx import save
+    save(B.wb, path)                                  # (no temporary file per sheet)
     return path

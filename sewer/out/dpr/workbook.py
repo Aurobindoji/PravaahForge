@@ -532,5 +532,6 @@ def write_dpr(out, path, title="", inp=None, stations=None, previous=None):
     from sewer.out.dpr import clean as dpr_clean
     dpr_clean.workbook(wb)                                  # no source of a figure named in the DPR (user 22-Nov-2026)
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-    wb.save(path)
+    from sewer.out.dpr.xlsx import save
+    save(wb, path)                                          # (no temporary file per sheet)
     return path

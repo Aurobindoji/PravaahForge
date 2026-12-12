@@ -247,10 +247,10 @@ def write_report(out, path, source="", sor_rates=None):
         for c in sh[1]:
             c.font, c.fill = bold, head
             c.alignment = Alignment(wrap_text=True, vertical="top")
-        for row in rows:
+        for ri, row in enumerate(rows, start=2):         # (ri: the row appended - max_row counts every cell again)
             sh.append(row)
             if flag_col is not None and row[flag_col]:
-                sh.cell(row=sh.max_row, column=flag_col + 1).fill = red
+                sh.cell(row=ri, column=flag_col + 1).fill = red
         for ci, h in enumerate(header, start=1):
             sh.column_dimensions[get_column_letter(ci)].width = (widths or {}).get(h, max(11, len(h) + 2))
         sh.freeze_panes = "B2"
@@ -467,7 +467,8 @@ def write_report(out, path, source="", sor_rates=None):
           [[k["label"], r(k["diameter_mm"], 1), r(k["flow_lps"]), r(k.get("vel_uniform_mps")), r(k.get("dd_uniform")),
             r(k["cover_min_m"], 2), k["issues"]] for k in check["conduits"]],
           flag_col=6, widths={"Issues": 80})
-    wb.save(path)
+    from sewer.out.dpr.xlsx import save
+    save(wb, path)                                     # (no temporary file per sheet)
     if new_mh:
         import csv
         with open(path[:-5] + "_new_manholes.csv", "w", newline="", encoding="utf-8") as fh:

@@ -21,10 +21,12 @@ import re
 
 from openpyxl.cell.cell import MergedCell
 from openpyxl.styles import Alignment, Font, PatternFill
+from openpyxl.styles.cell_style import StyleArray
 from openpyxl.utils import column_index_from_string, get_column_letter
 
 FONT = "Times New Roman"
 HEAD_RGB = "D9E1F2"                      # the header fill of Book.header
+NO_FILL = PatternFill(fill_type=None)
 WIDE = 150                               # wider than this (Excel width units): landscape (A4 portrait ~ 70 %)
 TABLE_COLS = 12                          # more columns than this: body 11 pt, else 12 pt
 
@@ -37,6 +39,33 @@ def _font(cache, f, size):
     return cache[key]
 
 
+_NO_STYLE = StyleArray()
+
+
+def _st(c):
+    """A cell's style indexes (all 0: a cell never styled)."""
+    return c._style if c._style is not None else _NO_STYLE
+
+
+def _look(wb, kind, i):
+    """The style object (font / border / fill / alignment) of a cell's style index - read without openpyxl's proxy."""
+    return getattr(wb, "_" + kind)[i]
+
+
+def _set(wb, c, kind, obj, memo, key=None):
+    """c's font / fill / alignment set to obj as `c.<kind> = obj` sets it - its index in the workbook's list worked
+    out once per look (openpyxl hashes and compares every style object at each set: most of the DPR's styling time,
+    12-Dec-2026); the first time goes the usual way, so the lists' order is the same."""
+    if key is None:                                     # an alignment: by what it sets
+        key = (kind, obj.horizontal, obj.vertical, obj.wrap_text, obj.indent, obj.textRotation)
+    i = memo.get(key)
+    if i is None:
+        i = memo[key] = getattr(wb, "_" + kind).add(obj)
+    if not c._style:
+        c._style = StyleArray()
+    setattr(c._style, {"fonts": "fontId", "fills": "fillId", "alignments": "alignmentId"}[kind], i)
+
+
 PRINT_COLS = "print_cols"                # a sheet's attribute: its printed columns end here (its working cells beyond)
 
 
@@ -46,7 +75,7 @@ def _table_cols(ws):
     last = 0
     for row in ws.iter_rows():
         for c in row:
-            b = c.border
+            b = _look(ws.parent, "borders", _st(c).borderId)
             if b is not None and any(x is not None and x.style for x in (b.left, b.right, b.top, b.bottom)):
                 last = max(last, c.column)
             elif isinstance(c.value, str) and "ENGINEER" in c.value.upper():
@@ -190,7 +219,7 @@ def _chars(width, size, bold, font=None):
 
 def fit_texts(ws):
     """Wrap the texts the sheet would cut and make their rows tall enough (see the module's note)."""
-    cw = {}
+    cw, wb, memo = {}, ws.parent, ws.parent.__dict__.setdefault("_pf_ids", {})
 
     def width(c):
         if c not in cw:
@@ -209,21 +238,23 @@ def fit_texts(ws):
     for row in ws.iter_rows():
         for c in row:
             n = text_len(c.value, ws.parent, 0, ws)
-            if n is None or c.alignment.textRotation:
+            a = _look(wb, "alignments", _st(c).alignmentId)
+            if n is None or a.textRotation:
                 continue
             m = merged.get((c.row, c.column))
             if m is None and (c.row, c.column) in inside:
                 continue
             c0, c1 = (m.min_col, m.max_col) if m else (c.column, c.column)
             r0, r1 = (m.min_row, m.max_row) if m else (c.row, c.row)
-            size, bold, fname = c.font.sz or 11, bool(c.font.b), c.font.name
+            f = _look(wb, "fonts", _st(c).fontId)
+            size, bold, fname = f.sz or 11, bool(f.b), f.name
             fit = _chars(sum(width(k) for k in range(c0, c1 + 1)), size, bold, fname)
             formula = c.value.startswith("=")
-            a = c.alignment
             if not a.wrap_text:
                 if n <= fit + 1:
                     continue
-                has_box = c.border is not None and c.border.left is not None and bool(c.border.left.style)
+                b = _look(wb, "borders", _st(c).borderId)
+                has_box = b is not None and b.left is not None and bool(b.left.style)
                 beside = ws.cell(c.row, c1 + 1).value not in (None, "") or (c.row, c1 + 1) in inside
                 if not (m is not None or beside):
                     # nothing beside it: Excel lets it run on over the empty cells - but not past the page's last
@@ -241,8 +272,8 @@ def fit_texts(ws):
                         c1 = last
                         m = True
                         fit = _chars(sum(width(k) for k in range(c0, c1 + 1)), size, bold, fname)
-                c.alignment = Alignment(horizontal=a.horizontal, vertical=a.vertical or "center", wrap_text=True,
-                                        indent=a.indent)
+                _set(wb, c, "alignments", Alignment(horizontal=a.horizontal, vertical=a.vertical or "center",
+                                                    wrap_text=True, indent=a.indent), memo)
             parts = c.value.split("\n") if not formula else [None]
             lines = sum(max(1, math.ceil((wlen(x) if x is not None else n) / fit)) for x in parts)
             h = lines * size * 1.3 + 2 if lines > 1 else size * 1.3
@@ -251,13 +282,17 @@ def fit_texts(ws):
                 need[r] = max(need.get(r, 0.0), per)
             if formula or m is not None:
                 force.update(range(r0, r1 + 1))
+    mc = ws.max_column                                   # (ws[r] would count it again for every row)
     for r, h in need.items():
         if h > 20:                                       # a taller row: its cells in its middle, as the DPR's tables
-            for x in ws[r]:
-                if x.value not in (None, "") and not x.alignment.vertical and not isinstance(x, MergedCell):
-                    a = x.alignment
-                    x.alignment = Alignment(horizontal=a.horizontal, vertical="center", wrap_text=a.wrap_text,
-                                            indent=a.indent, textRotation=a.textRotation)
+            for x in next(ws.iter_rows(min_row=r, max_row=r, max_col=mc)):
+                if x.value in (None, "") or isinstance(x, MergedCell):
+                    continue
+                a = _look(wb, "alignments", _st(x).alignmentId)
+                if not a.vertical:
+                    _set(wb, x, "alignments", Alignment(horizontal=a.horizontal, vertical="center",
+                                                        wrap_text=a.wrap_text, indent=a.indent,
+                                                        textRotation=a.textRotation), memo)
         d = ws.row_dimensions[r]
         if d.height is not None and d.height + 0.5 >= h:
             continue
@@ -274,7 +309,7 @@ def fit(wb):
 
 
 def apply(wb, copied=(), one_page=(), own=()):
-    cache = {}
+    cache, memo, fonts, heads_fill = {}, wb.__dict__.setdefault("_pf_ids", {}), {}, {}
     for ws in wb.worksheets:
         if ws.title in own:                              # laid out and set up by their writer (dpr_front)
             continue
@@ -292,19 +327,30 @@ def apply(wb, copied=(), one_page=(), own=()):
             for c in row:
                 if c.value is None and not c.has_style:
                     continue
-                f = c.font
-                title = bool(f.b) and (f.sz or 11) >= 12
-                c.font = _font(cache, f, 14 if title else size)
-                if c.fill is not None and c.fill.fill_type == "solid" and str(c.fill.fgColor.rgb)[-6:] == HEAD_RGB:
-                    c.fill = PatternFill(fill_type=None)
+                if not c._style:
+                    c._style = StyleArray()
+                st = c._style
+                k = (st.fontId, size)
+                if k not in fonts:                       # the UPJN font of this font, once per font and size
+                    f = _look(wb, "fonts", st.fontId)
+                    title = bool(f.b) and (f.sz or 11) >= 12
+                    fonts[k] = _font(cache, f, 14 if title else size)
+                _set(wb, c, "fonts", fonts[k], memo, ("fonts",) + k)
+                if st.fillId not in heads_fill:
+                    fl = _look(wb, "fills", st.fillId)
+                    heads_fill[st.fillId] = (fl is not None and fl.fill_type == "solid"
+                                             and str(fl.fgColor.rgb)[-6:] == HEAD_RGB)
+                if heads_fill[st.fillId]:
+                    _set(wb, c, "fills", NO_FILL, memo, ("fills",))
                     heads.add(c.row)
                 v = c.value
-                if (isinstance(v, str) and not v.startswith("=") and c.border is not None and c.border.left is not None
-                        and c.border.left.style and (c.row, c.column) not in starts):
+                b = _look(wb, "borders", st.borderId) if isinstance(v, str) and not v.startswith("=") else None
+                if (b is not None and b.left is not None and b.left.style and (c.row, c.column) not in starts):
                     w = widths.setdefault(c.column, ws.column_dimensions[get_column_letter(c.column)].width or 8.43)
                     if len(v) > w * 1.1 and ws.cell(c.row, c.column + 1).value not in (None, ""):   # else it runs on
-                        a = c.alignment
-                        c.alignment = Alignment(horizontal=a.horizontal, vertical=a.vertical or "center", wrap_text=True)
+                        a = _look(wb, "alignments", st.alignmentId)
+                        _set(wb, c, "alignments", Alignment(horizontal=a.horizontal, vertical=a.vertical or "center",
+                                                            wrap_text=True), memo)
                         wrapped.add(c.row)
         for r in wrapped:                                # Excel sets their height to the wrapped text itself
             if r in ws.row_dimensions:

@@ -223,3 +223,51 @@ def test_template_cells_copied_once_per_workbook_keep_their_looks():
     for j, i in enumerate(picks, 1):
         assert looks_of(dst.cell(j, 1)) == looks_of(src.cell(i, 1))
     assert dst_wb.__dict__.get("_pf_copied")                       # worked out once, copied after
+
+
+# ---------------------------------------------------------------- 12-Dec-2026: DPR writing and drawing reading
+def test_the_xlsx_saved_without_temporary_files_has_the_same_parts(tmp_path):
+    import zipfile
+    from water.out.dpr import xlsx
+
+    def book():
+        wb = Workbook()
+        ws = wb.active
+        ws["A1"] = "two\nlines"
+        ws["B2"] = "=SUM(C1:C3)"
+        ws["C1"] = 1.5
+        ws["A1"].font = Font(name="Times New Roman", bold=True)
+        ws.merge_cells("A3:C3")
+        ws2 = wb.create_sheet("Two")
+        ws2.append(["x", "y\r\nz", 3])
+        return wb
+    a, b = str(tmp_path / "a.xlsx"), str(tmp_path / "b.xlsx")
+    book().save(a)
+    xlsx.save(book(), b)
+    za, zb = zipfile.ZipFile(a), zipfile.ZipFile(b)
+    assert za.namelist() == zb.namelist()
+    for n in za.namelist():
+        if n != "docProps/core.xml":
+            assert za.read(n) == zb.read(n), n
+
+
+def test_a_text_no_rule_finds_is_left_by_every_rule():
+    from water.out.dpr import clean
+    texts = ["Pipe length (m)", "As the Riverside DPR (p55).", "UPJN rates", "Total", "SOR U.P. Jal Nigam p12", "",
+             "cost index of Springfield", "DI K-7 pipe 150 mm", "user decision 3-Dec", "R3 'E&M' A5: x"]
+    for s in texts:
+        if not clean.ANY.search(s):
+            assert all(rx.sub(rep, s) == s for rx, rep in clean.RULES), s
+        else:
+            assert any(rx.search(s) for rx, _ in clean.RULES), s
+
+
+def test_a_drawing_the_plain_reader_refuses_is_read_by_recover(tmp_path, monkeypatch):
+    p = str(tmp_path / "r.dxf")
+    small_dxf(p)
+
+    def refuse(path):
+        raise ezdxf.DXFStructureError("broken")
+    monkeypatch.setattr(ezdxf, "readfile", refuse)
+    doc, auditor = dxf_inspect.load(p)
+    assert len(doc.modelspace()) > 0 and auditor is not None

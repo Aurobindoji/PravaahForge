@@ -317,5 +317,6 @@ def _excel(folder, stem, res, z, crit):
         ws6.append([])
         ws6.append([crit["stages"]["ref"]])
     path = os.path.join(folder, f"{stem}_water_design_{time.strftime('%Y%m%d_%H%M')}.xlsx")
-    wb.save(path)
+    from water.out.dpr.xlsx import save
+    save(wb, path)                                     # (no temporary file per sheet)
     return path
