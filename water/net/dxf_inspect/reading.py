@@ -13,6 +13,11 @@ def load(path):
     ext = os.path.splitext(path)[1].lower()
     if not os.path.isfile(path):
         sys.exit(f"File not found: {path}")
+    if ext == ".pdf":
+        # a vector PDF read as a drawing (12-Dec-2026): its page made an in-memory drawing - pdf.py
+        from .pdf import doc as pdf_doc
+        d = pdf_doc(path)
+        return d, d.audit()
     if ext == ".dwg":
         # sewer_app: a DWG is read through the free ODA File Converter (ezdxf odafc add-on) when it is installed
         from ezdxf.addons import odafc

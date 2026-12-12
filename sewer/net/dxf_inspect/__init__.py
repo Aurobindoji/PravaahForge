@@ -32,6 +32,7 @@ What it reports (console + Excel 'output\\dxf_inspect\\<name>_dxf_inspect_<time>
 from .kinds import (  # noqa: F401
     BASE, DEC_RE, DIA_RE, ID_RE, IL_MAX_DEPTH_M, IL_MIN_DEPTH_M, IL_RE, IL_SHALLOW_M, INVERT_TAG, LEVEL_TAG,
     NOT_PIPE_NAME, NUM, OUTFALL_WORD, OUT_DIR, PIPE_NAME, SLOPE_RE, UNITS, Z_TEXT_AGREE_M, classify,
+    SIZE_PREFIX, is_size_id,
 )
 from .reading import load, polyline_points, pos_of, seg_len, text_height, text_of  # noqa: F401
 from .spatial import Grid, point_seg_dist, seg_cross  # noqa: F401

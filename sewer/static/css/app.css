@@ -75,6 +75,8 @@ ul.issues li.done { color: var(--muted); }
 .leaflet-popup-content .row input[type=text], .leaflet-popup-content .row input[type=number] { flex: 1; min-width: 90px; }
 .leaflet-container a.leaflet-popup-close-button { color: var(--muted); }
 details { margin: 6px 0; }
+.implines { white-space: pre-wrap; font-size: 11px; max-height: 240px; overflow: auto; margin: 4px 0; }
+.jfhint { color: var(--warn, #d35400); }
 summary { cursor: pointer; color: var(--muted); }
 textarea { flex: 1; min-width: 0; font: inherit; background: inherit; color: inherit; border: 1px solid var(--line); border-radius: 4px; }
 table.wz { border-collapse: collapse; width: 100%; font-size: 12px; margin: 4px 0; }

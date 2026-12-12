@@ -102,3 +102,14 @@ def test_no_manhole_labels_is_said():
                    ["PIPE"], ["JN"], ["GL"])
     with pytest.raises(ValueError):
         jf.extract(drawing(), ["NOPE"], ["JN"], ["GL"])
+
+
+def test_the_page_suggests_labels_first_for_a_split_network():
+    """Page polish (12-Dec-2026): the normal preview in many parts, and the drawing writes its labels and lengths ->
+    the page suggests the labels-first import; a network in few parts, or a drawing without them, gets no hint."""
+    from sewer.net.netedit.drawing import labels_hint
+    t = [text(f"MH-{i}", i * 5.0, 0.0, "JN") for i in range(30)] + [text(f"L:{i + 10}M", i * 5.0, 2.0, "PL") for i in range(30)]
+    h = labels_hint(t, ["JN"], 12, 200)
+    assert h == {"labels": 30, "prefix": "MH", "lengths": 30}
+    assert labels_hint(t, ["JN"], 2, 200) is None                         # few parts
+    assert labels_hint(t[:30], ["JN"], 12, 200) is None                    # no written lengths

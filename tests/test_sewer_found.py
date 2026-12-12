@@ -103,3 +103,8 @@ def test_a_level_written_without_decimals_is_taken(tmp_path):
     st = dxfnet.state("whole_one")
     gl = {n: v.get("ground") for n, v in st["net"]["nodes"].items()}
     assert gl["MH-3"] == 85.0 and gl["MH-5"] != 110.0
+
+
+def test_the_page_gets_what_the_import_said(imported):
+    d = dxfnet.page(imported)
+    assert d["import_lines"] and any(s.startswith("GL") for s in d["import_lines"])

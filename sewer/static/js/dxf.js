@@ -100,7 +100,12 @@ $("dxfprev").onclick = async () => {
         <tr><td>${t("dxfprevloops")}</td><td>${s.loops ?? "-"}</td></tr>
         <tr><td>${t("dxfprevends")}</td><td>${s.ends}</td></tr><tr><td>${t("nogl")}</td><td>${s.no_gl}</td></tr></table>
       ${Object.keys(r.problems || {}).length ? html`<div class="hint">${Object.entries(r.problems).map(([k, v]) => `${k}: ${v}`).join("; ")}</div>` : ""}
-      <div class="hint">${t("dxfprevhint")}</div>`);
+      ${r.epsg_warn ? html`<div class="hint jfhint">${t("epsgwarn")}</div>` : ""}
+      ${r.jf_hint ? html`<div class="hint jfhint">${t("jfhint").replace("{parts}", s.parts).replace("{n}", r.jf_hint.labels)
+        .replace("{p}", r.jf_hint.prefix).replace("{l}", r.jf_hint.lengths)} <button class="small" id="jftry">${t("jftry")}</button></div>` : ""}
+      <div class="hint">${t("dxfprevhint")}</div>
+      ${(r.lines || []).length ? html`<details><summary>${t("implines")}</summary><pre class="implines">${r.lines.join("\n")}</pre></details>` : ""}`);
+    if ($("jftry")) $("jftry").onclick = () => { $("djf").checked = true; $("dxfprev").click(); };
     prevFit();
     status("");
   } finally { $("dxfprev").disabled = false; }
@@ -205,6 +210,8 @@ function showSummary(d) {
 
 function draw(d, fit) {
   netName = d.name;
+  $("netimplines").textContent = (d.import_lines || []).join("\n");   // what the import said, kept with the project
+  $("netimp").hidden = !(d.import_lines || []).length;
   if (dunName !== d.name) { dunName = d.name; dunLoad(d.name); }
   NET = d;
   $("netbox").hidden = false;
@@ -415,6 +422,7 @@ $("dxffile").onchange = async e => {
     .then(x => x.json()).catch(err => ({ ok: false, log: String(err) }));
   if (!r.ok) return status(r.log, "err");
   dxfPath = r.path;
+  if (/\.pdf$/i.test(dxfPath)) $("epsg").value = "local";   // a PDF page has no map coordinates (12-Dec-2026)
   prevClear();
   status(t("reading"));
   layers = await post("/api/dxf_layers", { path: dxfPath });
@@ -494,6 +502,7 @@ async function importNet(name, levelLayers, zMode) {
     clearKml();
     draw(r, true);
     status(`${t("manholes")} ${r.summary.manholes}, ${t("sewers")} ${r.summary.conduits}`, "ok");
+    if ((r.import_lines || []).some(s => s.startsWith("Coordinates"))) status(t("epsgwarn"), "err");
   } finally { $("dxfimport").disabled = false; }
 }
 

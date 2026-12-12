@@ -23,7 +23,7 @@ export const TIPS = [
   ["#placego", "पहले click किया बिंदु (न हो तो network का बीच) इस lat, lng पर - पूरा network सरकता है", "The point clicked first (else the network's middle) goes to this lat, lng - the whole network shifts"],
   ["label:has(> #kmlfile)","KML / KMZ file (जैसे Google Earth से) खोलें - सड़कें, boundary, वार्ड + आबादी, spot levels नक्शे पर आ जाते हैं", "Open a KML / KMZ file (e.g. from Google Earth) - its roads, boundary, wards + population, spot levels come onto the map"],
   // DXF
-  ["label:has(> #dxffile)", "मौजूदा network की AutoCAD DXF drawing चुनें - फिर उसकी layers चुनकर network निकालें", "Pick an AutoCAD DXF drawing of the existing network - then choose its layers and read the network"],
+  ["label:has(> #dxffile)", "मौजूदा network की AutoCAD DXF drawing, या CAD से बनी (vector) PDF, चुनें - फिर उसकी layers (PDF में रंग) चुनकर network निकालें। Scan वाली PDF के लिए नीचे 'PDF पृष्ठभूमि'।", "Pick an AutoCAD DXF drawing of the existing network, or a (vector) PDF printed from CAD - then choose its layers (colours in a PDF) and read the network. For a scanned PDF: 'A PDF under the map' below."],
   ["#epsg", "Drawing के coordinates किस UTM zone के हैं; Local = नक्शे के बिना, केवल drawing", "The UTM zone of the drawing's coordinates; Local = no map, the drawing only"],
   ["#laybox", "हर layer पर टिक: pipes की लाइनें, junctions के निशान / नाम, और GL के texts", "Tick each layer: the pipes' lines, the junctions' marks / names, and the GL texts"],
   ["#dnpre", "Drawing में नाम न हो तो junctions के बने नामों का prefix (J- = J-1, J-2 …)", "The prefix of the names made for junctions the drawing does not name (J- = J-1, J-2 …)"],

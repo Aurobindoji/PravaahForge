@@ -16,10 +16,10 @@ PREFIX_OK = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_/-"
 
 
 def dxf_path(path):
-    """The drawing named by the page, or ValueError (only an existing .dxf)."""
+    """The drawing named by the page, or ValueError (only an existing .dxf, or a vector .pdf - 12-Dec-2026)."""
     p = str(path or "").strip().strip('"')
-    if not p.lower().endswith(".dxf"):
-        raise ValueError(f"केवल .dxf file / only a .dxf file: {p}")
+    if not p.lower().endswith((".dxf", ".pdf")):
+        raise ValueError(f"केवल .dxf या .pdf file / only a .dxf or .pdf file: {p}")
     if not os.path.isfile(p):
         raise ValueError(f"file नहीं मिली / file not found: {p}")
     return p

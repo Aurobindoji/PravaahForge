@@ -6,7 +6,7 @@ import re
 import time
 from water.net import repair
 from .common import EX_TYPES, _TEXTS, _UNDO
-from .coords import converters
+from .coords import converters, epsg_warning
 from .edits import _log
 from .files import store
 from .mend import THROUGH, through_merge
@@ -54,6 +54,25 @@ def _extract(path, pipe_layers, mh_layers, level_layers, z_mode, node_prefix, pi
                                node_prefix=node_prefix, pipe_prefix=pipe_prefix, inv=inv)
 
 
+HINT_MIN = 20          # labels and written lengths needed before the page suggests the junctions-first import
+HINT_PARTS = 5         # ... and the normal preview in at least this many parts (and 2 % of its junctions)
+
+
+def labels_hint(texts, label_layers, parts, n_nodes):
+    """The normal import split the network into many parts, and the drawing writes its junctions' labels and its pipes'
+    lengths (L:104M) - as a drawing made from a PDF does: the page suggests "Network from the junction labels" (user
+    request 7-Dec-2026, page polish 12-Dec-2026). -> {"labels", "prefix", "lengths"} or None."""
+    from water.net import junction_first
+    from water.net.dxf_inspect.layers import LENGTH_TEXT
+    if parts < max(HINT_PARTS, 0.02 * n_nodes):
+        return None
+    labs, pre, _ = junction_first.junction_labels(texts, list(label_layers))
+    n_len = sum(1 for t in texts if LENGTH_TEXT.match((t["text"] or "").strip()))
+    if len(labs) < HINT_MIN or n_len < HINT_MIN:
+        return None
+    return {"labels": len(labs), "prefix": pre, "lengths": n_len}
+
+
 def dxf_net_preview(path, pipe_layers, mh_layers=(), level_layers=(), epsg=32644, z_mode="auto", joints_only=False,
                     node_prefix=None, pipe_prefix=None, junctions_first=False):
     """The network the import would make from these layers - for the map only, nothing saved (user request
@@ -93,7 +112,10 @@ def dxf_net_preview(path, pipe_layers, mh_layers=(), level_layers=(), epsg=32644
             "length": round(sum(k["length_m"] or 0 for k in net["conduits"]), 1),
             "parts": len(set(part.values())), "ends": sum(1 for n in net["nodes"] if deg[n] == 1),
             "no_gl": sum(1 for v in net["nodes"].values() if v.get("ground") is None)}
-    return {"ok": True, "nodes": nodes, "pipes": pipes, "summary": summ, "lines": ex["summary"],
+    hint = None if junctions_first else labels_hint(drawing(path)[0][2], mh_layers, summ["parts"], summ["junctions"])
+    warn = epsg_warning(st["epsg"], xy)                 # coordinates that cannot be in the chosen EPSG (12-Dec-2026)
+    return {"ok": True, "nodes": nodes, "pipes": pipes, "summary": summ, "jf_hint": hint, "epsg_warn": warn,
+            "lines": ex["summary"] + ([warn] if warn else []),
             "problems": dict(collections.Counter(p["Problem"] for p in ex["problems"])), "local": not st["epsg"]}
 
 
@@ -255,6 +277,9 @@ def import_dxf(out_root, stem, path, pipe_layers, mh_layers=(), level_layers=(),
     from water.core import network
     inv = drawing(path)                     # read once: the layer table / previews before it read it already
     ex = _extract(path, pipe_layers, mh_layers, level_layers, z_mode, node_prefix, pipe_prefix, junctions_first, inv)
+    warn = epsg_warning(epsg, [(r["X"], r["Y"]) for r in ex["mh_rows"] if r.get("X") is not None])
+    if warn:                                            # coordinates that cannot be in the chosen EPSG (12-Dec-2026)
+        ex["summary"].append(warn)
     for ln in ex["summary"]:
         log("   " + ln)
     net = network.from_extract(ex)

@@ -51,6 +51,8 @@ table.lay input[type=checkbox] { width: auto; }
 .bad { color: var(--err); }
 .good { color: var(--ok); }
 details { margin: 6px 0; }
+.implines { white-space: pre-wrap; font-size: 11px; max-height: 240px; overflow: auto; margin: 4px 0; }
+.jfhint { color: var(--warn, #d35400); }
 summary { cursor: pointer; color: var(--muted); }
 .scroll { max-height: 260px; overflow: auto; }
 .leg { white-space: nowrap; margin-right: 8px; }

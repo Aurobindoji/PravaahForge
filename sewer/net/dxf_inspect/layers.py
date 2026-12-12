@@ -166,7 +166,8 @@ def inventory(msp):
                                               "color": collections.Counter()})
     lines, texts, inserts, points = [], [], [], []
     ents = list(msp)
-    split = split_layer(ents)
+    # a page of a PDF (pdf.py marks its drawing): no layers at all - split by colour whatever its size (12-Dec-2026)
+    split = "0" if getattr(getattr(msp, "doc", None), "pdf_source", False) else split_layer(ents)
     for e in ents:
         t = e.dxftype()
         lay = e.dxf.get("layer", "0")

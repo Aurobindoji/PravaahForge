@@ -1,7 +1,7 @@
 """dxf_inspect: texts matched to junctions - optimal pairs, labels near nodes, labels paired in a second pass."""
 import re
 import collections
-from .kinds import classify
+from .kinds import classify, is_size_id
 from .spatial import Grid
 
 
@@ -162,7 +162,7 @@ def labels_near_nodes(nodes, texts, radius, layers=None, adj=None):
         if layers and t["layer"] not in layers:
             continue
         for kind, v in classify(t["text"]):
-            if kind == "id":
+            if kind == "id" and not is_size_id(v):           # HD-110: a pipe's size, not a name
                 items.append((t["x"], t["y"], v, t.get("h") or 0.0))
     prior = None
     if adj:

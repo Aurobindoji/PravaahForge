@@ -172,7 +172,7 @@ def _network(path, pipe_layers, mh_layers, tol, level_radius, mid_snap, midline,
         # scaled by the text height when the offsets are in text heights.
         if not cand:
             lab_items = [(t["x"], t["y"], v, t.get("h") or 1.0) for t in texts if (not mh_lay or t["layer"] in mh_lay)
-                         for kind, v in di.classify(t["text"]) if kind == "id"]
+                         for kind, v in di.classify(t["text"]) if kind == "id" and not di.is_size_id(v)]
             g0 = di.Grid(max(tol, 0.5))
             for n in nodes0:
                 if n["deg"] > 0:
@@ -602,9 +602,72 @@ def extract(path, pipe_layers, mh_layers=(), level_layers=(), tol=0.5, level_rad
                     f"({n_sym} from symbols, {len(mid_log) - n_sym} from left-over junction labels); sheet Problems")
     summ.append(f"Network     : {chk['parts']} part(s), {chk['loops']} loop(s), {len(chk['gaps'])} near-miss gap(s), "
                 f"{len(chk['tjoints'])} T-joint(s) without node, {chk['dead_ends']} dead ends")
+    # a drawing not in metres (made from a PDF: at paper size) that the reading did not see - its lines are not broken
+    # at the junctions, so the written lengths agree only with the pipes between junctions: scaled here (12-Dec-2026)
+    read = (inv[1] if inv else getattr(di.inventory, "info", {})) or {}
+    s, n_rat = (None, 0) if read.get("scale") else edge_scale(texts, edges)   # scaled when read: in metres
+    if s:
+        for r in mh_rows:
+            r["X"], r["Y"] = round(r["X"] * s, 3), round(r["Y"] * s, 3)
+        for r in co_rows:
+            r["Length_m"] = round(r["Length_m"] * s, 3)
+            r["Vertices"] = ";".join(f"{float(a) * s:.3f} {float(b) * s:.3f}"
+                                     for a, b in (p.split() for p in r["Vertices"].split(";") if p.strip()))
+        for p in prob:
+            for k in ("X", "Y"):
+                if isinstance(p.get(k), (int, float)):
+                    p[k] = round(p[k] * s, 3)
+        summ[0] = summ[0].replace(f"{chk['length']:,.1f} m", f"{chk['length'] * s:,.1f} m")
+        summ.append(f"Drawing     : not in metres - scaled x {s:.4g} to metres (the median of {n_rat} written lengths "
+                    f"over the pipes' drawn lengths); check a known length")
     summ.append(f"Problems    : {len(prob)} (sheet Problems)")
     return {"mh_rows": mh_rows, "co_rows": co_rows, "problems": prob, "summary": summ, "lvl_layers": lvl_layers,
-            "path": path}
+            "path": path, "scale": s or 1.0}
+
+
+EDGE_SCALE_MIN = 20       # written lengths matched to pipes before the drawing is scaled by them
+EDGE_SCALE_AGREE = 0.4    # ... this share of them within EDGE_SCALE_TOL of their median
+EDGE_SCALE_TOL = 0.2
+EDGE_SCALE_OFF = 0.25     # scaled only when this far from 1: a pipe joined at its junctions is a little longer than
+                          # its written stroke (26 m written, 30 m joined); a sheet's scale is far from 1 (3.9)
+
+
+def edge_scale(texts, edges):
+    """(metres per drawing unit, samples) from the written lengths (L:104M, 12.5 m) beside the pipes between
+    junctions, or (None, samples) when the drawing is in metres or they do not agree. Each length text is set
+    against the nearest pipe (within 4 text heights, longer than 2) - the pipes, not the drawn lines: in a drawing made
+    from a PDF a line runs on past its junctions (the reading's own check, dxf_inspect.drawing_scale, looks at the
+    lines and misses it)."""
+    lt = [(t, float(m.group(1))) for t in texts for m in [di.LENGTH_TEXT.match(t["text"] or "")]
+          if m and float(m.group(1)) > 0]
+    if len(lt) < EDGE_SCALE_MIN:
+        return None, 0
+    hs = sorted(t.get("h") or 0.0 for t, _ in lt)
+    h = hs[len(hs) // 2] or 1.0
+    g = di.Grid(2 * h)
+    for k, e in enumerate(edges):
+        if e["a"] == e["b"] or e["len"] < 2 * h:
+            continue
+        for a, b in zip(e["pts"], e["pts"][1:]):
+            n = max(1, int(math.dist(a[:2], b[:2]) / (2 * h)))
+            for i in range(n + 1):
+                g.add(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n, (k, a, b))
+    rat = []
+    for t, v in lt:
+        best = None
+        for _, _, _, (k, a, b) in g.near(t["x"], t["y"], 4 * h):
+            d = di.point_seg_dist((t["x"], t["y"]), a, b)[0]
+            if best is None or d < best[0]:
+                best = (d, k)
+        if best:
+            rat.append(v / edges[best[1]]["len"])
+    if len(rat) < EDGE_SCALE_MIN:
+        return None, len(rat)
+    med = sorted(rat)[len(rat) // 2]
+    agree = sum(1 for r in rat if abs(r / med - 1) <= EDGE_SCALE_TOL)
+    if agree < EDGE_SCALE_AGREE * len(rat) or abs(med - 1) <= EDGE_SCALE_OFF:
+        return None, len(rat)
+    return med, len(rat)
 
 
 def write_outputs(ex, out_dir=None, stem=None):

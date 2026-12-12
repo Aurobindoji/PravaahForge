@@ -9,7 +9,7 @@ A DWG is read through the free ODA File Converter when it is installed; nothing 
 # dxf_inspect in parts (rewrite stage 3b, 26-Nov-2026) - each name is still dxf_inspect.<name>
 from .kinds import (  # noqa: F401
     DEC_RE, DIA_RE, ID_RE, IL_RE, LEVEL_FAR_M, LEVEL_SPREAD_M, LEVEL_TAG, NOT_PIPE_NAME, NUM, PIPE_NAME, SLOPE_RE,
-    Z_TEXT_AGREE_M, classify,
+    SIZE_PREFIX, Z_TEXT_AGREE_M, classify, is_size_id,
 )
 from .reading import load, polyline_points, pos_of, seg_len, text_height, text_of  # noqa: F401
 from .spatial import Grid, point_seg_dist, seg_cross  # noqa: F401

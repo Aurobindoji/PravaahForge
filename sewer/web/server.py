@@ -205,16 +205,19 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(200, {"ok": False, "log": f"{type(e).__name__}: {e}"})
 
     def _dxf_upload(self, n):
-        """The bytes of a drawing picked on the page -> projects/_drawings/<its name>.dxf; its path back."""
+        """The bytes of a drawing picked on the page -> projects/_drawings/<its name>.dxf (or .pdf: a vector PDF read
+        as a drawing, 12-Dec-2026); its path back."""
         fname = os.path.basename((parse_qs(urlparse(self.path).query).get("file") or [""])[0])
-        if not fname.lower().endswith(".dxf"):
+        ext = os.path.splitext(fname)[1].lower()
+        if ext not in (".dxf", ".pdf"):
             self._drain()
-            return self._send(400, {"ok": False, "log": "केवल .dxf file (DWG हो तो पहले DXF में save करें) / only .dxf"})
+            return self._send(400, {"ok": False, "log": "केवल .dxf या .pdf file (DWG हो तो पहले DXF में save करें) / "
+                                                        "only .dxf or .pdf"})
         if n > MAX_DXF:
             return self._send(413, {"ok": False, "log": f"file बहुत बड़ी / too large ({n / 1048576:.0f} MB)"})
         folder = os.path.join(project.projects_root(), "_drawings")
         os.makedirs(folder, exist_ok=True)
-        path = os.path.join(folder, project.safe_name(fname[:-4]) + ".dxf")
+        path = os.path.join(folder, project.safe_name(fname[:-4]) + ext)
         left = n
         with open(path + ".part", "wb") as fh:
             while left > 0:

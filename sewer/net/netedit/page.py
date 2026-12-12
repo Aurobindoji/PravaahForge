@@ -40,6 +40,7 @@ def page_data(st, full=True, touched=None):
     sug = suggestions(st)
     sl = to_ll([s["lxy"] for s in sug.values()])
     out = {"ok": True, "kind": "dxf", "name": st["stem"], "issues": ilist, "summary": summ,
+           "import_lines": list(st.get("summary") or []),          # what the import said (page polish 12-Dec-2026)
            "local": not st.get("epsg"), "epsg": st.get("epsg"), "dxf": st["dxf"],
            "suggest": {n: [s["label"], s["d"], s["gl"]["value"] if s["gl"] else None, p[0], p[1]]
                        for (n, s), p in zip(sug.items(), sl)},

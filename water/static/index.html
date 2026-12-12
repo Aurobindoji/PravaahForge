@@ -35,7 +35,7 @@
 
   <section data-step="network">
     <h2 data-t="dxf"></h2>
-    <div class="row"><label class="filebtn"><span data-t="pickdxf"></span><input id="dxffile" type="file" accept=".dxf"></label></div>
+    <div class="row"><label class="filebtn"><span data-t="pickdxf"></span><input id="dxffile" type="file" accept=".dxf,.pdf"></label></div>
     <div id="dxfbox" hidden>
       <div class="row"><label for="epsg">EPSG</label>
         <select id="epsg"><option value="32644">32644 (UTM 44N)</option><option value="32643">32643 (UTM 43N)</option>
@@ -55,6 +55,7 @@
     </div>
     <div id="netbox" hidden>
       <div id="netsum"></div>
+      <details id="netimp" hidden><summary data-t="implines"></summary><pre class="implines" id="netimplines"></pre></details>
       <div class="row"><button id="netrepair" data-t="repair"></button><button id="netundo" data-t="undo"></button>
         <button id="netjoints" data-t="njoints" data-tt="njointstip"></button></div>
       <div class="row"><label data-t="prefix" data-tt="prefixtip"></label>

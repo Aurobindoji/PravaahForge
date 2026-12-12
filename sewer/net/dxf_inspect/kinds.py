@@ -52,6 +52,17 @@ NUM = re.compile(r"[-+]?\d+(?:\.\d+)?")
 ID_RE = re.compile(r"^\s*([A-Za-z]{1,8})\s*[-_ /]\s*(\d+(?:\s*[-_/]\s*\d+)*[A-Za-z]?)\s*$")
 
 
+# a pipe's size or material written as a name (RCC-600, SW-250, HD-110): never a manhole's name, nor a manhole to
+# cut a line at (12-Dec-2026, the water module's twin: a drawing made from a PDF writes them beside every pipe)
+SIZE_PREFIX = {"DI", "HD", "HDPE", "CI", "PVC", "UPVC", "MS", "GI", "AC", "RCC", "PSC", "SW", "MDPE", "DIA", "DWC", "NP",
+               "NP2", "NP3", "NP4"}
+
+
+def is_size_id(v):
+    """An id text ("RCC-600") that is a pipe's size or material, not a name."""
+    return str(v).split("-")[0].upper() in SIZE_PREFIX
+
+
 # a level, bare or with its tag - E-77.31 m and EL-77.87 m too (16-Nov-2026 in water, sewer 27-Nov-2026: two index plans
 # and a key plan write the ground level so; it was not read at all)
 DEC_RE = re.compile(r"^\s*(?:(GL|G\.L\.?|RL|R\.L\.?|NGL|EGL|EL|ELEV|LEVEL|TBM|E)\s*[:=.\-]?\s*)?(\d{1,4}\.\d{1,4})\s*(m|M)?\s*$")
