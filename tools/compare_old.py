@@ -74,13 +74,16 @@ sys.path.insert(0, r"%(old)s")
 from %(oldpkg)s.web import server
 from %(oldpkg)s.net import netedit
 from %(oldpkg)s.data import project
+import time
 lay = lambda s: [x for x in s.split(",") if x]
+_t0 = time.perf_counter()
 r = server.net_import({"path": sys.argv[1], "name": "cmpd", "pipe_layers": lay(sys.argv[2]), "mh_layers": lay(sys.argv[3]),
                        "level_layers": lay(sys.argv[4]), "epsg": sys.argv[5]})
 if not r.get("ok", True) and "summary" not in r:
     print("RESULT" + json.dumps({"error": r.get("log")})); sys.exit()
+_t = time.perf_counter() - _t0
 net = netedit._tuples(project.net_state("cmpd")["net"])
-print("RESULT" + json.dumps({"nodes": {n: {"xy": v["xy"], "ground": v.get("ground")} for n, v in net["nodes"].items()},
+print("RESULT" + json.dumps({"_t": _t, "nodes": {n: {"xy": v["xy"], "ground": v.get("ground")} for n, v in net["nodes"].items()},
                              "conduits": [{"label": k["label"], "start_node": k["start_node"], "stop_node": k["stop_node"],
                                            "length_m": k["length_m"], "vertices": k.get("vertices") or []} for k in net["conduits"]],
                              "outfalls": net["outfalls"]}))
@@ -109,9 +112,12 @@ def new_dxf(path, pipes, mhs, levels, epsg, mod="sewer"):
     schema = importlib.import_module(f"{mod}.core.schema")
     project = importlib.import_module(f"{mod}.data.project")
     dxfnet = importlib.import_module(f"{mod}.run.dxfnet")
+    import time
     lay = lambda s: [x for x in s.split(",") if x]                          # noqa: E731
+    t0 = time.perf_counter()
     dxfnet.import_dxf("cmpd", path, lay(pipes), lay(mhs), lay(levels), epsg)
     net, _, _ = schema.load_network(project.path("cmpd", "network.json"))
+    net["_t"] = time.perf_counter() - t0
     return net
 
 
@@ -147,6 +153,8 @@ if __name__ == "__main__" and len(sys.argv) >= 4 and sys.argv[1] in ("sewer-dxf"
     a = sys.argv[3:] + [""] * 3
     on = old_dxf(dxf, a[0], a[1], a[2], a[3] or "local", m)
     nn = new_dxf(dxf, a[0], a[1], a[2], a[3] or "local", m)
+    to, tn = on.pop("_t", 0.0), nn.pop("_t", 0.0)
+    print(f"import: old {to:.2f} s, new {tn:.2f} s ({tn / to if to else 0:.2f} of the old)")
     d = compare(on, nn)
     if sorted(on["outfalls"]) != sorted(nn["outfalls"]):
         d.append(f"outfalls {on['outfalls']} vs {nn['outfalls']}")

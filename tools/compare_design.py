@@ -37,6 +37,8 @@ from sewer_app.web import server
 from sewer_app.run import zoning_run, design_run
 from sewer_app.web.server import catalogs
 ''' + PICK + r'''
+import time
+T, t0 = {}, time.perf_counter()
 args = json.loads(sys.argv[1])
 if args["kind"] == "kml":
     kml = open(args["path"], encoding="utf-8").read()
@@ -45,12 +47,15 @@ else:
     r = server.net_import({"path": args["path"], "name": "cmp", "pipe_layers": args["pipes"], "mh_layers": args["mhs"],
                            "level_layers": args["levels"], "epsg": args["epsg"]})
     server.net_call("/api/net_repair", {"name": "cmp"}, {})          # the page's Repair before the zoning
+T["layout" if args["kind"] == "kml" else "import"] = time.perf_counter() - t0; t0 = time.perf_counter()
 req = dict(args["req"], name="cmp", catalog=catalogs()[0]["name"])
 z = zoning_run.run_zoning("cmp", req)
+T["zoning"] = time.perf_counter() - t0; t0 = time.perf_counter()
 if not z.get("ok"):
     print("RESULT" + json.dumps({"error": z.get("log")})); sys.exit()
 d = design_run.run_design("cmp", dict(req, option=z["options"][0]["option"]))
-print("RESULT" + json.dumps(pick(z, d)))
+T["design"] = time.perf_counter() - t0
+print("RESULT" + json.dumps(dict(pick(z, d), _t=T)))
 '''
 
 
@@ -73,20 +78,27 @@ def new_run(args):
     sys.path.insert(0, ROOT)
     from sewer.data.inputs import catalogs
     from sewer.run import design_run, dxfnet, layout, zoning_run
+    import time
     ns = {}
     exec(PICK, ns)
+    T, t0 = {}, time.perf_counter()
     if args["kind"] == "kml":
         r = layout.run("cmp", open(args["path"], encoding="utf-8").read(), spacing=args["spacing"])
         assert r["ok"], r
     else:
         dxfnet.import_dxf("cmp", args["path"], args["pipes"], args["mhs"], args["levels"], args["epsg"])
         dxfnet.repair("cmp")                                         # the page's Repair before the zoning
+    T["layout" if args["kind"] == "kml" else "import"] = time.perf_counter() - t0
+    t0 = time.perf_counter()
     req = dict(args["req"], name="cmp", catalog=catalogs()[0]["name"])
     z = zoning_run.run_zoning("cmp", req)
+    T["zoning"] = time.perf_counter() - t0
+    t0 = time.perf_counter()
     if not z.get("ok"):
         raise SystemExit("new app: " + str(z.get("log"))[-2000:])
     d = design_run.run_design("cmp", dict(req, option=z["options"][0]["option"]))
-    return json.loads(json.dumps(ns["pick"](z, d)))
+    T["design"] = time.perf_counter() - t0
+    return dict(json.loads(json.dumps(ns["pick"](z, d))), _t=T)
 
 
 def walk(a, b, path, out):
@@ -110,6 +122,18 @@ def walk(a, b, path, out):
         out.append(f"{path}: {str(a)[:80]} vs {str(b)[:80]}")
 
 
+def show_times(o, n):
+    """Each step's seconds in the old app and this one (12-Dec-2026: old vs new timing), and the share."""
+    to, tn = o.pop("_t", {}), n.pop("_t", {})
+    print(f"{'step':10s} {'old s':>8s} {'new s':>8s} {'new/old':>8s}")
+    for k in ("layout", "import", "zoning", "design"):
+        if k in to or k in tn:
+            a, b = to.get(k, 0.0), tn.get(k, 0.0)
+            print(f"{k:10s} {a:8.2f} {b:8.2f} {b / a if a else 0:8.2f}")
+    a, b = sum(to.values()), sum(tn.values())
+    print(f"{'total':10s} {a:8.2f} {b:8.2f} {b / a if a else 0:8.2f}")
+
+
 if __name__ == "__main__":
     # --req=FILE: the page's other inputs (barriers, loops, crossings, edits, mode, max_depth ...) as JSON, for both apps
     extra = {}
@@ -130,6 +154,7 @@ if __name__ == "__main__":
         sys.exit(2)
     args["req"].update(extra)
     o, n = old_run(args), new_run(args)
+    show_times(o, n)
     diffs = []
     walk(o, n, "", diffs)
     for x in diffs:

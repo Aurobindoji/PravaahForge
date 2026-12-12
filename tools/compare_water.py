@@ -43,6 +43,8 @@ sys.path.insert(0, r"%(old)s")
 from water_app.web import server
 from water_app.run import zoning_run, design_run
 ''' + PICK + r'''
+import time
+T, t0 = {}, time.perf_counter()
 args = json.loads(sys.argv[1])
 if args["kind"] == "kml":
     kml = open(args["path"], encoding="utf-8").read()
@@ -52,10 +54,13 @@ else:
     r = server.net_import({"path": args["path"], "name": "cmp", "pipe_layers": args["pipes"], "mh_layers": args["mhs"],
                            "level_layers": args["levels"], "epsg": args["epsg"]})
     server.net_call("/api/net_repair", {"name": "cmp"}, {})          # the page's Repair before the zoning
+T["layout" if args["kind"] == "kml" else "import"] = time.perf_counter() - t0; t0 = time.perf_counter()
 req = dict(args["req"], name="cmp")
 z = safe(zoning_run.run_zoning, "cmp", req)
+T["zoning"] = time.perf_counter() - t0; t0 = time.perf_counter()
 d = safe(design_run.run_design, "cmp", req)
-print("RESULT" + json.dumps(pick(z, d)))
+T["design"] = time.perf_counter() - t0
+print("RESULT" + json.dumps(dict(pick(z, d), _t=T)))
 '''
 
 
@@ -74,18 +79,25 @@ def new_run(args):
     os.environ["REBORN_WATER_HOME"] = tempfile.mkdtemp(prefix="new_water_")
     sys.path.insert(0, ROOT)
     from water.run import design_run, dxfnet, layout, zoning_run
+    import time
     ns = {}
     exec(PICK, ns)
+    T, t0 = {}, time.perf_counter()
     if args["kind"] == "kml":
         r = layout.run("cmp", open(args["path"], encoding="utf-8").read(), spacing=args["spacing"])
         assert r["ok"], r
     else:
         dxfnet.import_dxf("cmp", args["path"], args["pipes"], args["mhs"], args["levels"], args["epsg"])
         dxfnet.repair("cmp")                                         # the page's Repair before the zoning
+    T["layout" if args["kind"] == "kml" else "import"] = time.perf_counter() - t0
+    t0 = time.perf_counter()
     req = dict(args["req"], name="cmp")
     z = ns["safe"](zoning_run.run_zoning, "cmp", req)
+    T["zoning"] = time.perf_counter() - t0
+    t0 = time.perf_counter()
     d = ns["safe"](design_run.run_design, "cmp", req)
-    return json.loads(json.dumps(ns["pick"](z, d)))
+    T["design"] = time.perf_counter() - t0
+    return dict(json.loads(json.dumps(ns["pick"](z, d))), _t=T)
 
 
 def walk(a, b, path, out):
@@ -116,6 +128,18 @@ def _ohts(path):
         return json.load(fh)
 
 
+def show_times(o, n):
+    """Each step's seconds in the old app and this one (12-Dec-2026: old vs new timing), and the share."""
+    to, tn = o.pop("_t", {}), n.pop("_t", {})
+    print(f"{'step':10s} {'old s':>8s} {'new s':>8s} {'new/old':>8s}")
+    for k in ("layout", "import", "zoning", "design"):
+        if k in to or k in tn:
+            a, b = to.get(k, 0.0), tn.get(k, 0.0)
+            print(f"{k:10s} {a:8.2f} {b:8.2f} {b / a if a else 0:8.2f}")
+    a, b = sum(to.values()), sum(tn.values())
+    print(f"{'total':10s} {a:8.2f} {b:8.2f} {b / a if a else 0:8.2f}")
+
+
 if __name__ == "__main__":
     a = sys.argv
     if len(a) >= 3 and a[1] == "water":
@@ -131,6 +155,7 @@ if __name__ == "__main__":
         print(__doc__)
         sys.exit(2)
     o, n = old_run(args), new_run(args)
+    show_times(o, n)
     diffs = []
     walk(o, n, "", diffs)
     for x in diffs:

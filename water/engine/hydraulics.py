@@ -55,6 +55,7 @@ class Model:
         self.jx = {n: i for i, n in enumerate(self.junc)}
         self.live = [pid for pid, p in pipes.items() if not p.get("closed") and p["a"] in seen and p["b"] in seen]
         self.pk = {pid: k for k, pid in enumerate(self.live)}
+        self.dead = [pid for pid in pipes if pid not in self.pk]       # closed / cut off: no flow (listed once)
         live = self.live
         self.L = np.array([max(pipes[p]["length"], 0.1) for p in live])
         self.d = np.array([max(pipes[p]["d_mm"], 1.0) for p in live])
@@ -73,6 +74,17 @@ class Model:
         # the matrix pattern never changes: its CSC structure built once, each entry's slot in it (17-Nov-2026 - the
         # COO -> CSC conversion of every Newton step was a tenth of a large design's time)
         nj = len(self.junc)
+        # the junctions taken in an order that keeps the elimination narrow (reverse Cuthill-McKee of the pattern,
+        # found once; 12-Dec-2026: a water network is nearly a tree - each solve 1.3 -> 0.8 ms on 2,869 junctions, the
+        # heads the same to 1e-10 m): the matrix is built in that order and factorised without re-ordering
+        self.order = self.where = None
+        if nj > 1:
+            from scipy.sparse.csgraph import reverse_cuthill_mckee
+            pat = sp.csr_matrix((np.ones(len(rows)), (rows, cols)), shape=(nj, nj))
+            self.order = reverse_cuthill_mckee(pat, symmetric_mode=True).astype(np.int64)
+            self.where = np.empty(nj, dtype=np.int64)
+            self.where[self.order] = np.arange(nj)
+            rows, cols = self.where[rows], self.where[cols]
         key, self.slot = np.unique(cols.astype(np.int64) * max(nj, 1) + rows, return_inverse=True)
         self.indices = (key % max(nj, 1)).astype(np.int32)
         self.indptr = np.searchsorted(key // max(nj, 1), np.arange(nj + 1)).astype(np.int32)
@@ -84,6 +96,18 @@ class Model:
     def _r(self):
         self.r = K_HW * self.L * self.minor / (self.C ** N_HW * (self.d / 1000.0) ** E_D)
         self.area = np.pi * (self.d / 1000.0) ** 2 / 4
+
+    def _lin(self, A, F):
+        """A H = F, A (symmetric, positive definite) built in the junctions' narrow order: H in the junctions' own
+        order. Factorised without re-ordering, pivots on the diagonal; should that fail, the general solver."""
+        if self.order is None:
+            return np.atleast_1d(spl.spsolve(A, F, permc_spec="MMD_AT_PLUS_A"))
+        Fo = F[self.order]
+        try:
+            y = spl.splu(A, permc_spec="NATURAL", diag_pivot_thresh=0.0, options={"SymmetricMode": True}).solve(Fo)
+        except RuntimeError:                                  # (a zero pivot: never with a fed network)
+            y = np.atleast_1d(spl.spsolve(A, Fo, permc_spec="MMD_AT_PLUS_A"))
+        return y[self.where]
 
     def set_pipe(self, pid, d_mm, c):
         k = self.pk.get(pid)
@@ -132,7 +156,7 @@ class Model:
             if nj:
                 data = np.bincount(self.slot, weights=vals, minlength=len(self.indices))
                 A = sp.csc_matrix((data, self.indices, self.indptr), shape=(nj, nj))
-                H = np.atleast_1d(spl.spsolve(A, F, permc_spec="MMD_AT_PLUS_A"))     # A is symmetric
+                H = self._lin(A, F)
             Ha = np.where(ma, H[np.maximum(ia, 0)] if nj else 0.0, ha)
             Hb = np.where(mb, H[np.maximum(ib, 0)] if nj else 0.0, hb)
             qn = y + pinv * (Ha - Hb)
@@ -147,9 +171,8 @@ class Model:
         flow = dict(zip(live, (q * 1000.0).tolist()))
         vel = dict(zip(live, (qa / self.area).tolist()))
         hlk = dict(zip(live, (r * qa ** N_HW / self.L * 1000.0).tolist()))
-        for pid in pipes:
-            if pid not in flow:
-                flow[pid], vel[pid], hlk[pid] = 0.0, 0.0, 0.0
+        for pid in self.dead:
+            flow[pid], vel[pid], hlk[pid] = 0.0, 0.0, 0.0
         pressure = {n: head[n] - float(nodes[n].get("elev") or 0.0) for n in self.fixed}
         pressure.update(zip(self.junc, (H - self.elev).tolist()))
         return {"head": head, "pressure": pressure, "flow": flow, "velocity": vel, "hl_per_km": hlk,
@@ -196,6 +219,8 @@ def fire_scan(net, fire_lps, minor_loss=1.10, group_of=None, verify=FIRE_VERIFY)
         E = np.zeros((nj, e - s))
         E[np.arange(s, e), np.arange(e - s)] = 1.0
         diag[s:e] = lu.solve(E)[np.arange(s, e), np.arange(e - s)]
+    if m.where is not None:                                  # the matrix is in the junctions' narrow order (Model)
+        diag = diag[m.where]
     est = p0 - F * diag
     out["est"] = dict(zip(m.junc, est.tolist()))
     groups = collections.defaultdict(list)
