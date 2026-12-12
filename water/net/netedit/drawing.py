@@ -200,9 +200,10 @@ def dxf_layers(path, water=False):
     # symbols of the network's nodes (a filled circle at every junction, often with its level)
     mh += [r["layer"] for r in rows if r["blocks"] + r["circles"] >= 5 and r["layer"] not in mh
            and re.search(r"node|junction|\bjn\b|jn-|valve", r["layer"], re.I)]
+    jf = []
     if di.inventory.info.get("split"):
-        pipe, mh = _colour_guess(lines, texts, rows, mh)
-    return rows, {"pipe": pipe, "mh": mh, "level": list(di.level_candidates(texts))}
+        pipe, mh, jf = _colour_guess(lines, texts, rows, mh)
+    return rows, {"pipe": pipe, "mh": mh, "level": list(di.level_candidates(texts)), "pipe_jf": jf}
 
 
 def _colour_guess(lines, texts, rows, mh):
@@ -213,15 +214,40 @@ def _colour_guess(lines, texts, rows, mh):
     junction layer (one with the junctions' names stays one, though its pipes are on it too)."""
     from water.net import dxf_inspect as di
     hit = di.pipe_label_hits(lines, texts)
+    whole = lambda lay: lay[:-len(" labelled")] if lay.endswith(" labelled") else lay
     hs = sorted(t.get("h") or 0.0 for t in texts if di.PIPE_LABEL.match(t["text"] or "")) or [1.0]
     h = hs[len(hs) // 2] or 1.0
     n_long = collections.Counter(ln["layer"] for ln in lines if ln["len"] >= 2 * h)
     n_hit = collections.Counter(lines[k]["layer"] for k in hit)
     pipe = [r["layer"] for r in rows if n_hit[r["layer"]] >= 5 and n_hit[r["layer"]] >= di.LABELLED_SHARE * n_long[r["layer"]]]
+    # a colour as a whole (12-Dec-2026, a PDF-made drawing whose strokes are broken into short pieces: every colour
+    # under LABELLED_SHARE, so only the labelled pieces were ticked - the zone's boundary and a canal among them):
+    # a colour's labelled lines per length of it against all the labelled colours' together - well under it (half),
+    # its labelled pieces are stray labels; at or above it, the colour is a pipe colour and its other lines too -
+    # but black, which also draws the buildings and the roads (its labelled pieces only, as before)
+    length, n_lab = collections.Counter(), collections.Counter()
+    for ln in lines:
+        length[whole(ln["layer"])] += ln["len"]
+    for k in hit:
+        n_lab[whole(lines[k]["layer"])] += 1
+    cand = [c for c in n_lab if n_lab[c] >= 5 and length[c] > 0]
+    if cand:
+        avg = sum(n_lab[c] for c in cand) / sum(length[c] for c in cand)
+        weak = {c for c in cand if n_lab[c] / length[c] < 0.5 * avg}
+        strong = {c for c in cand if n_lab[c] / length[c] >= avg and not c.endswith(" colour 7")}
+        pipe = [r["layer"] for r in rows if r["line_m"] > 0 and (whole(r["layer"]) in strong or r["layer"] in pipe
+                                                                 and not (r["layer"].endswith(" labelled")
+                                                                          and whole(r["layer"]) in weak))]
     pl = collections.Counter(t["layer"] for t in texts if di.PIPE_LABEL.match(t["text"] or ""))
     ids = {r["layer"]: r["ids"] for r in rows}
     mh = [m for m in mh if pl[m] < 0.5 * max(ids.get(m, 0), 1)]
-    return pipe, mh
+    # the import from the junction labels walks the strokes between two labels, so a building or a road on a colour
+    # does it little harm: there black is taken as a whole too, when its labelled pieces are pipes ("pipe_jf", ticked
+    # by the page with "Network from the junction labels"; a PDF-made drawing: 76 parts -> 11)
+    lays = {r["layer"] for r in rows if r["line_m"] > 0}
+    jf = [whole(lay) for lay in pipe if lay.endswith(" labelled") and whole(lay).endswith(" colour 7")
+          and whole(lay) in lays and whole(lay) not in pipe]
+    return pipe, mh, jf
 
 
 def dxf_roads_kml(path, road_layers, level_layers=(), epsg=32644):

@@ -21,6 +21,14 @@ function laysOf(kind) {
 }
 
 let lastLayers = null;
+// the layers the import from the junction labels takes as well (a PDF-made drawing: black as a whole, its buildings
+// do that import little harm) - ticked with that checkbox, unticked again without it (12-Dec-2026)
+const jfOn = (r, lay) => $("djf").checked && (r.guess.pipe_jf || []).includes(lay);
+function jfLayers() {
+  if (!lastLayers) return;
+  for (const i of document.querySelectorAll('#laybox input[data-k="pipe"]'))
+    if ((lastLayers.guess.pipe_jf || []).includes(i.value)) i.checked = $("djf").checked;
+}
 function layerTable(r) {
   lastLayers = r;
   const rows = r.layers.filter(l => l.line_m > 0 || l.texts > 0 || l.blocks > 0 || l.circles > 0);
@@ -28,7 +36,7 @@ function layerTable(r) {
   render($("laybox"), html`<table class="lay">
     <tr><th>${t("layer")}</th><th>m</th><th>${t("pipe")}</th><th>${t("mh")}</th><th>${t("level")}</th></tr>
     ${rows.map(l => html`<tr><td><button class="small lp" data-lp="${l.layer}" title="${t("dxflayprev")}">👁</button> ${l.layer}</td><td>${Math.round(l.line_m || 0)}</td>
-      <td>${l.line_m > 0 ? tick("pipe", l.layer, r.guess.pipe.includes(l.layer)) : ""}</td>
+      <td>${l.line_m > 0 ? tick("pipe", l.layer, r.guess.pipe.includes(l.layer) || jfOn(r, l.layer)) : ""}</td>
       <td>${tick("mh", l.layer, r.guess.mh.includes(l.layer))}</td>
       <td>${l.levels ? tick("gl", l.layer, (r.guess.level || []).includes(l.layer)) : ""}</td></tr>`)}
   </table>`);
@@ -68,6 +76,7 @@ async function layerPreview(layer) {
   prevFit();
   status("");
 }
+$("djf").addEventListener("change", jfLayers);
 $("laybox").addEventListener("click", e => {
   const b = e.target.closest("button[data-lp]");
   if (b) { e.preventDefault(); layerPreview(b.dataset.lp); }
@@ -102,7 +111,7 @@ $("dxfprev").onclick = async () => {
         .replace("{p}", r.jf_hint.prefix).replace("{l}", r.jf_hint.lengths)} <button class="small" id="jftry">${t("jftry")}</button></div>` : ""}
       <div class="hint">${t("dxfprevhint")}</div>
       ${(r.lines || []).length ? html`<details><summary>${t("implines")}</summary><pre class="implines">${r.lines.join("\n")}</pre></details>` : ""}`);
-    if ($("jftry")) $("jftry").onclick = () => { $("djf").checked = true; $("dxfprev").click(); };
+    if ($("jftry")) $("jftry").onclick = () => { $("djf").checked = true; jfLayers(); $("dxfprev").click(); };
     prevFit();
     status("");
   } finally { $("dxfprev").disabled = false; }

@@ -74,3 +74,58 @@ def test_a_pdf_without_lines_is_said(tmp_path):
     p = make_pdf(str(tmp_path / "scan.pdf"), [], [("only a title", 100, 100, 12, BLACK)])
     with pytest.raises(ValueError):
         pdf.doc(p)
+
+
+# ---------------------------------------------------------------- the layer guess of a PDF-made drawing (12-Dec-2026)
+def pdfmade_dxf(path):
+    """All on layer 0 in colours, as a PDF makes it: colour 3 every pipe labelled; colour 6 some pipes labelled and
+    short unlabelled pieces of others; black some pipes labelled and many buildings; colour 5 a canal with a few stray
+    labels."""
+    import ezdxf
+    doc = ezdxf.new()
+    msp = doc.modelspace()
+    k = [0]
+
+    def pipe(x, y, colour, label=True, length=20.0):
+        msp.add_line((x, y), (x + length, y), dxfattribs={"layer": "0", "color": colour})
+        if label:
+            k[0] += 1
+            msp.add_text(f"P-{k[0]}", dxfattribs={"layer": "0", "color": 1, "insert": (x + length / 2, y + 1.5),
+                                                  "height": 1.0})
+    for i in range(40):
+        pipe(0, 50 * i, 3)
+    for i in range(15):
+        pipe(200, 50 * i, 7)
+    for i in range(60):
+        x, y = 400 + 30 * (i % 10), 50 * (i // 10)
+        msp.add_line((x, y), (x + 10, y), dxfattribs={"layer": "0", "color": 7})
+    for i in range(60):
+        pipe(800 + 20 * i, -100, 5, label=(i % 12 == 0))
+    for i in range(12):
+        pipe(1000, 50 * i, 6)
+    for i in range(20):
+        pipe(1100, 50 * i, 6, label=False, length=5.0)
+    doc.saveas(path)
+
+
+def test_a_pdf_made_drawing_ticks_its_pipe_colours_as_a_whole(tmp_path):
+    p = str(tmp_path / "pdfmade.dxf")
+    pdfmade_dxf(p)
+    r = dxfnet.layers(p)
+    pipe = set(r["guess"]["pipe"])
+    assert {"0 colour 3", "0 colour 6", "0 colour 6 labelled", "0 colour 7 labelled"} <= pipe
+    assert "0 colour 5 labelled" not in pipe and "0 colour 5" not in pipe      # the canal's stray labels
+    assert "0 colour 7" not in pipe                                           # black: its buildings too
+    assert r["guess"]["pipe_jf"] == ["0 colour 7"]                            # ... but with the junction labels
+
+
+def test_a_drawing_not_split_by_colour_has_no_labels_first_extra(tmp_path):
+    import ezdxf
+    p = str(tmp_path / "plain.dxf")
+    doc = ezdxf.new()
+    doc.layers.add("PIPE")
+    for i in range(5):
+        doc.modelspace().add_line((0, 30 * i), (25, 30 * i), dxfattribs={"layer": "PIPE"})
+    doc.saveas(p)
+    r = dxfnet.layers(p)
+    assert r["guess"]["pipe"] == ["PIPE"] and r["guess"]["pipe_jf"] == []
