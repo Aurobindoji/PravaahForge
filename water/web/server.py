@@ -196,7 +196,10 @@ class Handler(BaseHTTPRequestHandler):
     def _get_underlay(self, u):                         # the project's PDF under the map, if any
         return underlay.load(self._name(u))
 
-    GET = {"/api/underlay": _get_underlay, "/api/outputs": _get_outputs, "/api/version": _get_version, "/api/projects": _get_projects, "/api/project": _get_project,
+    def _get_dxf_underlay(self, u):                     # the project's drawing under the map, if kept
+        return dxfnet.dxf_underlay_load(self._name(u))
+
+    GET = {"/api/underlay": _get_underlay, "/api/dxf_underlay": _get_dxf_underlay, "/api/outputs": _get_outputs, "/api/version": _get_version, "/api/projects": _get_projects, "/api/project": _get_project,
            "/api/net": _get_net, "/api/net_texts": _get_net_texts, "/api/last": _get_last,
            "/api/sim_info": _get_sim_info, "/api/lists": _get_lists, "/api/city_wards_list": _get_city_wards_list,
            "/api/city_wards": _get_city_wards}
@@ -294,6 +297,12 @@ class Handler(BaseHTTPRequestHandler):
 
     def _post_underlay_clear(self, req):
         return underlay.clear(req.get("name"))
+
+    def _post_dxf_underlay(self, req):                  # the drawing (DXF) under the map, drawn now and kept
+        return dxfnet.dxf_underlay(req.get("name"), bool(req.get("all")))
+
+    def _post_dxf_underlay_clear(self, req):
+        return dxfnet.dxf_underlay_clear(req.get("name"))
 
     def _post_save(self, req):                          # the map's drawing kept as it is, without making the layout
         kml = str(req.get("kml") or "")
@@ -456,7 +465,8 @@ class Handler(BaseHTTPRequestHandler):
             "/api/net_joints": _post_net_joints, "/api/net_renumber": _post_net_renumber,
             "/api/dxf_gl_options": _post_dxf_gl_options, "/api/kmz": _post_kmz,
             "/api/pdf_page": _post_pdf_page, "/api/underlay_align": _post_underlay_align,
-            "/api/underlay_clear": _post_underlay_clear}
+            "/api/underlay_clear": _post_underlay_clear, "/api/dxf_underlay": _post_dxf_underlay,
+            "/api/dxf_underlay_clear": _post_dxf_underlay_clear}
 
 
 def main(argv=None):

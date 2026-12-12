@@ -62,6 +62,9 @@ ul.issues li button.rv { float: right; padding: 0 5px; }
 ul.issues li.done { color: var(--muted); }
 /* the DXF's own texts on the map (dxf.js), and the layer table's preview buttons */
 .dxftext { font-size: 11px; color: #6a1b9a; white-space: nowrap; text-shadow: 0 0 2px #fff, 0 0 2px #fff; pointer-events: none; }
+.dxftext.fdu { color: #1b7a2e; }
+.dxftext.fdl { color: #d35400; font-weight: 600; }
+.dxftext.fdg { color: #d35400; font-weight: 700; text-decoration: underline; pointer-events: auto; cursor: pointer; }
 #laybox button.lp { padding: 0 4px; font-size: 11px; }
 #placell { width: 14em; }
 .leg { white-space: nowrap; margin-right: 8px; }

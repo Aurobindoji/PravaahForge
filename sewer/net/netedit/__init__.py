@@ -23,6 +23,7 @@ from .common import (  # noqa: F401
 from .files import load, state_path, store  # noqa: F401
 from .coords import converters  # noqa: F401
 from .texts import _f, _net_json, _texts, _tuples, texts_in  # noqa: F401
+from .found import clear_underlay, dxf_underlay, load_underlay, scale_of, statuses  # noqa: F401
 from .problems import NODE_ITEM, _connected, _key, _linked, _looks_like_node, issues  # noqa: F401
 from .suggest import ID_TEXT, LEVEL_TEXT, _LEVELS, _level_grid, label_levels, suggestions  # noqa: F401
 from .drawing import _INV, _inventory, drawing, dxf_layers, dxf_net_preview, dxf_preview, dxf_roads_kml, import_dxf  # noqa: F401

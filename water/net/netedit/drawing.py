@@ -280,10 +280,13 @@ def import_dxf(out_root, stem, path, pipe_layers, mh_layers=(), level_layers=(),
         xs = [v["xy"][0] for v in st["net"]["nodes"].values() if v.get("xy")]
         ys = [v["xy"][1] for v in st["net"]["nodes"].values() if v.get("xy")]
         st["origin"] = [sum(xs) / len(xs), sum(ys) / len(ys)] if xs else [0.0, 0.0]
-    # the drawing's texts, for the map (labels and levels of the drawing next to the manholes)
+    # the drawing's texts, for the map (labels and levels of the drawing next to the manholes) - in the network's own
+    # coordinates: a junctions-first import scaled the drawing to metres (ex["scale"]), the texts with it
     texts = inv[0][2]
+    s = float(ex.get("scale") or 1.0)
+    st["scale"], st["texts_scaled"] = s, True
     os.makedirs(os.path.join(out_root, stem), exist_ok=True)
-    tx = [[round(t["x"], 3), round(t["y"], 3), t["text"][:40], t["layer"]] for t in texts if t["text"]]
+    tx = [[round(t["x"] * s, 3), round(t["y"] * s, 3), t["text"][:40], t["layer"]] for t in texts if t["text"]]
     with open(os.path.join(out_root, stem, f"{stem}_dxf_texts.json"), "w", encoding="utf-8") as fh:
         json.dump(tx, fh, ensure_ascii=False)
     _TEXTS.pop(stem, None)

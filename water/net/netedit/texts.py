@@ -34,11 +34,18 @@ def _net_json(net):
 
 
 def _texts(st):
+    """The drawing's texts in the network's own coordinates. A junctions-first import scaled the network to metres
+    (found.scale_of); texts kept before 0.1.40 were not scaled with it - scaled here."""
+    from .found import scale_of
     stem = st["stem"]
     if stem not in _TEXTS:
         p = os.path.join(st["_root"], stem, f"{stem}_dxf_texts.json")
         with open(p, encoding="utf-8") as fh:
-            _TEXTS[stem] = json.load(fh)
+            tx = json.load(fh)
+        s = 1.0 if st.get("texts_scaled") else scale_of(st)
+        if s != 1.0:
+            tx = [[round(t[0] * s, 3), round(t[1] * s, 3)] + list(t[2:]) for t in tx]
+        _TEXTS[stem] = tx
     return _TEXTS[stem]
 
 
@@ -59,8 +66,10 @@ def _shown_by_page(t, near):
 
 
 def texts_in(st, bbox, limit=3000, hide_shown=False):
-    """Texts of the drawing inside bbox (south, west, north, east in lat / lon): [[lat, lon, text, layer]].
+    """Texts of the drawing inside bbox (south, west, north, east in lat / lon): [[lat, lon, text, layer, status,
+    value]] - status what the import made of it (found.statuses: "u" used, "l" left over, "g" a level left over).
     hide_shown: not the names / GLs the page already writes next to the junctions (_shown_by_page)."""
+    from .found import statuses
     stem = st["stem"]
     _texts(st)
     s, w, n, e = bbox
@@ -75,4 +84,5 @@ def texts_in(st, bbox, limit=3000, hide_shown=False):
         sel = [t for t in sel if not _shown_by_page(t, near)]
     sel = sel[:limit]
     ll = converters(st)[0]([[t[0], t[1]] for t in sel])
-    return [[p[0], p[1], t[2], t[3]] for p, t in zip(ll, sel)]
+    stat = statuses(st, sel)
+    return [[p[0], p[1], t[2], t[3], s_, v] for p, t, (s_, v) in zip(ll, sel, stat)]

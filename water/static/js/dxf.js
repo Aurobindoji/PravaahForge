@@ -113,11 +113,61 @@ async function drawTexts() {
   const r = await get("/api/net_texts", { name: netName, s: b.getSouth(), w: b.getWest(), n: b.getNorth(), e: b.getEast() }).catch(() => null);
   if (ask !== textAsk || !r || !r.ok) return;              // a newer view asked meanwhile
   textLayer.clearLayers();
-  for (const [lat, lon, txt] of r.texts) {
-    L.marker([lat, lon], { interactive: false, keyboard: false, icon: L.divIcon({ className: "dxftext", html: esc(txt), iconSize: null }) })
-      .addTo(textLayer);
+  // what the import made of each text (user request 7-Dec-2026): green used, orange left over; an orange level is
+  // offered as a junction's GL - click the junction, then the level
+  for (const [lat, lon, txt, , st, val] of r.texts) {
+    const gl = st === "g";
+    const mk = L.marker([lat, lon], { interactive: gl, keyboard: false, title: gl ? t("fd_gltip") : "",
+      icon: L.divIcon({ className: "dxftext" + (st ? " fd" + st : ""), html: esc(txt), iconSize: null }) }).addTo(textLayer);
+    if (gl) mk.on("click", () => glFromText(val));
   }
 }
+let glPick = null;                                       // the junction whose form was opened last
+function glFromText(v) {
+  if (!glPick || !NET || !NET.nodes || !NET.nodes[glPick]) return status(t("fd_pickfirst"), "err");
+  const mh = glPick;
+  map.closePopup();
+  edit([{ op: "set_gl", mh, gl: v }], `${mh}: GL ${v}`);
+}
+
+// ---- the drawing itself under the map (user request 7-Dec-2026): its pipe layers (or all), drawn on the server in
+// the network's own placing, kept with the project; the network and the texts over it to compare and complete
+map.createPane("dxfunder");
+map.getPane("dxfunder").style.zIndex = 240;             // over the background tiles, under a PDF and every drawing
+let dun = null, dunName = "";
+function dunShow(r) {
+  dunHide();
+  dun = L.imageOverlay("data:image/png;base64," + r.png, r.bounds, { pane: "dxfunder", opacity: +$("dunop").value, interactive: false });
+  if ($("dunon").checked) dun.addTo(map);
+}
+function dunHide() { if (dun) { map.removeLayer(dun); dun = null; } }
+async function dunLoad(name) {
+  dunHide();
+  if (!name) return;
+  const r = await get("/api/dxf_underlay", { name }).catch(() => null);
+  if (!r || !r.ok || r.none || name !== netName) return;
+  $("dunon").checked = true;
+  $("dunall").checked = !!r.all;
+  dunShow(r);
+}
+async function dunDraw() {
+  if (!netName) return;
+  status(t("dun_drawing"));
+  const r = await post("/api/dxf_underlay", { name: netName, all: $("dunall").checked });
+  if (!r.ok) { $("dunon").checked = false; return status(r.log, "err"); }
+  dunShow(r);
+  status(t("dun_done").replace("{n}", r.lines).replace("{mpx}", (r.m_per_px || 0).toFixed(2)), "ok");
+}
+$("dunon").onchange = async () => {
+  if (!$("dunon").checked) {
+    dunHide();
+    await post("/api/dxf_underlay_clear", { name: netName });   // not kept: the project opens without it
+    return;
+  }
+  await dunDraw();
+};
+$("dunall").onchange = () => { if ($("dunon").checked) dunDraw(); };
+$("dunop").oninput = () => { if (dun) dun.setOpacity(+$("dunop").value); };
 map.on("moveend", () => { clearTimeout(textTimer); textTimer = setTimeout(drawTexts, 250); });
 $("ntexts").onchange = () => {
   if ($("ntexts").checked && map.getZoom() < 19) status(t("ntextszoom"));
@@ -151,6 +201,7 @@ function showSummary(d) {
 
 function draw(d, fit) {
   netName = d.name;
+  if (dunName !== d.name) { dunName = d.name; dunLoad(d.name); }
   NET = d;
   $("netbox").hidden = false;
   $("netundo").disabled = !d.summary.undo;
@@ -260,6 +311,7 @@ $("placego").onclick = () => {
   post("/api/net_place", { name: netName, from: [frm.lat, frm.lng], to: [+m[1], +m[2]] }).then(r => {
     if (!r.ok) return status(r.log, "err");
     draw(r, true);
+    if (dun) dunLoad(netName);                          // the drawing moved with the network
     status(t("placedone"), "ok");
   });
 };
@@ -323,6 +375,7 @@ map.on("click", e => {
     post("/api/net_place", { name: netName, from: [frm.lat, frm.lng], to: [e.latlng.lat, e.latlng.lng] }).then(r => {
       if (!r.ok) return status(r.log, "err");
       draw(r, true);
+      if (dun) dunLoad(netName);                        // the drawing moved with the network
       status(t("ok"), "ok");
     });
   }
@@ -331,6 +384,7 @@ map.on("click", e => {
 document.addEventListener("keydown", e => { if (e.key === "Escape" && mode !== "select") setMode("select"); });
 
 function nodeForm(name, n) {
+  glPick = name;
   const box = document.createElement("div");
   render(box, html`<b>${name}</b> <span class="hint">${n.src || ""}</span>
     <div class="row"><label>${t("setgl")}</label><input type="number" step="0.01" class="gl" value="${n.gl ?? ""}"></div>

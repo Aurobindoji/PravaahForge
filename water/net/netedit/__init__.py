@@ -24,6 +24,7 @@ from .common import (  # noqa: F401
 from .files import OLD_NAMES, RENAMED_FILES, _RENAME_SEEN, load, rename_old_names, state_path, store  # noqa: F401
 from .coords import converters  # noqa: F401
 from .texts import _f, _net_json, _shown_by_page, _texts, _tuples, texts_in  # noqa: F401
+from .found import clear_underlay, dxf_underlay, load_underlay, scale_of, statuses  # noqa: F401
 from .problems import NODE_ITEM, _connected, _key, _linked, _looks_like_node, cut_pairs, issues  # noqa: F401
 from .suggest import ID_TEXT, LEVEL_TEXT, _LEVELS, _level_grid, label_levels, suggestions  # noqa: F401
 from .edits import (  # noqa: F401

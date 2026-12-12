@@ -98,6 +98,23 @@ def texts(name, bbox):
     return {"ok": True, "texts": netedit.texts_in(state(name), bbox)}
 
 
+def dxf_underlay(name, all_layers=False):
+    """The drawing under the map (its pipe layers, or all), drawn now and kept with the project."""
+    return netedit.dxf_underlay(state(name), bool(all_layers))
+
+
+def dxf_underlay_load(name):
+    try:
+        st = state(name)
+    except (OSError, ValueError, KeyError):
+        return {"ok": True, "none": True}
+    return netedit.load_underlay(st) if st else {"ok": True, "none": True}
+
+
+def dxf_underlay_clear(name):
+    return netedit.clear_underlay(state(name))
+
+
 def edit(name, ops):
     st = state(name)
     touched = netedit.apply(st, ops or [])

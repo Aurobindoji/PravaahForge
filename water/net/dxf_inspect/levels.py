@@ -27,19 +27,36 @@ def parse_number(s):
     return prefix, v
 
 
+WHOLE_RE = re.compile(r"^\s*(\d{1,4})\s*(?:m|M)?\s*$")     # a level written without decimals: "79", "79 m"
+WHOLE_MIN_N = 3         # the layer's decimal levels needed before its whole numbers are levels too
+WHOLE_BAND_M = 1.0      # a whole number this far outside the layer's decimal levels is no level
+
+
 def is_tagged_level(text):
     """True when the text is a level WITH its tag (GL-77.81 m, EL-77.87 m, E-79.70m), not a bare number."""
     m = DEC_RE.match((text or "").strip())
     return bool(m and m.group(1))
 
 
-def level_texts_of_layer(texts):
+def level_texts_of_layer(texts, whole=False):
     """The texts of ONE layer that are its levels: when the layer writes its levels with a tag (GL / EL / E ...), only
     those - the bare numbers beside them are depths, lengths (16-Nov-2026: a key plan's node layer has EL-77.87 m, IL
-    and the depth 1.20 m at every node). Returns [(text, value)]."""
+    and the depth 1.20 m at every node). Returns [(text, value)].
+    whole (a level layer the user chose, 12-Dec-2026: a drawing made from a PDF writes "79" for 79.000 at some
+    junctions - those junctions were left without a GL): a whole number is a level too, when the layer's own decimal
+    levels (at least WHOLE_MIN_N) span it - within WHOLE_BAND_M of their lowest / highest; a pipe size "110" among
+    levels of 76-80 is not."""
     lv = [(t, v) for t in texts for kind, v in classify(t["text"]) if kind == "level"]
     tagged = [(t, v) for t, v in lv if is_tagged_level(t["text"])]
-    return tagged if len(tagged) >= 5 and len(tagged) >= 0.2 * len(lv) else lv
+    if tagged and len(tagged) >= 5 and len(tagged) >= 0.2 * len(lv):
+        return tagged
+    if whole and len(lv) >= WHOLE_MIN_N:
+        lo, hi = min(v for _, v in lv) - WHOLE_BAND_M, max(v for _, v in lv) + WHOLE_BAND_M
+        for t in texts:
+            m = WHOLE_RE.match(t["text"] or "")
+            if m and lo <= float(m.group(1)) <= hi:
+                lv.append((t, float(m.group(1))))
+    return lv
 
 
 def level_band(values):
@@ -110,7 +127,7 @@ def node_levels(nodes, texts, inserts, level_layers, radius, anchors=None, pass2
     for t in texts:
         if t["layer"] in level_layers:
             by_layer[t["layer"]].append(t)
-    items = [(t["x"], t["y"], v, t.get("h") or 0.0) for ts in by_layer.values() for t, v in level_texts_of_layer(ts)]
+    items = [(t["x"], t["y"], v, t.get("h") or 0.0) for ts in by_layer.values() for t, v in level_texts_of_layer(ts, whole=True)]
     # survey points with their height (POINT entities; 16-Nov-2026: an index plan has 3,390 of them and no GL text)
     pts = [(p["x"], p["y"], p["z"]) for p in points if p.get("kind") == "POINT" and abs(p.get("z") or 0) > 0.001]
     lo, hi = level_band([v for _, _, v, _ in items] or [z for _, _, z in pts])

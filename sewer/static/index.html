@@ -71,8 +71,11 @@
       <div class="row" id="placerow" hidden><input id="placell" type="text" maxlength="60" data-tp="placell_ph">
         <button class="small" id="placego" data-t="placego"></button></div>
       <div class="row"><button class="small" id="netlabels"></button><button class="small" id="netsug"></button></div>
-      <div class="row"><label class="inl"><input type="checkbox" id="ntexts"> <span data-t="ntexts"></span></label>
+      <div class="row"><label class="inl" data-tt="fd_tip"><input type="checkbox" id="ntexts"> <span data-t="ntexts"></span></label>
         <label class="inl"><input type="checkbox" id="showrev"> <span data-t="showrev"></span></label></div>
+      <div class="row"><label class="inl" data-tt="dun_tip"><input type="checkbox" id="dunon"> <span data-t="dun_on"></span></label>
+        <label class="inl"><input type="checkbox" id="dunall"> <span data-t="dun_all"></span></label>
+        <input id="dunop" type="range" min="0.1" max="1" step="0.05" value="0.8" data-tt="dun_optip"></div>
       <div id="issues"></div>
     </div>
   </section>
